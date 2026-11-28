@@ -668,7 +668,7 @@ function pgTasmee3(p){
   const T=tsmStore();
   if(p[0]==="log")return tsmLog();
   if(tsm&&tsm.active)return tsmSession();
-  const H=ST.hifz,hasWird=H&&H.started&&nextPortion(H);
+  const wirdTasks=(()=>{try{return window.planTodayTasks?window.planTodayTasks():[];}catch(e){return [];}})(),hasWird=wirdTasks.length>0;
   const sess=T.sessions,avg=sess.length?Math.round(sess.reduce((x,y)=>x+y.score,0)/sess.length):null;
   let html='<div class="row sp"><h1 style="margin:0">التسميع</h1><a class="btn soft sm" style="text-decoration:none" href="#/tasmee3/log">السجل</a></div>';
   html+='<div class="card"><p class="muted" style="margin-top:0">سمّعي وِردك من حفظك بصوتك: الصفحة تكون فارغة، والتطبيق يكتب ما تقولينه أولًا بأول، وإذا خالفت كلمةٌ النصَّ نبّهك بصوت وكتب لك الصواب فورًا. لا يُغني هذا عن التسميع على معلّمة، لكنه يعينك في المراجعة الذاتية.</p></div>';
@@ -697,7 +697,7 @@ function pgTasmee3(p){
       S.onchange=fill;fill();}
     else if(kind==="juz"){el.innerHTML='<select id="tkJ" style="width:100%">'+JUZ.map((_,i)=>'<option value="'+(i+1)+'">الجزء '+n(i+1)+'</option>').join("")+'</select>';}
     else if(kind==="page"){el.innerHTML='<select id="tkP" style="width:100%">'+Array.from({length:604},(_,i)=>'<option value="'+(i+1)+'">صفحة '+n(i+1)+'</option>').join("")+'</select>';}
-    else{const np=hasWird?nextPortion(ST.hifz):null;el.innerHTML=np?'<p class="muted" style="margin:0">'+rangeLabel(np.s,np.a,np.b)+'</p>':'<p class="muted" style="margin:0">لا توجد خطة حفظ فعّالة.</p>';}
+    else{el.innerHTML=hasWird?'<p class="muted" style="margin:0 0 6px">من خطتك الحالية، مهام اليوم:</p>'+wirdTasks.map((t,i)=>'<label class="row" style="gap:8px;margin:6px 0"><input type="radio" name="tkW" value="'+i+'"'+(i===0?" checked":"")+'><span><b>'+esc(t.name)+'</b> · '+esc(t.label)+'</span></label>').join(""):'<p class="muted" style="margin:0">لا توجد مهام مفتوحة اليوم في خطتك الحالية، أو لم تُنشئي خطة بعد. <a href="#/plan">افتحي خطتي</a></p>';}
   };
   pick();
   $$("#tsmKind .tsm-chip").forEach(b=>b.onclick=()=>{if(b.disabled)return;$$("#tsmKind .tsm-chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");kind=b.dataset.k;pick();});
@@ -706,7 +706,7 @@ function pgTasmee3(p){
     if(kind==="surah"){const s=+$("#tkS").value;let a0=+$("#tkA").value,a1=+$("#tkB").value;if(a1<a0){const t=a0;a0=a1;a1=t;}segs=[{s:s,a0:a0,a1:a1}];lbl=rangeLabel(s,a0,a1);}
     else if(kind==="juz"){const j=+$("#tkJ").value;const g0=JUZ_GI[j-1],g1=j<30?JUZ_GI[j]-1:TOTAL-1;segs=tsmSegsGi(g0,g1);lbl="الجزء "+n(j);}
     else if(kind==="page"){const p=+$("#tkP").value;const st=PG_STARTS[p-1];const g0=gi(st.s,st.a),g1=p<604?gi(PG_STARTS[p].s,PG_STARTS[p].a)-1:TOTAL-1;segs=tsmSegsGi(g0,g1);lbl="صفحة "+n(p);}
-    else{if(!hasWird)return;const np=nextPortion(ST.hifz);segs=[{s:np.s,a0:np.a,a1:np.b}];lbl=rangeLabel(np.s,np.a,np.b);}
+    else{if(!hasWird)return;const r=document.querySelector('input[name="tkW"]:checked');const wt=wirdTasks[r?+r.value:0];if(!wt)return;window.planStartTasmee(wt.task);return;}
     tsmStart(segs,lbl);
   };
 }
@@ -2177,6 +2177,6 @@ inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposi
 form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value="";fwGrow();answer(q);};
 })();
 </script>
-<script src="plan.js?v=5"></script>
+<script src="plan.js?v=6"></script>
 </body>
 </html>

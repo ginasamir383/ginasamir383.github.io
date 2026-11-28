@@ -498,6 +498,7 @@ function startTasmee(t){
   tsmStart(segs,lbl);
 }
 window.planStartTasmee=startTasmee;
+window.planTodayTasks=function(){const p=P.PL();if(!p)return[];const day=P.buildDay(p,tdy());if(day.paused)return[];return day.tasks.map(t=>({task:t,name:REVIEW_NAMES[t.type]||"مهمة",label:labR(t.r)}));};
 window.planOnTasmee=function(entry){
   const ctx=window.__planCtx,p=P.PL();
   if(!ctx||!p||ctx.lbl!==entry.lbl||Date.now()-ctx.ts>6*36e5)return;
