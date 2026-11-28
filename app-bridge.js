@@ -6,8 +6,9 @@
   const call=(m,o)=>C.nativePromise("LocalNotifications",m,o||{});
   const LN=typeof C.nativePromise==="function"?{checkPermissions:()=>call("checkPermissions"),requestPermissions:()=>call("requestPermissions"),getPending:()=>call("getPending"),cancel:o=>call("cancel",o),createChannel:o=>call("createChannel",o),schedule:o=>call("schedule",o),checkExactNotificationSetting:()=>call("checkExactNotificationSetting"),changeExactNotificationSetting:()=>call("changeExactNotificationSetting")}:null;
   if(!LN||typeof ST==="undefined"||typeof dayTimes!=="function")return;
-  const CH="adhan",MAXN=60,DAYS=7;
-  let lastSig="",busy=false,chOk=false;
+  const MAXN=60,DAYS=7,SND={a1:"adhan_a1.mp3",a4:"adhan_a4.mp3"};
+  let lastSig="",busy=false,chDone={};
+  const chFor=()=>{const k=ST.alarm&&ST.alarm.adhan;return SND[k]?"adhan_"+k:"adhan_beep";};
   function wanted(){
     const out=[];if(!ST.alarm||!ST.alarm.on)return out;
     const L=curLoc();
@@ -43,13 +44,17 @@
       if(pend&&pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
       if(w.length){
         if(!(await perms())){lastSig="";return;}
-        if(!chOk&&LN.createChannel){try{await LN.createChannel({id:CH,name:"مواقيت الصلاة",description:"تنبيهات الأذان والتذكير",importance:5,visibility:1,vibration:true});chOk=true;}catch(e){}}
+        const CH=chFor(),snd=SND[ST.alarm.adhan];
+        if(!chDone[CH]&&LN.createChannel){try{const o={id:CH,name:snd?"الأذان":"تنبيه الصلاة",description:"تنبيهات الأذان والتذكير",importance:5,visibility:1,vibration:true};if(snd)o.sound=snd;await LN.createChannel(o);chDone[CH]=1;}catch(e){}}
         await LN.schedule({notifications:w.map(x=>({id:nid(x.at,x.key),title:x.title,body:x.body,channelId:CH,schedule:{at:new Date(x.at).toISOString(),allowWhileIdle:true}}))});
+        window.__nativeAdhan=true;
       }
       lastSig=sig;
     }catch(e){console.error("app-bridge",e);}
     finally{busy=false;}
   }
+  /* الأذان يصل كإشعار صوتي من النظام، فلا نشغّل ملف الصفحة معه حتى لا يتداخل صوتان */
+  if(typeof playAdhan==="function"){const orig=playAdhan;window.playAdhan=function(){if(window.__nativeAdhan&&ST.alarm&&ST.alarm.on){try{alarmNote("الأذان يصلك الآن كإشعار صوتي من الجوال.");}catch(e){}return;}return orig.apply(this,arguments);};}
   window.__appBridge={sync:sync,wanted:wanted};
   setTimeout(()=>sync(true),2500);
   setInterval(()=>sync(false),30000);
