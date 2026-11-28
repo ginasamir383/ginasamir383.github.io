@@ -2,7 +2,9 @@
 (function(){
   const C=window.Capacitor;
   if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
-  const LN=(C.Plugins&&C.Plugins.LocalNotifications)||(C.registerPlugin&&C.registerPlugin("LocalNotifications"));
+  /* صفحة بعيدة لا تحمّل حزمة Capacitor، فنكلّم الجسر الأصلي مباشرة */
+  const call=(m,o)=>C.nativePromise("LocalNotifications",m,o||{});
+  const LN=typeof C.nativePromise==="function"?{checkPermissions:()=>call("checkPermissions"),requestPermissions:()=>call("requestPermissions"),getPending:()=>call("getPending"),cancel:o=>call("cancel",o),createChannel:o=>call("createChannel",o),schedule:o=>call("schedule",o),checkExactNotificationSetting:()=>call("checkExactNotificationSetting"),changeExactNotificationSetting:()=>call("changeExactNotificationSetting")}:null;
   if(!LN||typeof ST==="undefined"||typeof dayTimes!=="function")return;
   const CH="adhan",MAXN=60,DAYS=7;
   let lastSig="",busy=false,chOk=false;
@@ -42,7 +44,7 @@
       if(w.length){
         if(!(await perms())){lastSig="";return;}
         if(!chOk&&LN.createChannel){try{await LN.createChannel({id:CH,name:"مواقيت الصلاة",description:"تنبيهات الأذان والتذكير",importance:5,visibility:1,vibration:true});chOk=true;}catch(e){}}
-        await LN.schedule({notifications:w.map(x=>({id:nid(x.at,x.key),title:x.title,body:x.body,channelId:CH,schedule:{at:new Date(x.at),allowWhileIdle:true}}))});
+        await LN.schedule({notifications:w.map(x=>({id:nid(x.at,x.key),title:x.title,body:x.body,channelId:CH,schedule:{at:new Date(x.at).toISOString(),allowWhileIdle:true}}))});
       }
       lastSig=sig;
     }catch(e){console.error("app-bridge",e);}
