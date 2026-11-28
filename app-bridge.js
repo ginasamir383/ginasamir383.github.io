@@ -1,0 +1,55 @@
+/* جسر التطبيق: يعمل فقط داخل تطبيق الجوال (Capacitor). لا يُحمَّل في المتصفح. */
+(function(){
+  const C=window.Capacitor;
+  if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
+  const LN=(C.Plugins&&C.Plugins.LocalNotifications)||(C.registerPlugin&&C.registerPlugin("LocalNotifications"));
+  if(!LN||typeof ST==="undefined"||typeof dayTimes!=="function")return;
+  const CH="adhan",MAXN=60,DAYS=7;
+  let lastSig="",busy=false,chOk=false;
+  function wanted(){
+    const out=[];if(!ST.alarm||!ST.alarm.on)return out;
+    const L=curLoc();
+    for(let d=0;d<DAYS;d++){
+      const parts=localParts(Date.now()+d*864e5,L.tz),tm=dayTimes(parts);
+      for(const k of FIVE){
+        if(!ST.alarm.per[k]||isNaN(tm[k]))continue;
+        const at=tm[k];
+        if(ST.alarm.pre>0){const ap=at-ST.alarm.pre*6e4;if(ap>Date.now()+5e3)out.push({at:ap,title:"اقترب موعد "+PN[k],body:"بعد "+n(ST.alarm.pre)+" دقيقة",key:k+"p"});}
+        if(at>Date.now()+5e3)out.push({at:at,title:"حان الآن موعد صلاة "+PN[k],body:fmtTime(at,L.tz),key:k});
+      }
+      const h=ST.hifz;
+      if(h&&h.remind&&h.remind.on&&tm[h.remind.after]){const at=tm[h.remind.after]+h.remind.min*6e4;if(at>Date.now()+5e3)out.push({at:at,title:"وقت الحفظ",body:"جلسة الحفظ والمراجعة اليوم",key:"hifz"});}
+    }
+    out.sort((a,b)=>a.at-b.at);
+    return out.slice(0,MAXN);
+  }
+  function nid(at,key){let h=0;const s=key+":"+Math.round(at/6e4);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2000000000+1;}
+  async function perms(){
+    let p=await LN.checkPermissions();
+    if(p.display==="prompt"||p.display==="prompt-with-rationale")p=await LN.requestPermissions();
+    if(p.display!=="granted")return false;
+    try{if(LN.checkExactNotificationSetting){const e=await LN.checkExactNotificationSetting();if(e&&e.exact_alarm==="prompt"&&LN.changeExactNotificationSetting)await LN.changeExactNotificationSetting();}}catch(e){}
+    return true;
+  }
+  async function sync(force){
+    if(busy)return;
+    const w=wanted(),sig=JSON.stringify([w.map(x=>x.key+x.at),ST.alarm&&ST.alarm.on]);
+    if(!force&&sig===lastSig)return;
+    busy=true;
+    try{
+      const pend=await LN.getPending();
+      if(pend&&pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
+      if(w.length){
+        if(!(await perms())){lastSig="";return;}
+        if(!chOk&&LN.createChannel){try{await LN.createChannel({id:CH,name:"مواقيت الصلاة",description:"تنبيهات الأذان والتذكير",importance:5,visibility:1,vibration:true});chOk=true;}catch(e){}}
+        await LN.schedule({notifications:w.map(x=>({id:nid(x.at,x.key),title:x.title,body:x.body,channelId:CH,schedule:{at:new Date(x.at),allowWhileIdle:true}}))});
+      }
+      lastSig=sig;
+    }catch(e){console.error("app-bridge",e);}
+    finally{busy=false;}
+  }
+  window.__appBridge={sync:sync,wanted:wanted};
+  setTimeout(()=>sync(true),2500);
+  setInterval(()=>sync(false),30000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync(false);});
+})();
