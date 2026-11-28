@@ -385,7 +385,7 @@ function pgDash(){
    +'<div class="pl-bar" style="margin-top:12px"><i style="width:'+Math.min(100,Math.round(S.ay/TOTAL*100))+'%"></i></div><p class="pl-note" style="margin:6px 0 0">'+n(Math.round(S.ay/TOTAL*1000)/10)+'٪ من القرآن'+(fin.days>0?' · المتوقع إتمام الحفظ: '+fmtDate(fin.date):'')+'</p>'
    +'<p class="pl-note" style="margin:6px 0 0">إنجاز آخر ٧ أيام: <b>'+n(wk)+'٪</b></p></div>';
   h+='<div class="card"><div class="row sp"><h2 style="margin:0">هذا الأسبوع</h2><a href="#/plan/calendar" class="btn soft sm" style="text-decoration:none">التقويم</a></div><div style="height:10px"></div>'+weekStrip(p,0)+'</div>';
-  h+='<div class="row" style="margin-bottom:10px"><a class="btn soft sm" style="text-decoration:none" href="#/plan/mem/free">احفظ معي</a><a class="btn soft sm" style="text-decoration:none" href="#/tasmee3">التسميع</a><a class="btn soft sm" style="text-decoration:none" href="#/hifz">خطة الحفظ السابقة</a></div>';
+  h+='<div class="row" style="margin-bottom:10px"><a class="btn soft sm" style="text-decoration:none" href="#/plan/mem/free">احفظ معي</a><a class="btn soft sm" style="text-decoration:none" href="#/tasmee3">التسميع</a></div>';
   view.innerHTML=shell("",h);
   const sb=$("#plSug");if(sb&&sug)sb.onclick=()=>{sug.apply();save();pgDash();};
   const sx=$("#plSugX");if(sx&&sug)sx.onclick=()=>{p.sugSkip=date;save();pgDash();};
@@ -714,8 +714,8 @@ function pgSetup(edit){
       m+='<p style="margin:0 0 6px">أول ورد جديد: <b>'+esc(labG(np.g0,np.g1))+'</b> ('+n(np.g1-np.g0+1)+' آية، '+pgTxt(np.w)+')</p>';
       m+='<p style="margin:0 0 6px">المتبقي للحفظ: <b>'+n(P.remainingAyat(tp))+'</b> آية (نحو '+n(Math.round(P.remainingWords(tp)/PAGE_W))+' صفحة)</p>';
       m+='<p style="margin:0 0 6px">الوقت التقديري لأول يوم: نحو <b>'+fmtMin(totMin)+'</b> من '+fmtMin(W.mins)+' متاحة</p>';
-      const yrs=fin.days/30.4;
-      m+='<p style="margin:0 0 6px">بهذا المقدار يُتوقَّع إتمام الحفظ في: <b>'+fmtDate(fin.date)+'</b> (نحو '+(yrs>=1.5?n(Math.round(yrs*10)/10)+' سنة':n(Math.round(fin.days/30.4))+' شهرًا')+')</p>';
+      const yrs=fin.days/365.25;
+      m+='<p style="margin:0 0 6px">بهذا المقدار يُتوقَّع إتمام الحفظ في: <b>'+fmtDate(fin.date)+'</b> (نحو '+(yrs>=1.5?n(Math.round(yrs*10)/10)+' سنة':n(Math.round(fin.days/30.44))+' شهرًا')+')</p>';
       const warns=[];
       if(totMin>W.mins*1.1)warns.push('الخطة تحتاج وقتًا أكثر من المتاح. سنقدّم الأهم ونؤجّل الباقي تلقائيًا، أو قلّلي مقدار الحفظ الجديد.');
       if(W.target>0){const tdays=Math.round(W.target*30.4),remW=P.remainingWords(tp);const nd=Math.max(1,W.days.filter(d=>d!==W.revDay).length);const need=remW/(tdays*nd/7)/PAGE_W;

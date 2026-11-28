@@ -750,7 +750,7 @@ async function tsmRecord(){
   if(!navigator.mediaDevices||!window.MediaRecorder){toast("المتصفح لا يدعم التسجيل الصوتي.");return;}
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}
-  catch(e){toast("أذني للتطبيق باستخدام الميكروفون من إعدادات المتصفح.");return;}
+  catch(e){const nm=e&&e.name;toast(nm==="NotFoundError"||nm==="OverconstrainedError"?"لم يُعثر على ميكروفون في هذا الجهاز.":nm==="NotReadableError"||nm==="AbortError"?"الميكروفون مشغول بتطبيق آخر أو تعذّر تشغيله. أغلقي التطبيقات التي تستخدمه وأعيدي المحاولة.":"أذني للتطبيق باستخدام الميكروفون من إعدادات المتصفح.");return;}
   tsm.stream=stream;tsm.live=true;tsm.chunks=[];tsm.recs=[];tsm.consumed=0;tsm.failStreak=0;
   tsm.rotTimer=setInterval(tsmRotate,TSM_STEP_MS);
   tsmRotate(); // أول مسجّل يبدأ فورًا
@@ -2112,9 +2112,8 @@ async function answer(q){
  const ansCards=cards.filter(x=>ans.includes(x.c));
  const relCards=cards.filter(x=>!ans.includes(x.c));
  if(ansCards.length){
-  const lw=el("div","fw-m bot","بلخّص الجواب من الفتوى المسترجعة…");msgs.appendChild(lw);scrollEnd();
-  let la=await llmAnswer(q,ansCards.map(x=>x.f),lastQA,sens);
-  if(!la)la=await llmAnswer(q,ansCards.map(x=>x.f),lastQA,sens);
+  const lw=el("div","fw-m bot","بجيب نص الفتوى من مصدرها…");msgs.appendChild(lw);scrollEnd();
+  let la=null;
   lw.remove();
   if(la){
    m.appendChild(ansCard(la,sens));
@@ -2122,7 +2121,7 @@ async function answer(q){
    m.appendChild(el("div","fw-rel-h","نص الفتوى كاملًا من موقع الشيخ ابن باز رحمه الله:"));
    ansCards.forEach(x=>m.appendChild(fatwaCard(x.f)));
   }else{
-   m.appendChild(el("span","fw-badge ok","✔ فتوى موثقة — من مصدر معتمد وبرابطه الرسمي"));
+   m.appendChild(el("span","fw-badge ok","✔ نص الفتوى كما ورد في مصدرها الرسمي"));
    m.appendChild(el("div","","دي فتاوى الشيخ ابن باز رحمه الله المطابقة لسؤالك، الحكم نصًا ومع كل فتوى لينك صفحتها الرسمية:"));
    if(sens)m.appendChild(el("div","fw-caution","⚠️ هذه المسألة مما يتغير حكمه بتغيّر التفاصيل. المعروض نصوص عامة من المصادر وليس فتوى لحالة بعينها؛ الأحوط عرض المسألة على عالم مؤهل أو جهة إفتاء موثوقة."));
    lastQA={q,hukm:null};
@@ -2177,6 +2176,6 @@ inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposi
 form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value="";fwGrow();answer(q);};
 })();
 </script>
-<script src="plan.js?v=6"></script>
+<script src="plan.js?v=7"></script>
 </body>
 </html>
