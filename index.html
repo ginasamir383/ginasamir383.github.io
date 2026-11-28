@@ -387,9 +387,16 @@ function playAdhan(){
 }
 function stopAdhan(){if(adhanAudio){adhanAudio.pause();adhanAudio=null;}}
 async function enableAlarm(){
-  try{if("Notification"in window&&Notification.permission==="default")await Notification.requestPermission();}catch(e){}
-  const a=new Audio();a.muted=true;try{a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";await a.play();}catch(e){}
   ST.alarm.on=true;save();wake();
+  let msg="تم تفعيل المنبّه. اتركي الصفحة مفتوحة ليُسمع الأذان في وقته";
+  try{
+    if("Notification"in window){
+      if(Notification.permission==="default"){const r=await Promise.race([Notification.requestPermission(),new Promise(res=>setTimeout(()=>res("timeout"),8000))]);if(r==="denied")msg="تم تفعيل المنبّه بالصوت، لكن إشعارات المتصفح مرفوضة. فعّليها من إعدادات الموقع إن أردتِها";}
+      else if(Notification.permission==="denied")msg="تم تفعيل المنبّه بالصوت، لكن إشعارات المتصفح مرفوضة. فعّليها من إعدادات الموقع إن أردتِها";
+    }else msg="تم تفعيل المنبّه بالصوت. هذا المتصفح لا يدعم الإشعارات، فاترُكي الصفحة مفتوحة";
+  }catch(e){}
+  try{const a=new Audio();a.muted=true;a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";await Promise.race([a.play(),new Promise(res=>setTimeout(res,1500))]);}catch(e){}
+  try{toast(msg);}catch(e){}
 }
 async function wake(){try{if(ST.alarm.on&&ST.alarm.keepAwake&&"wakeLock"in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null;});}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake();});
@@ -994,7 +1001,7 @@ function pgHome(){
   tick();
   const on=(id,ev,f)=>{const e=$(id);e&&e.addEventListener(ev,f);};
   on("#bAuto","click",()=>locAuto(pgHome));on("#bMan","click",locDialog);on("#bLoc","click",locDialog);
-  on("#aOn","change",async e=>{if(e.target.checked){await enableAlarm();}else{ST.alarm.on=false;save();stopAdhan();}pgHome();});
+  on("#aOn","change",e=>{if(e.target.checked){ST.alarm.on=true;save();pgHome();enableAlarm().then(()=>{if(location.hash.replace(/^#\/?/,"")===""||/^#\/?home/.test(location.hash))pgHome();});}else{ST.alarm.on=false;save();stopAdhan();pgHome();}});
   on("#aSnd","change",e=>{ST.alarm.adhan=e.target.value;save();});
   on("#aPre","change",e=>{ST.alarm.pre=+e.target.value;save();});
   on("#aWake","change",e=>{ST.alarm.keepAwake=e.target.checked;save();if(e.target.checked)wake();else{try{wakeLock&&wakeLock.release();}catch(x){}}});
