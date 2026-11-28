@@ -6,7 +6,7 @@
   const call=(m,o)=>C.nativePromise("LocalNotifications",m,o||{});
   const LN=typeof C.nativePromise==="function"?{checkPermissions:()=>call("checkPermissions"),requestPermissions:()=>call("requestPermissions"),getPending:()=>call("getPending"),cancel:o=>call("cancel",o),createChannel:o=>call("createChannel",o),schedule:o=>call("schedule",o),checkExactNotificationSetting:()=>call("checkExactNotificationSetting"),changeExactNotificationSetting:()=>call("changeExactNotificationSetting")}:null;
   if(!LN||typeof ST==="undefined"||typeof dayTimes!=="function")return;
-  const MAXN=60,DAYS=7,SND={a1:"adhan_a1.mp3",a4:"adhan_a4.mp3"};
+  const MAXN=300,DAYS=30,SND={a1:"adhan_a1.mp3",a4:"adhan_a4.mp3"};
   let lastSig="",busy=false,chDone={};
   const chFor=()=>{const k=ST.alarm&&ST.alarm.adhan;return SND[k]?"adhan_"+k:"adhan_beep";};
   function wanted(){
