@@ -742,7 +742,7 @@ function pgSetup(edit){
     $("#sS").value=W.startS;
   }
   $$("#sAmt .pl-chip").forEach(b=>b.onclick=()=>{const a=amt.find(x=>x[0]===b.dataset.v);if(a[0]==="custom"){W.unit="pagesx";W.val=+$("#sCV").value||1;$("#sCU").value="pagesx";}else{W.unit=a[2];if(a[3])W.val=a[3];}sync();});
-  const custUpd=()=>{const v=Math.max(0.25,+$("#sCV").value||1),u=$("#sCU").value;W.unit=u==="ayat"?"ayat":"pagesx";W.val=u==="ayat"?Math.max(1,Math.round(v)):v;sync();};
+  const custUpd=()=>{const u=$("#sCU").value,v=Math.min(u==="ayat"?6236:604,Math.max(0.25,+$("#sCV").value||1));if(+$("#sCV").value>v)$("#sCV").value=v;W.unit=u==="ayat"?"ayat":"pagesx";W.val=u==="ayat"?Math.max(1,Math.round(v)):v;sync();};
   $("#sCV").oninput=custUpd;$("#sCU").onchange=custUpd;if(W.unit==="ayat"&&![3,5,10].includes(W.val))$("#sCU").value="ayat";else if(W.unit==="pagesx")$("#sCU").value="pagesx";
   $$("#sDays .pl-chip").forEach(b=>b.onclick=()=>{const d=+b.dataset.v;const i=W.days.indexOf(d);if(i>=0)W.days.splice(i,1);else W.days.push(d);sync();});
   $("#sRev").value=W.revDay;$("#sRev").onchange=()=>{W.revDay=+$("#sRev").value;sync();};
