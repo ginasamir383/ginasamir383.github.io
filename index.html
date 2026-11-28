@@ -379,12 +379,18 @@ async function citySearch(q){
 }
 /* ===== الصوت والمنبه ===== */
 let adhanAudio=null,wakeLock=null,fired={};
-function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=[0,.5,1,1.5].forEach(t=>{const x=c.createOscillator(),g=c.createGain();x.frequency.value=660;x.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.4,c.currentTime+t+.05);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.4);x.start(c.currentTime+t);x.stop(c.currentTime+t+.45);});}catch(e){}}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();if(c.state==="suspended")c.resume();const o=[0,.5,1,1.5].forEach(t=>{const x=c.createOscillator(),g=c.createGain();x.frequency.value=660;x.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.4,c.currentTime+t+.05);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.4);x.start(c.currentTime+t);x.stop(c.currentTime+t+.45);});}catch(e){}}
 function playAdhan(){
   stopAdhan();
   if(ST.alarm.adhan==="beep"){beep();return;}
-  adhanAudio=new Audio(ADHAN_URL(ST.alarm.adhan));adhanAudio.play().catch(()=>beep());
+  const au=new Audio(ADHAN_URL(ST.alarm.adhan));adhanAudio=au;au.preload="auto";
+  let fb=false;const fall=why=>{if(fb||adhanAudio!==au)return;fb=true;beep();alarmNote("تعذّر تشغيل ملف الأذان ("+why+")، فشغّلنا نغمة تنبيه بدلها. إن لم تسمعي شيئًا فتأكدي أن الجوال ليس على الصامت وأن مستوى الصوت مرتفع.");};
+  au.addEventListener("error",()=>fall("خطأ في التحميل"));
+  au.addEventListener("playing",()=>alarmNote("الأذان يعمل الآن. إن لم تسمعيه فتأكدي أن الجوال ليس على الصامت وأن مستوى الصوت مرتفع."));
+  const pr=au.play();if(pr&&pr.catch)pr.catch(e=>fall(e&&e.name==="NotAllowedError"?"المتصفح منع التشغيل":"تعذّر التشغيل"));
+  setTimeout(()=>{if(au.paused&&au.readyState<3)fall("بطء في التحميل");},6000);
 }
+function alarmNote(t){const e=document.getElementById("alNote");if(e)e.textContent=t;}
 function stopAdhan(){if(adhanAudio){adhanAudio.pause();adhanAudio=null;}}
 async function enableAlarm(){
   ST.alarm.on=true;save();wake();
@@ -403,7 +409,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function notify(title,body){try{if("Notification"in window&&Notification.permission==="granted"){new Notification(title,{body,tag:title});}}catch(e){}}
 function showAlarm(title,sub,withAdhan){
   if(withAdhan)playAdhan();
-  const m=modal('<div class="alarm"><div class="muted">'+esc(sub)+'</div><div class="big">'+esc(title)+'</div><p style="margin:14px 0"><button class="btn" id="stopA">إيقاف</button></p></div>',stopAdhan);
+  const m=modal('<div class="alarm"><div class="muted">'+esc(sub)+'</div><div class="big">'+esc(title)+'</div><p id="alNote" class="muted" style="margin:10px 0 0;font-size:13px">'+(withAdhan?"جارٍ تشغيل الصوت...":"")+'</p><p style="margin:14px 0"><button class="btn" id="stopA">إيقاف</button></p></div>',stopAdhan);
   $("#stopA",m).onclick=()=>{stopAdhan();m.close();};
 }
 function tick(){
