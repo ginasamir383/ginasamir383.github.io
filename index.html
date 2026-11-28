@@ -1811,6 +1811,20 @@ function authUI(mode,preErr){
   $id("gToggle").onclick=()=>authUI(mode==="up"?"in":"up");
   (function mountGis(tries){
     const el=$id("gGis");if(!el)return;
+    if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.nativePromise){
+      /* داخل التطبيق: تسجيل Google الأصلي (Google يمنع OAuth داخل WebView) ثم نفس دخول Firebase */
+      el.innerHTML='<button class="btn soft" id="gNative" style="width:280px;border-radius:999px;padding:11px 14px;font-size:15px">متابعة باستخدام Google</button>';
+      $id("gNative").onclick=async()=>{
+        try{
+          const r=await window.Capacitor.nativePromise("FirebaseAuthentication","signInWithGoogle",{skipNativeAuth:true});
+          const tok=r&&r.credential&&r.credential.idToken;
+          if(!tok){authUI(mode,"تعذّر تسجيل الدخول بحساب Google. جرّبي بالبريد الإلكتروني.");return;}
+          gateLoading("جاري تسجيل الدخول…");
+          await signInWithCredential(auth,GoogleAuthProvider.credential(tok));
+        }catch(e){const m=String(e&&(e.message||e.code)||"");if(/cancel/i.test(m)){authUI(mode);return;}authUI(mode,errAr(e&&e.code)||"تعذّر تسجيل الدخول بحساب Google. جرّبي بالبريد الإلكتروني.");}
+      };
+      return;
+    }
     if(window.google&&google.accounts&&google.accounts.id){
       try{
         google.accounts.id.initialize({client_id:"238241990747-egrpj6ege9ego93lb0olm91304th72b1.apps.googleusercontent.com",callback:async(resp)=>{
