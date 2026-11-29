@@ -364,14 +364,27 @@ function qibla(lat,lng){const k=[21.4225,39.8262],p1=lat*D2R,p2=k[0]*D2R,dl=(k[1
 function sunAz(lat,lng,ms){const d=new Date(ms),jd=julian(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())+((ms%864e5)+864e5)%864e5/864e5,sp=sunPos(jd),H=(((ms%864e5)+864e5)%864e5/36e5+sp.eqt+lng/15-12)*15,alt=asin(sin(lat)*sin(sp.decl)+cos(lat)*cos(sp.decl)*cos(H));return{az:fix(atan2(sin(H),cos(H)*sin(lat)-tan(sp.decl)*cos(lat))+180,360),alt};}
 /* ===== الموقع ===== */
 function locAuto(cb){
-  if(!navigator.geolocation){toast("المتصفح لا يدعم تحديد الموقع");return;}
-  navigator.geolocation.getCurrentPosition(async p=>{
+  if(!navigator.geolocation){toast("المتصفح لا يدعم تحديد الموقع. اختاري مدينتك يدويًا.");try{locDialog();}catch(e){}return;}
+  const ok=async p=>{
     const lat=+p.coords.latitude.toFixed(4),lng=+p.coords.longitude.toFixed(4);
     const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"Africa/Cairo";
     let name="موقعك الحالي";
     try{const r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lng+"&localityLanguage=ar");const j=await r.json();name=j.city||j.locality||j.principalSubdivision||name;}catch(e){}
     ST.loc={mode:"auto",name,lat,lng,tz};save();toast("تم تحديد موقعك: "+name);cb&&cb();
-  },e=>{toast("لم نتمكن من تحديد الموقع. اختاري مدينتك يدويًا.");},{enableHighAccuracy:false,timeout:12000,maximumAge:600000});
+  };
+  const fail=e=>{
+    const c=e&&e.code;
+    toast(c===1?"إذن الموقع مرفوض. فعّليه من إعدادات الجهاز للتطبيق أو اختاري مدينتك يدويًا."
+      :c===2?"تعذّر الحصول على الموقع. تأكدي أن خدمة الموقع (GPS) مفعّلة في الجهاز، أو اختاري مدينتك يدويًا."
+      :c===3?"استغرق تحديد الموقع وقتًا طويلًا. جرّبي في مكان مفتوح أو اختاري مدينتك يدويًا."
+      :"لم نتمكن من تحديد الموقع. اختاري مدينتك يدويًا.");
+    try{locDialog();}catch(x){}
+  };
+  navigator.geolocation.getCurrentPosition(ok,e=>{
+    if(e&&(e.code===2||e.code===3)){
+      navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:true,timeout:25000,maximumAge:600000});
+    }else fail(e);
+  },{enableHighAccuracy:false,timeout:15000,maximumAge:600000});
 }
 async function citySearch(q){
   const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=6&language=ar");const j=await r.json();
