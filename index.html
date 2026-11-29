@@ -45,6 +45,11 @@ h3{font-size:16px;margin:0 0 6px}
 .btn.bad{background:#f8e7e1;color:var(--bad);box-shadow:none}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
 .btn[disabled]{opacity:.5;cursor:default}
+.thb{display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;padding:4px;border-radius:14px;min-width:64px}
+.thb .thd{width:44px;height:44px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--line)}
+.thb .thn{font-size:12px;color:var(--mute)}
+.thb.on .thd{box-shadow:0 0 0 2.5px var(--gold)}
+.thb.on .thn{color:var(--g8);font-weight:700}
 .pt{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:620px){.pt{grid-template-columns:repeat(3,1fr)}}
 .p{border:1px solid var(--line);border-radius:16px;padding:13px 14px;background:var(--paper);display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 3px rgba(16,43,39,.04)}
@@ -300,11 +305,25 @@ const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mem={};let STORAGE_OK=true;try{localStorage.setItem('wird.t','1');localStorage.removeItem('wird.t');}catch(e){STORAGE_OK=false;}
 const store={get(k){try{const v=localStorage.getItem(k);return v==null?mem[k]:v;}catch(e){return mem[k];}},set(k,v){mem[k]=v;try{localStorage.setItem(k,v);}catch(e){}}};
-const defaults=()=>({v:1,loc:null,method:"egypt",asr:"standard",hijriAdj:0,alarm:{on:false,adhan:"a1",per:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},pre:0,keepAwake:false},reader:{fs:27,bm:null,last:1,tj:false,taf:"muyassar",lp:false},listen:{reciter:RECITERS[0][0],s:1,from:1,to:7,rep:1,rr:1,gap:"none",speed:1,next:false},hifz:null,khatma:null,prayers:{},tasbih:{count:0,total:0}});
+const defaults=()=>({v:1,theme:"green",loc:null,method:"egypt",asr:"standard",hijriAdj:0,alarm:{on:false,adhan:"a1",per:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},pre:0,keepAwake:false},reader:{fs:27,bm:null,last:1,tj:false,taf:"muyassar",lp:false},listen:{reciter:RECITERS[0][0],s:1,from:1,to:7,rep:1,rr:1,gap:"none",speed:1,next:false},hifz:null,khatma:null,prayers:{},tasbih:{count:0,total:0}});
 let ST;
 try{ST=JSON.parse(store.get("wird.v1")||"null")}catch(e){ST=null}
 ST=Object.assign(defaults(),ST||{});
 ST.alarm=Object.assign(defaults().alarm,ST.alarm);
+const THEMES=[
+ {k:"green",n:"الأخضر",c:["#082723","#0d3833","#15574e","#2f8577","#e8f1ed"]},
+ {k:"blue",n:"الأزرق",c:["#0a2540","#0f3a63","#1b5a94","#3b82c4","#e6eff8"]},
+ {k:"purple",n:"البنفسجي",c:["#2a1245","#3d1c63","#5e3392","#8a63c2","#efe9f8"]},
+ {k:"rose",n:"العنابي",c:["#4a0f24","#6b1a37","#962f55","#c25b7d","#f8e8ee"]},
+ {k:"earth",n:"الترابي",c:["#3b2414","#55361f","#7c5230","#a97a4e","#f3ebe2"]},
+ {k:"slate",n:"الرمادي",c:["#1c2430","#2a3544","#455468","#6c7f95","#e9edf2"]}
+];
+function applyTheme(){
+  const t=THEMES.find(x=>x.k===ST.theme)||THEMES[0],r=document.documentElement.style;
+  ["--g9","--g8","--g7","--g5","--g1"].forEach((v,i)=>{if(t.k==="green")r.removeProperty(v);else r.setProperty(v,t.c[i]);});
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute("content",t.k==="green"?"#0e3b36":t.c[1]);
+}
+applyTheme();
 const save=()=>{store.set("wird.v1",JSON.stringify(ST));window.__wirdSave&&window.__wirdSave();};
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 function modal(html,onclose){const m=document.createElement("div");m.className="modal";m.innerHTML='<div class="sheet">'+html+'</div>';m.addEventListener("click",e=>{if(e.target===m)close();});function close(){m.remove();onclose&&onclose();}document.body.appendChild(m);m.close=close;return m;}
@@ -1026,7 +1045,7 @@ function pgHome(){
   +dailyAyahCard();
   tick();
   const on=(id,ev,f)=>{const e=$(id);e&&e.addEventListener(ev,f);};
-  on("#bAuto","click",()=>locAuto(pgHome));on("#bMan","click",locDialog);on("#bLoc","click",locDialog);
+  on("#bAuto","click",()=>locAuto(route));on("#bMan","click",locDialog);on("#bLoc","click",locDialog);
   on("#aOn","change",e=>{if(e.target.checked){ST.alarm.on=true;save();pgHome();enableAlarm().then(()=>{if(location.hash.replace(/^#\/?/,"")===""||/^#\/?home/.test(location.hash))pgHome();});}else{ST.alarm.on=false;save();stopAdhan();pgHome();}});
   on("#aSnd","change",e=>{ST.alarm.adhan=e.target.value;save();});
   on("#aPre","change",e=>{ST.alarm.pre=+e.target.value;save();});
@@ -1035,7 +1054,7 @@ function pgHome(){
   $$("[data-pk]").forEach(c=>c.addEventListener("change",e=>{ST.alarm.per[c.dataset.pk]=c.checked;save();pgHome();}));
   $$("[data-pd]").forEach(b=>b.addEventListener("click",()=>{const o=ST.prayers[dayK]=ST.prayers[dayK]||{};o[b.dataset.pd]=!o[b.dataset.pd];save();pgHome();}));
   on("#daPlay","click",()=>{const d=dailyAyah();pStart({reciter:ST.listen.reciter,s:d[0],from:d[1],to:d[1],rep:1,rr:1});});
-  if(L.def&&!ST._asked){ST._asked=1;save();locAuto(pgHome);}
+  if(L.def&&!ST._asked){ST._asked=1;save();locAuto(route);}
 }
 
 /* --- مكتبة دار الإسلام (فهرس روابط فقط) --- */
@@ -1083,13 +1102,13 @@ function locDialog(){
   +'<div class="grid2"><div><label class="f">طريقة الحساب</label><select id="lMeth">'+Object.keys(METHODS).map(k=>'<option value="'+k+'"'+(ST.method===k?" selected":"")+'>'+METHODS[k].n+'</option>').join("")+'</select></div><div><label class="f">المذهب في العصر</label><select id="lAsr"><option value="standard"'+(ST.asr==="standard"?" selected":"")+'>جمهور (ظل المثل)</option><option value="hanafi"'+(ST.asr==="hanafi"?" selected":"")+'>حنفي (ظل المثلين)</option></select></div></div>'
   +'<label class="f">تعديل التاريخ الهجري</label><select id="lHij">'+[-1,0,1].map(x=>'<option value="'+x+'"'+(ST.hijriAdj===x?" selected":"")+'>'+(x===0?"بدون تعديل":x>0?"+١ يوم":"−١ يوم")+'</option>').join("")+'</select>'
   +'<p style="margin-top:14px"><button class="btn" id="lOk">تم</button></p>');
-  $("#lAuto",m).onclick=()=>{m.close();locAuto(pgHome);};
-  $("#lCity",m).onchange=e=>{if(e.target.value==="")return;const c=CITIES[+e.target.value];ST.loc={mode:"city",name:c[0],lat:c[1],lng:c[2],tz:c[3]};save();m.close();pgHome();};
-  $("#lGo",m).onclick=async()=>{const q=$("#lQ",m).value.trim();if(!q)return;$("#lRes",m).innerHTML='<p class="muted">جارٍ البحث…</p>';try{const r=await citySearch(q);$("#lRes",m).innerHTML=r.length?r.map((c,i)=>'<button class="btn soft" style="width:100%;margin:4px 0;text-align:start" data-i="'+i+'">'+esc(c.name)+'</button>').join(""):'<p class="muted">لا نتائج.</p>';$$("#lRes button",m).forEach(b=>b.onclick=()=>{const c=r[+b.dataset.i];ST.loc={mode:"search",name:c.name.split("،")[0],lat:c.lat,lng:c.lng,tz:c.tz||"UTC"};save();m.close();pgHome();});}catch(e){$("#lRes",m).innerHTML='<p class="muted">تعذّر البحث، تأكدي من الاتصال.</p>';}};
+  $("#lAuto",m).onclick=()=>{m.close();locAuto(route);};
+  $("#lCity",m).onchange=e=>{if(e.target.value==="")return;const c=CITIES[+e.target.value];ST.loc={mode:"city",name:c[0],lat:c[1],lng:c[2],tz:c[3]};save();m.close();route();};
+  $("#lGo",m).onclick=async()=>{const q=$("#lQ",m).value.trim();if(!q)return;$("#lRes",m).innerHTML='<p class="muted">جارٍ البحث…</p>';try{const r=await citySearch(q);$("#lRes",m).innerHTML=r.length?r.map((c,i)=>'<button class="btn soft" style="width:100%;margin:4px 0;text-align:start" data-i="'+i+'">'+esc(c.name)+'</button>').join(""):'<p class="muted">لا نتائج.</p>';$$("#lRes button",m).forEach(b=>b.onclick=()=>{const c=r[+b.dataset.i];ST.loc={mode:"search",name:c.name.split("،")[0],lat:c.lat,lng:c.lng,tz:c.tz||"UTC"};save();m.close();route();});}catch(e){$("#lRes",m).innerHTML='<p class="muted">تعذّر البحث، تأكدي من الاتصال.</p>';}};
   $("#lMeth",m).onchange=e=>{ST.method=e.target.value;save();};
   $("#lAsr",m).onchange=e=>{ST.asr=e.target.value;save();};
   $("#lHij",m).onchange=e=>{ST.hijriAdj=+e.target.value;save();};
-  $("#lOk",m).onclick=()=>{m.close();pgHome();};
+  $("#lOk",m).onclick=()=>{m.close();route();};
 }
 /* --- القرآن --- */
 let Q={tab:"read",s:null,from:1,to:null};
@@ -1467,8 +1486,10 @@ function pgMore(){
   +'<div class="card"><h2>التسميع</h2><p class="muted" style="margin-top:-6px">سمّعي وِردك بصوتك: متابعة فورية كلمة كلمة مقابل النص العثماني، مع تقرير بمواضع الخلل وصوت القارئ النموذجي لكل كلمة.</p><div class="row"><a class="btn soft sm" href="#/tasmee3" style="text-decoration:none">افتحي التسميع</a></div></div>'+'<div class="card"><h2>دروس التجويد</h2><p class="muted" style="margin-top:-6px">أحكام التلاوة باختصار، بأمثلة ملوّنة بنفس ألوان المصحف.</p><div class="row"><a class="btn soft sm" href="#/tajwid" style="text-decoration:none">افتحي الدروس</a></div></div>'
 +'<div class="card"><h2>الأربعون النووية</h2><p class="muted" style="margin-top:-6px">أحاديث الإمام النووي بتخريجها ودرجتها، مع حديث اليوم ووضع للحفظ.</p><div class="row"><a class="btn soft sm" href="#/hadith" style="text-decoration:none">افتحي الأربعين</a></div></div>'+'<div class="card"><h2>أسماء الله الحسنى</h2><p class="muted" style="margin-top:-6px">الأسماء التسعة والتسعون بمعانيها والآية التي ورد فيها، مع بطاقات واختبار.</p><div class="row"><a class="btn soft sm" href="#/asma" style="text-decoration:none">افتحي الأسماء</a></div></div>'
 +'<div class="card"><h2>اسأل فتوى</h2><p class="muted" style="margin-top:-6px">اسألي أي سؤال شرعي ويظهر لكِ الحكم نصًا من فتاوى الشيخ ابن باز رحمه الله، مع لينك صفحته الرسمية، ومعها مصادر موثوقة أخرى: ابن عثيمين، إسلام ويب، الإسلام سؤال وجواب، وأقوال المذاهب الأربعة.</p><div class="row"><button class="btn soft sm" id="fwOpen2">افتحي الفتاوى</button></div></div>'+'<div class="card"><h2>مكتبة دار الإسلام</h2><p class="muted" style="margin-top:-6px">فهرس للبحث في فتاوى ومواد موقع IslamHouse.com العربية. يعرض عنوان المادة وكاتبها ونبذتها مع رابط الموقع الأصلي لقراءتها أو تحميلها، ومنفصل تمامًا عن إجابات الفتاوى.</p><div class="row"><a class="btn soft sm" href="#/islamhouse" style="text-decoration:none">افتحي المكتبة</a></div></div>'+'<div class="card" id="acctCard" style="display:none"><h2>حسابك</h2><p class="muted" style="margin-top:-6px" id="acctInfo"></p><div class="row"><button class="btn soft sm" id="acctSync">مزامنة الآن</button><button class="btn bad sm" id="acctOut">تسجيل الخروج</button></div></div>'+'<div class="card"><h2>نسخة احتياطية</h2><p class="muted" style="margin-top:-6px">انسخي بياناتك (الخطة والتقدّم) لتحتفظي بها أو لنقلها إلى جهاز آخر.</p><div class="row"><button class="btn soft sm" id="bkx">إظهار النسخة</button><button class="btn soft sm" id="bki">استعادة نسخة</button></div></div>'
+  +'<div class="card"><h2>ألوان التطبيق</h2><p class="muted" style="margin-top:-6px">اختاري لون الواجهة. الأخضر هو التصميم الأصلي، ويُحفظ اختيارك مع حسابك.</p><div class="row" id="thRow" style="gap:12px">'+THEMES.map(x=>'<button type="button" class="thb'+(ST.theme===x.k?' on':'')+'" data-th="'+x.k+'" aria-label="'+x.n+'" aria-pressed="'+(ST.theme===x.k)+'"><span class="thd" style="background:linear-gradient(135deg,'+x.c[1]+','+x.c[2]+')"></span><span class="thn">'+x.n+'</span></button>').join('')+'</div></div>'
   +'<div class="card"><h2>عن التطبيق</h2><p class="muted">مواقيت الصلاة تُحسب على جهازك دون إرسال موقعك لأي جهة. نص المصحف مضمَّن في الصفحة فيعمل بدون اتصال، أما الصوت فيحتاج إلى الإنترنت. عند تسجيل الدخول تُحفظ بياناتك وخطتك في حسابك بأمان لتفتحيها من أي جهاز، وتبقى نسخة على هذا الجهاز تعمل بدون اتصال.</p><button class="btn bad sm" id="wipe">مسح كل بياناتي</button></div>';
   window.__wirdMore&&window.__wirdMore();
+  $$("#thRow .thb").forEach(b=>b.onclick=()=>{ST.theme=b.dataset.th;save();applyTheme();$$("#thRow .thb").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});});
   $("#fwOpen2").onclick=()=>window.openFatwa&&window.openFatwa();
   $("#tp").onclick=()=>{ST.tasbih.count++;ST.tasbih.total++;save();$("#tc").textContent=n(ST.tasbih.count);try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}};
   $("#bkx").onclick=()=>{const m=modal('<h3>نسخة بياناتك</h3><p class="muted">انسخي هذا النص كاملًا واحتفظي به.</p><textarea id="bkt" readonly style="width:100%;height:160px;direction:ltr;border:1.5px solid var(--line);border-radius:12px;padding:8px"></textarea><p><button class="btn" id="bkc">إغلاق</button></p>');$("#bkt",m).value=JSON.stringify(ST);$("#bkt",m).onfocus=e=>e.target.select();$("#bkc",m).onclick=()=>m.close();};
