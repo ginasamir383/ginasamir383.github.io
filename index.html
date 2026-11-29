@@ -186,6 +186,7 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 @keyframes tsmPulse{0%{box-shadow:0 0 0 0 rgba(160,34,34,.4)}70%{box-shadow:0 0 0 20px rgba(160,34,34,0)}100%{box-shadow:0 0 0 0 rgba(160,34,34,0)}}
 .tsm-hide .qtxt .tw,.tsm-hide .qtxt .an{filter:blur(8px);pointer-events:none}
 .tmh{visibility:hidden}
+.tw-unv{color:#9a6a12;border-bottom:2px dotted #c9a24b}
 .tw-skp{visibility:visible!important;color:transparent!important;border-bottom:2px dashed #b8a98a}
 #tsmCard .msh-frame{min-height:0}
 .tmw{transition:opacity .3s}
@@ -729,7 +730,6 @@ function pgTasmee3(p){
     +'<button class="tsm-chip" data-k="page">صفحة من المصحف</button>'
     +'<button class="tsm-chip" data-k="wird"'+(hasWird?'':' disabled')+'>وِرد حفظ اليوم</button></div>'
     +'<div id="tsmPick" style="margin-top:12px"></div>'
-    +'<div class="row" id="tsmMode" style="gap:6px;margin-top:10px"><button class="tsm-chip'+(T.mode==="review"?"":" on")+'" data-m="live">فوري: يتوقف عند الكلمة غير المؤكدة</button><button class="tsm-chip'+(T.mode==="review"?" on":"")+'" data-m="review">مراجعة في النهاية: دون توقف</button></div>'
     +'<p class="muted">النص مخفي دائمًا أثناء التسميع. بعد الانتهاء يظهر تقرير مفصّل بكل موضع يحتاج مراجعة.</p>'
     +'<p style="margin-top:6px"><button class="btn" id="tsmGo">ابدئي التسميع</button></p></div>';
   if(sess.length)html+='<div class="card row" style="gap:16px"><div class="ring" style="--p:'+(avg||0)+'"><div>'+(avg==null?'—':n(avg)+'٪')+'<small>متوسط الدقة</small></div></div><div class="grow"><div class="muted">جلسات مسجّلة: <b>'+n(sess.length)+'</b></div><div class="muted">آخر جلسة: '+esc(sess[0].lbl)+' — '+n(sess[0].score)+'٪</div></div></div>';
@@ -738,7 +738,6 @@ function pgTasmee3(p){
     +'<p class="muted">يُرسل الصوت لخادم التفريغ ليُحوَّل إلى نص يقارَن بالمصحف، ولا يُحفظ التسجيل على الخادم. عند تفعيل الاحتفاظ يبقى التسجيل على جهازك فقط، ويمكنك حذفه في أي وقت من السجل.</p>'
     +'<p class="muted">تقييم أحكام التجويد من الصوت: <b>لم يتم تقييمه</b> — تلوين قواعد النص يظهر في التقرير بعد الجلسة للاستذكار النظري فقط.</p></div>';
   view.innerHTML=html;
-  $$("#tsmMode [data-m]").forEach(b=>b.onclick=()=>{T.mode=b.dataset.m;save();$$("#tsmMode [data-m]").forEach(x=>x.classList.toggle("on",x===b));});
   $("#tsmKeep").onchange=e=>{T.keepAudio=e.target.checked;save();};
   let kind="surah";
   const pick=()=>{
@@ -766,13 +765,11 @@ function pgTasmee3(p){
 function tsmStart(segs,lbl){
   const ref=tsmRef(segs);
   tsm={active:true,segs:segs,lbl:lbl,ref:ref,refN:ref.map(r=>tsmNorm(r.w)),
-    pos:0,mode:(tsmStore().mode==="review"?"review":"live"),shown:[],mist:[],stats:{ok:0,sub:0,del:0,ins:0},
+    pos:0,mode:"review",shown:[],mist:[],stats:{ok:0,sub:0,del:0,ins:0},
     pend:[],pieces:[],results:[],chunkN:0,seq:0,sending:false,failed:0,hide:true,recs:[],consumed:0,failStreak:0,model:0};
   tsmSession();
 }
-function tsmPromptFor(pos){ // لا نُرسل نص الآيات المتوقعة: المفرِّغ يردّد النص المعطى فيكتب ما لم يُقل
-  return "";
-}
+function tsmPromptFor(pos){return "تلاوة من القرآن الكريم";} // تلميح عام ثابت لا يحوي نص المتوقع: يمنع هلوسة «موسيقى» في النوافذ ذات الصمت ولا يُمكّن التفريغ من الكتابة من نص الآيات
 
 // ===== صفحة مصحف فارغة: تظهر الكلمات في مكانها أثناء التسميع =====
 
@@ -868,7 +865,8 @@ function tsmMshPaint(all){
     if(!el){const c=box.querySelector('.tmw[data-kx][data-s="'+w.s+'"][data-a="'+w.a+'"]');if(c&&w.wi>+c.dataset.k&&w.wi<=+c.dataset.kx)el=c;}
     if(!el)return;
     tsm.pgDone[key]=sig;
-    if(w.t==="skp"||w.t==="unv"){el.classList.add("tw-skp");el.title=w.t==="unv"?"غير مؤكدة: تُراجع في النهاية":"تخطّيتِها: لم تُقيَّم";return;}
+    if(w.t==="unv"){el.classList.remove("tmh");el.classList.add("tw-unv");el.title="لم يتم التأكد من السماع";if(!all)el.classList.add("tmin");return;}
+    if(w.t==="skp"){el.classList.add("tw-skp");el.title="تخطّيتِها: لم تُقيَّم";return;}
     el.classList.remove("tmh");el.classList.remove("tw-fix","tw-del");
     if(w.t==="fix"&&w.kind!=="del"&&w.heard){el.classList.add("tw-fix");el.title="سُمعت: "+w.heard;}
     else if(w.t==="fix"){el.classList.add("tw-del");el.title="لم تُذكر";}
@@ -937,13 +935,14 @@ async function tsmPump(){
     const c=tsm.chunks[0];
     const posAtSend=tsm.pos;
     try{
-      const j=await tsmSend(c.blob,tsmPromptFor(posAtSend));
+      let j=await tsmSend(c.blob,tsmPromptFor(posAtSend));
       if(!tsm)return;
+      if(tsmWeak(j,c)){try{const j2=await tsmSend(c.blob,"");if(tsm&&tsmCnt(j2)>tsmCnt(j))j=j2;}catch(e2){}} // نافذة ضعيفة (فارغة/وسم موسيقى): محاولة ثانية بصيغة مختلفة، ويُؤخذ الأكثر كلامًا
       tsm.chunks.shift();tsm.failStreak=0;if(tsm.warn){tsm.warn=null;tsm.warned=false;tsmWarnPaint();}
       // لا نعتمد إلا كلمات النافذة الأحدث المكتملة؛ كلمات الحافة تعود كاملة في النافذة التالية
       const cut=c.dur<TSM_WIN_MS/1000-0.5?c.dur+1:c.dur-TSM_EDGE_S,thresh=Math.max(0,tsm.consumed-c.win); // نافذة قصيرة = آخر التسجيل: لا نقطع حافتها
       let hyp=(j.words||[]).map(w=>({w:String(w.word||"").trim(),t0:w.start||0,t1:w.end||0,a:c.win+(w.start||0),n:tsmNorm(w.word||"")}))
-        .filter(h=>h.n&&h.t1>thresh&&h.t1<=cut+0.001&&h.t0<cut);
+        .filter(h=>h.n&&h.n!=="موسيقي"&&h.t1>thresh&&h.t1<=cut+0.001&&h.t0<cut);
       tsm.consumed=Math.max(tsm.consumed,c.win+cut);
       if(posAtSend===0)hyp=tsmStripOpening(hyp,tsm.ref.map(r=>r.w));
       try{tsmConsume(hyp,c.id);}catch(me){tsm.pend=[];console.error("tsmConsume",me);} // خلل المطابقة ليس فشل شبكة ولا يُسقط نافذة تالية
@@ -964,6 +963,8 @@ async function tsmPump(){
   tsm.sending=false;
   if(!tsm.chunks.length&&tsm.finishing)tsmFinish(false);
 }
+function tsmCnt(j){return((j&&j.words)||[]).filter(w=>{const n=tsmNorm(w.word||"");return n&&n!=="موسيقي";}).length;}
+function tsmWeak(j,c){return c.dur>=9.5&&(tsmCnt(j)<=2||((j&&j.words)||[]).some(w=>tsmNorm(w.word||"")==="موسيقي"));}
 function tsmDrop(){const h=tsm.pend.shift();if(tsm.hold&&h&&h.a!=null)tsm.hold.a=Math.max(tsm.hold.a,h.a);} // كلمة مهملة؛ وأثناء التوقف تُحدِّث زمن آخر كلام
 function tsmEq(a,b){return !!a&&!!b&&(a===b||tsmSim(a,b));}
 // ===== مطابقة حذِرة: لا تقدّم المؤشر إلا بكلمة سُمعت فعلًا، وتتوقف عند أي اختلاف =====
@@ -1000,6 +1001,10 @@ function tsmConsume(hyp,chunkId,final){
       if(!(c1&&c2)){ if(final||tsm.hold||tsm.pend.length>6){tsmDrop();continue;} break; }
       if(tsm.mode==="review"){tsmUnv(pos,q,h,chunkId,"del");continue;}
       tsmDiscrep(pos,"del","",h);tsm.pend.shift();continue;
+    }
+    if(q<0&&tsm.mode==="review"&&nx&&nx2){ // استئناف بعيد: ٣ كلمات متتالية متطابقة مع موضع أبعد (فقدان نافذة كاملة): ما بينهما «لم يتم التأكد»
+      let far=-1;for(let k=9;k<=40&&pos+k+2<L;k++){if(tsmEq(tsm.refN[pos+k],h.n)&&tsmEq(tsm.refN[pos+k+1],nx.n)&&tsmEq(tsm.refN[pos+k+2],nx2.n)){far=k;break;}}
+      if(far>0){tsmUnv(pos,far,h,chunkId,"del");continue;}
     }
     if(back){tsmDrop();continue;}
     // ٤) كلمة غير متوقعة: خطأ محتمل فقط إن أكّدت الكلمة التالية اصطفاف ما بعدها
@@ -1137,7 +1142,7 @@ function tsmRenderReport(){
   let h='<div class="row sp"><h2 style="margin:0">النتيجة</h2>'+(inc?'<span class="pill bad">تحليل ناقص</span>':'<span class="pill '+(e.score>=90?"gold":(e.score>=70?"":"bad"))+'">'+n(e.score)+"٪</span>")+"</div>";
   if(inc)h+='<div class="tsm-inc" style="border:1px solid var(--bad,#b3261e);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:600">⚠ التحليل غير مكتمل: '+((e.dropped||0)>0?'تعذّر تحليل '+n(e.dropped)+' من '+n(e.windows||e.dropped)+' مقطعًا صوتيًا بسبب تأخّر الاتصال أو الخدمة.':((e.unres||0)>0?'انتهت الجلسة عند كلمة لم يتأكد سماعها ولم تُعَد.':((e.unv&&e.unv.length&&!(e.skp&&e.skp.length))?'بقيت '+n(e.unv.length)+' كلمة غير مؤكدة السماع (ليست أخطاءً مثبتة).':'تخطّيتِ '+n((e.skp||[]).length)+' كلمة يدويًا فلم تُقيَّم (ليست خطأً مثبتًا).')))+' لا نعرض نسبة دقة ولا نحكم على التسميع كله، وقد تكون كلمات قيلت ولم تُسمع. أعيدي التسميع للمقاطع غير المحسوبة.</div>';
   h+='<p class="muted">'+(inc?"كلمات ثبتت: ":"")+n(e.ok)+(inc?" صحيحة · ":" صحيحة من "+n(e.words)+" كلمة · ")+"استبدال: "+n(e.sub)+" · محذوفة: "+n(e.del)+(e.ins?" · زيادة: "+n(e.ins):"")+"</p>";
-  if(e.unv&&e.unv.length){h+='<h3 style="margin:10px 0 4px">مواضع للمراجعة بصوتك ('+n(e.unv.length)+')</h3><p class="muted">لم يتأكد التطبيق من سماعها؛ قد تكون قيلت صحيحة وفاتت التفريغ الآلي. لا تُحسب أخطاء. زر «صوتي» يشغّل المقطع الذي حُفظ على جهازك ويبدأ قبل الموضع بثوانٍ تقريبًا (دقة المقطع نحو ١٠ ثوانٍ، لا الكلمة).</p>';
+  if(e.unv&&e.unv.length){h+='<h3 style="margin:10px 0 4px">لم يتم التأكد من السماع ('+n(e.unv.length)+')</h3><p class="muted">هذه الكلمات ظاهرة في المصحف بلون مميز لأن التطبيق لم يتأكد من سماعها؛ قد تكون قيلت صحيحة وفاتت التفريغ الآلي، وقد تكون ناقصة أو مختلفة. لا تُحسب أخطاءً مؤكدة ولا دليلًا على صحتها. زر «صوتي» يشغّل المقطع الذي حُفظ على جهازك ويبدأ قبل الموضع بثوانٍ تقريبًا (دقة المقطع نحو ١٠ ثوانٍ، لا الكلمة).</p>';
     e.unv.slice(0,30).forEach((m,i)=>{h+='<div class="tsm-mist"><b>'+esc(m.ref)+'</b><span class="pill">'+SN[m.s-1]+" "+n(m.a)+'</span>'+(m.heard?'<span class="muted">التُقط: '+esc(m.heard)+'</span>':'')+'<span class="grow"></span><button class="btn soft sm" data-uw="'+i+'">النص</button> <button class="btn soft sm" data-um="'+i+'">صوتي</button></div>';});}
   if(e.skp&&e.skp.length)h+='<p class="muted">كلمات تخطّيتِها ولم تُقيَّم ('+n(e.skp.length)+'): '+e.skp.slice(0,8).map(x=>esc(x.ref)).join("، ")+'. هذا اختيار منكِ وليس حكمًا بالخطأ.</p>';
   if(e.rep&&e.rep.length)h+='<p class="muted">مواضع لم يتأكد سماعها من أول مرة واحتاجت إعادة ('+n(e.rep.length)+'): '+e.rep.slice(0,8).map(x=>esc(x.ref)).join("، ")+'. لم تُحسب أخطاء لأن الكلمة سُمعت صحيحة بعد الإعادة.</p>';
