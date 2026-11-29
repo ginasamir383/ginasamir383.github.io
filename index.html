@@ -680,7 +680,7 @@ function tsmNorm(w){return String(w).replace(/ٰ/g,"ا").replace(/[ً-ٟۖ-ۭـ]
 function tsmDist(a,b){const m=a.length,k=b.length;if(!m)return k;if(!k)return m;let p=new Array(k+1);for(let j=0;j<=k;j++)p[j]=j;for(let i=1;i<=m;i++){let prev=p[0];p[0]=i;for(let j=1;j<=k;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t;}}return p[k];}
 function tsmSim(a,b){if(!a||!b)return false;return tsmDist(a,b)<=(Math.min(a.length,b.length)>=5?2:1);}
 function tsmClose(a,b){if(!a||!b)return false;if(tsmSim(a,b))return true;const L=Math.min(a.length,b.length,3);let i=0;while(i<L&&a[i]===b[i])i++;return i>=2;}
-function tsmRef(segs){const R=[];segs.forEach(g=>{for(let a=g.a0;a<=g.a1;a++){ayahText(g.s,a).split(/\s+/).filter(Boolean).forEach((w,wi)=>{if(tsmNorm(w))R.push({s:g.s,a:a,wi:wi,w:w});});}});return R;}
+function tsmRef(segs){const R=[];segs.forEach(g=>{for(let a=g.a0;a<=g.a1;a++){let wi=0;ayahText(g.s,a).split(/\s+/).filter(Boolean).forEach(w=>{if(tsmNorm(w))R.push({s:g.s,a:a,wi:wi++,w:w});});}});return R;} // رقم الكلمة لا يعدّ علامات الوقف، كما في المصحف وصوت كلمة بكلمة
 function tsmSegsGi(g0,g1){const segs=[];let g=g0;while(g<=g1){const f=fromGi(g);const last=gi(f.s,SC[f.s-1]);const end=Math.min(g1,last);segs.push({s:f.s,a0:f.a,a1:fromGi(end).a});g=end+1;}return segs;}
 function tsmStripOpening(hyp,refFirst){ // إسقاط الاستعاذة والبسملة من بداية التسجيل إن لم تكن ضمن النص
   const N=hyp.map(h=>h.n);
@@ -1020,7 +1020,7 @@ function tsmConsume(hyp,chunkId,final){
     break;
   }
   tsmPaintLive();
-  if(tsm.pos>=tsm.ref.length&&tsm.live){toast("اكتمل المقطع، أحسنتِ.");tsmStop();}
+  if(tsm.pos>=tsm.ref.length&&tsm.live){const nu=(tsm.unv||[]).length;toast(nu?"وصل التسميع إلى آخر المقطع. "+n(nu)+" كلمة لم يتم التأكد من سماعها (بلون مميز).":"اكتمل المقطع، أحسنتِ.");tsmStop();}
 }
 // اختلاف عند الموضع pos: أول مرة «لم أتأكد»، وفي نطق جديد منفصل زمنيًا يتأكد الخطأ
 // وضع المراجعة في النهاية: لا توقف؛ الموضع غير المؤكد يُعلَّم ولا تُكتب كلمته ولا يُحكم عليه، ويُحفظ موضع المقطع الصوتي للاستماع إليه لاحقًا
