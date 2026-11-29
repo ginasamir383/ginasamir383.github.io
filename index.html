@@ -185,6 +185,12 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 .tsm-rec.on{animation:tsmPulse 1.5s infinite}
 @keyframes tsmPulse{0%{box-shadow:0 0 0 0 rgba(160,34,34,.4)}70%{box-shadow:0 0 0 20px rgba(160,34,34,0)}100%{box-shadow:0 0 0 0 rgba(160,34,34,0)}}
 .tsm-hide .qtxt .tw,.tsm-hide .qtxt .an{filter:blur(8px);pointer-events:none}
+.tmh{visibility:hidden}
+#tsmCard .msh-frame{min-height:0}
+.tmw{transition:opacity .3s}
+.tmw.tmin{animation:tmIn .35s ease}
+@keyframes tmIn{from{opacity:0}to{opacity:1}}
+.tsm-pgnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
 .tsm-chip{border:1px solid var(--g4,#cbb);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;color:inherit}
 .tsm-chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
 .tsm-mist{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--g4,#cbb)}
@@ -761,16 +767,98 @@ function tsmPromptFor(pos){ // نص سياق للتفريغ: آخر ما ثبَ�
   const a=Math.max(0,pos-4),b=Math.min(tsm.ref.length,pos+34);
   return tsm.ref.slice(a,b).map(r=>r.w).join(" ");
 }
+
+// ===== صفحة مصحف فارغة: تظهر الكلمات في مكانها أثناء التسميع =====
+function tsmPages(){const f=tsm.ref[0],l=tsm.ref[tsm.ref.length-1];return [mshPageOf(f.s,f.a),mshPageOf(l.s,l.a)];}
+function tsmCurPage(){
+  const P=tsmPages();
+  if(tsm.pg&&tsm.manual)return Math.min(P[1],Math.max(P[0],tsm.pg));
+  const w=tsm.shown.length?tsm.shown[tsm.shown.length-1]:tsm.ref[0];
+  return mshPageOf(w.s,w.a);
+}
+async function tsmMshInit(){
+  const box=document.getElementById("tsmMsh");if(!box)return;
+  const pg=tsm.pg=tsmCurPage();
+  const P=tsmPages(),pp=document.getElementById("tsmPP"),pn=document.getElementById("tsmPNx");
+  const info=document.getElementById("tsmPInfo");if(info)info.textContent=P[0]===P[1]?"":"الصفحات "+n(P[0])+" – "+n(P[1])+(tsm.manual?" · (تصفّح يدوي)":"");
+  const lastPg=()=>{const w=tsm.shown.length?tsm.shown[tsm.shown.length-1]:tsm.ref[0];return mshPageOf(w.s,w.a);};
+  if(pp){pp.style.visibility=pg>P[0]?"":"hidden";pp.onclick=()=>{tsm.manual=true;tsm.pg=pg-1;tsmMshInit();};}
+  if(pn){pn.style.visibility=pg<P[1]?"":"hidden";pn.onclick=()=>{tsm.pg=pg+1;tsm.manual=(pg+1)!==lastPg();tsmMshInit();};}
+  const st=MSH_PAGES[pg-1],k0=st[0]*1000+st[1];let jz=1;JUZ.forEach((j,i)=>{if(j[0]*1000+j[1]<=k0)jz=i+1;});
+  const t1=document.getElementById("tsmPT1"),t2=document.getElementById("tsmPT2"),pnn=document.getElementById("tsmPN");
+  if(t1)t1.textContent="سورة "+SN[st[0]-1];if(t2)t2.textContent="الجزء "+n(jz);if(pnn)pnn.textContent="— "+n(pg)+" —";
+  const d=await mshData(pg);
+  if(!tsm||!document.getElementById("tsmMsh")||tsm.pg!==pg)return;
+  if(!d){box.innerHTML='<p class="muted" style="text-align:center">تعذّر تحميل صفحة المصحف. تأكدي من الاتصال ثم أعيدي المحاولة.</p>';return;}
+  const A=d.a,W=d.w,E=d.e,rows=Array.from({length:15},()=>[]),byA=A.map(()=>[]);
+  W.forEach(w=>byA[w[0]].push(w));
+  const endL={};E.forEach(e=>endL[e[0]]=e[1]);
+  const items=[];
+  A.forEach((av,ai)=>{let k=0;const rc=ayahText(av[0],av[1]).split(/\s+/).filter(x=>tsmNorm(x)).length;byA[ai].forEach(w=>{items.push({t:0,ai,txt:w[2],line:w[1],k:tsmNorm(w[2])?k++:-1});});
+    if(rc>k){const lw=items.filter(x=>x.ai===ai&&x.t===0&&x.k>=0).pop();if(lw)lw.kx=rc-1;}if(endL[ai]!=null)items.push({t:1,ai,line:endL[ai]});});
+  items.forEach(it=>rows[it.line-1].push(it));
+  const heads={},bsms={};
+  A.forEach((av,ai)=>{
+    if(av[1]!==1)return;
+    const first=items.find(it=>it.ai===ai);if(!first)return;
+    const idx=items.indexOf(first),sn=av[0],needBsm=(sn!==1&&sn!==9);
+    let hLine=idx===0?first.line-(needBsm?2:1):items[idx-1].line+1;if(hLine<1)hLine=1;
+    heads[hLine]=sn;if(needBsm)bsms[hLine+1]=true;
+  });
+  let th='';
+  for(let L=1;L<=15;L++){
+    if(heads[L]!=null)th+='<span class="msh-sh">سورة '+SN[heads[L]-1]+'</span>';
+    if(bsms[L])th+='<span class="bsm quran msh-b tmh">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>';
+    const its=rows[L-1];
+    if(its.length)th+='<span class="msh-ln"><span class="msh-fit">'+its.map(it=>{const av=A[it.ai];
+      return it.t===0?'<span class="tmw tmh" data-s="'+av[0]+'" data-a="'+av[1]+'"'+(it.k>=0?' data-k="'+it.k+'"'+(it.kx?' data-kx="'+it.kx+'"':''):'')+'>'+esc(it.txt)+'</span>'
+        :'<span class="tmw tmh an" data-an="1" data-s="'+av[0]+'" data-a="'+av[1]+'">﴿'+n(av[1])+'﴾</span>';}).join(' ')+'</span></span>';
+    else if(pg>2&&heads[L]==null&&!bsms[L])th+='<span class="msh-ln msh-c">&nbsp;</span>';
+  }
+  box.innerHTML=th;
+  const fit=()=>{
+    if(!document.body.contains(box))return;
+    const fs=ST.reader.mfs||20,lh=2.2*fs,lns=Array.from(box.querySelectorAll(".msh-ln"));let minPct=100;
+    const meas=lns.map(ln=>{const f=ln.firstElementChild;if(!f)return null;
+      f.style.fontSize="";f.style.whiteSpace="nowrap";f.style.textAlignLast="start";f.style.display="inline-block";
+      const nat=f.offsetWidth,w=ln.clientWidth;f.style.whiteSpace="";f.style.textAlignLast="";f.style.display="";
+      const need=nat>w-6?Math.max(50,Math.floor(100*(w-6)/nat)-3):100;if(need<minPct)minPct=need;return {f,ln};});
+    const pagePct=Math.max(62,minPct);
+    meas.forEach(mr=>{if(!mr)return;let pct=pagePct;mr.f.style.fontSize=pct<100?pct+"%":"";let g=0;
+      while(mr.f.offsetHeight>lh*1.3&&pct>48&&g++<10){pct-=4;mr.f.style.fontSize=pct+"%";}});
+  };
+  if(document.fonts&&document.fonts.load){document.fonts.load((ST.reader.mfs||20)+'px "Amiri Quran"',"بسم الله").then(fit).catch(()=>{});document.fonts.ready.then(fit).catch(()=>{});}
+  fit();
+  tsm.pgBox=box;tsm.pgDone={};
+  tsmMshPaint(true);
+}
+function tsmMshPaint(all){
+  if(!tsm)return;const box=document.getElementById("tsmMsh");if(!box||!box.querySelector(".tmw"))return;
+  // تنقّل تلقائي إلى صفحة آخر كلمة ما لم يتصفح المستخدم يدويًا
+  if(!all&&!tsm.manual&&tsm.shown.length){const w=tsm.shown[tsm.shown.length-1];if(mshPageOf(w.s,w.a)!==tsm.pg){tsmMshInit();return;}}
+  if(tsm.pgBox!==box){tsm.pgBox=box;tsm.pgDone={};}
+  const cnt={};tsm.ref.forEach(r=>{const k=r.s+"_"+r.a;cnt[k]=(cnt[k]||0)+1;});
+  const got={};
+  tsm.shown.forEach((w,i)=>{const key=w.s+"_"+w.a+"_"+w.wi;const ak=w.s+"_"+w.a;got[ak]=(got[ak]||0)+1;
+    const sig=w.t+(w.heard||"");
+    if(tsm.pgDone[key]===sig)return;
+    let el=box.querySelector('.tmw[data-s="'+w.s+'"][data-a="'+w.a+'"][data-k="'+w.wi+'"]');
+    if(!el){const c=box.querySelector('.tmw[data-kx][data-s="'+w.s+'"][data-a="'+w.a+'"]');if(c&&w.wi>+c.dataset.k&&w.wi<=+c.dataset.kx)el=c;}
+    if(!el)return;
+    tsm.pgDone[key]=sig;
+    el.classList.remove("tmh");el.classList.remove("tw-fix","tw-del");
+    if(w.t==="fix"&&w.kind!=="del"&&w.heard){el.classList.add("tw-fix");el.title="سُمعت: "+w.heard;}
+    else if(w.t==="fix"){el.classList.add("tw-del");el.title="لم تُذكر";}
+    if(!all)el.classList.add("tmin");
+  });
+  Object.keys(got).forEach(ak=>{if(got[ak]>=cnt[ak]){const m=ak.split("_");const el=box.querySelector('.tmw[data-an][data-s="'+m[0]+'"][data-a="'+m[1]+'"]');if(el&&el.classList.contains("tmh")){el.classList.remove("tmh");if(!all)el.classList.add("tmin");}}});
+}
 function tsmSession(){
   let html='<div class="row sp"><h1 style="margin:0;font-size:22px">'+esc(tsm.lbl)+'</h1><button class="btn ghost sm" id="tsmEnd">إنهاء</button></div>';
   html+='<div class="card">'
-    +'<div class="qtxt" id="tsmLive" style="margin-top:2px;font-size:24px;line-height:2.1;min-height:120px">';
-  if(!tsm.shown.length)html+='<span class="muted" style="font-size:16px">ستظهر هنا كلماتك أولًا بأول أثناء التسميع…</span>';
-  else tsm.shown.forEach(w=>{
-    if(w.t==="ok")html+='<span class="tw">'+esc(w.w)+'</span> ';
-    else if(w.t==="fix")html+='<span class="tw tw-fix" title="سُمعت: '+esc(w.heard||"")+'">'+esc(w.w)+'</span> ';
-    else html+='<span class="tw tw-del">'+esc(w.w)+'</span> ';
-  });
+    +'<div id="tsmLive"><div class="card msh" id="tsmCard" style="padding:12px"><div class="row sp msh-top"><span id="tsmPT1"></span><span id="tsmPT2"></span></div>'
+    +'<div class="msh-frame"><div class="quran msh-txt" id="tsmMsh" style="font-size:'+(ST.reader.mfs||20)+'px"><span class="muted" style="text-align:center">…</span></div></div><div class="msh-pn" id="tsmPN"></div></div>'
+    +'<div class="tsm-pgnav"><button class="btn soft sm" id="tsmPP">› السابقة</button><span class="muted" id="tsmPInfo" style="font-size:13px"></span><button class="btn soft sm" id="tsmPNx">التالية ‹</button></div></div>';
   html+='</div>';
   const tot=tsm.stats.ok+tsm.stats.sub+tsm.stats.del;
   html+='<div class="row" style="margin-top:12px;align-items:center"><button class="tsm-rec'+(tsm.live?" on":"")+'" id="tsmRec">'+(tsm.live?"⏹":"🎙")+'</button>'
@@ -781,6 +869,7 @@ function tsmSession(){
   html+='</div>';
   view.innerHTML=html;
   $("#tsmEnd").onclick=()=>tsmFinish(true);
+  tsmMshInit();
   $("#tsmRec").onclick=()=>{if(tsm.finishing)return;tsm.live?tsmStop():tsmRecord();};
   if(tsm.report)tsmRenderReport();
 }
@@ -905,7 +994,7 @@ function tsmConsume(hyp,chunkId,final){
 }
 function tsmCommit(m,chunkId,t0){
   const r=tsm.ref[m.ri];
-  const word={t:m.t,w:r.w,s:r.s,a:r.a,wi:r.wi};
+  const word={t:m.t,w:r.w,s:r.s,a:r.a,wi:r.wi,kind:m.kind,heard:m.heard||""};
   tsm.shown.push(word);
   if(m.t==="ok")tsm.stats.ok++;
   else{
@@ -916,18 +1005,9 @@ function tsmCommit(m,chunkId,t0){
   tsm.pos++;
 }
 function tsmPaintLive(){
-  const el=document.getElementById("tsmLive");if(!el)return;
-  let html="";
-  tsm.shown.forEach(w=>{
-    if(w.t==="ok")html+='<span class="tw">'+esc(w.w)+'</span> ';
-    else if(w.t==="fix")html+='<span class="tw tw-fix" title="سُمعت: '+esc(w.heard||"")+'">'+esc(w.w)+'</span> ';
-    else html+='<span class="tw tw-del">'+esc(w.w)+'</span> ';
-  });
-  el.innerHTML=html;
-  const st=document.getElementById("tsmStat");
-  const tot=tsm.stats.ok+tsm.stats.sub+tsm.stats.del;
+  tsmMshPaint();
+  const st=document.getElementById("tsmStat"),tot=tsm.stats.ok+tsm.stats.sub+tsm.stats.del;
   if(st&&tot)st.textContent="يسمعك ويكتب وراكي… "+n(tot)+" كلمة حتى الآن";
-  el.parentElement.scrollIntoView({block:"end",behavior:"smooth"});
 }
 function tsmStop(){
   if(!tsm)return;
