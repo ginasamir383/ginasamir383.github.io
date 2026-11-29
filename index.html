@@ -365,7 +365,10 @@ function sunAz(lat,lng,ms){const d=new Date(ms),jd=julian(d.getUTCFullYear(),d.g
 /* ===== الموقع ===== */
 function locAuto(cb){
   if(!navigator.geolocation){toast("المتصفح لا يدعم تحديد الموقع. اختاري مدينتك يدويًا.");try{locDialog();}catch(e){}return;}
+  let done=false,wd=null;
+  const settle=()=>{if(done)return false;done=true;clearTimeout(wd);return true;};
   const ok=async p=>{
+    if(!settle())return;
     const lat=+p.coords.latitude.toFixed(4),lng=+p.coords.longitude.toFixed(4);
     const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"Africa/Cairo";
     let name="موقعك الحالي";
@@ -373,6 +376,7 @@ function locAuto(cb){
     ST.loc={mode:"auto",name,lat,lng,tz};save();toast("تم تحديد موقعك: "+name);cb&&cb();
   };
   const fail=e=>{
+    if(!settle())return;
     const c=e&&e.code;
     toast(c===1?"إذن الموقع مرفوض. فعّليه من إعدادات الجهاز للتطبيق أو اختاري مدينتك يدويًا."
       :c===2?"الجهاز لم يعطِ موقعًا (قد يكون السبب إغلاق خدمة الموقع أو ضعف الإشارة أو غير ذلك). اختاري مدينتك يدويًا أو جرّبي لاحقًا."
@@ -380,7 +384,10 @@ function locAuto(cb){
       :"لم نتمكن من تحديد الموقع. اختاري مدينتك يدويًا.");
     try{locDialog();}catch(x){}
   };
+  toast("جارٍ تحديد موقعك…");
+  wd=setTimeout(()=>{if(!done)toast("ما زال التحديد جاريًا. إن لم يظهر شيء يمكنك اختيار مدينتك يدويًا من زر الموقع والإعدادات.");},20000);
   navigator.geolocation.getCurrentPosition(ok,e=>{
+    if(done)return;
     if(e&&(e.code===2||e.code===3)){
       navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:true,timeout:25000,maximumAge:600000});
     }else fail(e);
