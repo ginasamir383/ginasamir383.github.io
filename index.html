@@ -718,7 +718,7 @@ function pgTasmee3(p){
   if(p[0]==="log")return tsmLog();
   if(tsm&&tsm.active)return tsmSession();
   const wirdTasks=(()=>{try{return window.planTodayTasks?window.planTodayTasks():[];}catch(e){return [];}})(),hasWird=wirdTasks.length>0;
-  const sess=T.sessions,full=sess.filter(x=>!x.dropped),avg=full.length?Math.round(full.reduce((x,y)=>x+y.score,0)/full.length):null;
+  const sess=T.sessions,full=sess.filter(x=>!x.dropped&&!x.unres),avg=full.length?Math.round(full.reduce((x,y)=>x+y.score,0)/full.length):null;
   let html='<div class="row sp"><h1 style="margin:0">التسميع</h1><a class="btn soft sm" style="text-decoration:none" href="#/tasmee3/log">السجل</a></div>';
   html+='<div class="card"><p class="muted" style="margin-top:0">سمّعي وِردك من حفظك بصوتك: الصفحة تكون فارغة، والتطبيق يكتب ما تقولينه أولًا بأول، وإذا خالفت كلمةٌ النصَّ نبّهك بصوت وكتب لك الصواب فورًا. لا يُغني هذا عن التسميع على معلّمة، لكنه يعينك في المراجعة الذاتية.</p></div>';
   html+='<div class="card"><h2>ما الذي تسمّعينه؟</h2>'
@@ -767,9 +767,8 @@ function tsmStart(segs,lbl){
     pend:[],pieces:[],results:[],chunkN:0,seq:0,sending:false,failed:0,hide:true,recs:[],consumed:0,failStreak:0,model:0};
   tsmSession();
 }
-function tsmPromptFor(pos){ // نص سياق للتفريغ: آخر ما ثبَّت + القادم من النص
-  const a=Math.max(0,pos-4),b=Math.min(tsm.ref.length,pos+34);
-  return tsm.ref.slice(a,b).map(r=>r.w).join(" ");
+function tsmPromptFor(pos){ // لا نُرسل نص الآيات المتوقعة: المفرِّغ يردّد النص المعطى فيكتب ما لم يُقل
+  return "";
 }
 
 // ===== صفحة مصحف فارغة: تظهر الكلمات في مكانها أثناء التسميع =====
@@ -938,12 +937,12 @@ async function tsmPump(){
       if(!tsm)return;
       tsm.chunks.shift();tsm.failStreak=0;if(tsm.warn){tsm.warn=null;tsm.warned=false;tsmWarnPaint();}
       // لا نعتمد إلا كلمات النافذة الأحدث المكتملة؛ كلمات الحافة تعود كاملة في النافذة التالية
-      const cut=c.dur-TSM_EDGE_S,thresh=Math.max(0,tsm.consumed-c.win);
-      let hyp=(j.words||[]).map(w=>({w:String(w.word||"").trim(),t0:w.start||0,t1:w.end||0,n:tsmNorm(w.word||"")}))
+      const cut=c.dur<TSM_WIN_MS/1000-0.5?c.dur+1:c.dur-TSM_EDGE_S,thresh=Math.max(0,tsm.consumed-c.win); // نافذة قصيرة = آخر التسجيل: لا نقطع حافتها
+      let hyp=(j.words||[]).map(w=>({w:String(w.word||"").trim(),t0:w.start||0,t1:w.end||0,a:c.win+(w.start||0),n:tsmNorm(w.word||"")}))
         .filter(h=>h.n&&h.t1>thresh&&h.t1<=cut+0.001&&h.t0<cut);
       tsm.consumed=Math.max(tsm.consumed,c.win+cut);
       if(posAtSend===0)hyp=tsmStripOpening(hyp,tsm.ref.map(r=>r.w));
-      tsmConsume(hyp,c.id);
+      try{tsmConsume(hyp,c.id);}catch(me){tsm.pend=[];console.error("tsmConsume",me);} // خلل المطابقة ليس فشل شبكة ولا يُسقط نافذة تالية
     }catch(e){
       // الفشل لا يُحتسب خطأً في التلاوة: المؤشر لم يتقدم. حدّ الخدمة يُعاد بعد مهلة قصيرة دون تغيير النموذج، وغيره يجرّب نموذجًا آخر.
       if(!tsm)return;
@@ -961,64 +960,70 @@ async function tsmPump(){
   tsm.sending=false;
   if(!tsm.chunks.length&&tsm.finishing)tsmFinish(false);
 }
-// ===== مطابقة تسلسلية: كل كلمة مفرَّغة تُثبَّت على أقرب موضع متوقع =====
+function tsmDrop(){const h=tsm.pend.shift();if(tsm.hold&&h&&h.a!=null)tsm.hold.a=Math.max(tsm.hold.a,h.a);} // كلمة مهملة؛ وأثناء التوقف تُحدِّث زمن آخر كلام
+function tsmEq(a,b){return !!a&&!!b&&(a===b||tsmSim(a,b));}
+// ===== مطابقة حذِرة: لا تقدّم المؤشر إلا بكلمة سُمعت فعلًا، وتتوقف عند أي اختلاف =====
+// tsm.hold: موضع متوقف عنده. أول اختلاف = «لم أتأكد، أعيدي»؛ اختلاف ثانٍ في نطق جديد = خطأ مؤكَّد.
+// لا تُكتب كلمة متوقعة على أنها مسموعة، ولا يُحكم بحذف أو استبدال من نافذة واحدة.
 function tsmConsume(hyp,chunkId,final){
   if(!tsm||!tsm.active)return;
   hyp.forEach(h=>tsm.pend.push(h));
+  const L=tsm.ref.length;
   let guard=0;
-  while(tsm.pend.length&&guard++<80){
-    const h=tsm.pend[0],n0=h.n;
-    const pos=tsm.pos;
-    if(pos>=tsm.ref.length){tsm.stats.ins++;tsm.pend.shift();continue;}
-    // تطابق في نافذة ٨ كلمات قادمة
+  while(tsm.pend.length&&guard++<200){
+    const h=tsm.pend[0],pos=tsm.pos;
+    if(pos>=L){tsm.stats.ins++;tsm.pend.shift();continue;}
+    // ١) الكلمة المتوقعة تمامًا (أو مشطورة في كلمتين)
+    let take=0;
+    if(tsmEq(tsm.refN[pos],h.n))take=1;
+    else if(tsm.pend.length>1&&tsmEq(tsm.refN[pos],h.n+tsm.pend[1].n))take=2;
+    if(take){
+      tsmResolve(pos,chunkId,h);
+      for(let i=0;i<take;i++)tsm.pend.shift();
+      continue;
+    }
+    // ٢) كلمة أقدم من المتوقع (إعادة أو تلعثم): تُتجاهل
+    let back=false;
+    for(let k=1;k<=6&&pos-k>=0;k++){if(tsmEq(tsm.refN[pos-k],h.n)){back=true;break;}}
+    // ٣) كلمة لاحقة؟ نبحث في ٨ كلمات قادمة
     let q=-1;
-    for(let k=0;k<8&&pos+k<tsm.ref.length;k++){
-      if(tsm.refN[pos+k]===n0||tsmSim(tsm.refN[pos+k],n0)){q=k;break;}
-    }
-    if(q===0){tsmCommit({t:"ok",ri:pos},chunkId,h.t0);tsm.pend.shift();continue;}
+    for(let k=1;k<=8&&pos+k<L;k++){if(tsmEq(tsm.refN[pos+k],h.n)){q=k;break;}}
+    const nx=tsm.pend[1],nx2=tsm.pend[2];
     if(q>0){
-      if(q>3){ // قفزة بعيدة: غالبًا ضوضاء تفريغ — لحاق هادئ بلا تعليم
-        tsm.pos+=q;tsmCommit({t:"ok",ri:tsm.pos},chunkId,h.t0);tsm.pend.shift();continue;
-      }
-      // تخطّي كلمات قليلة: لا يُحكم بالحذف إلا إذا أكّدت الكلمة التالية الاصطفاف
-      const nx=tsm.pend[1];
-      const nxSelf=tsm.refN[pos+q]===nx.n||tsmSim(tsm.refN[pos+q],nx.n);
-      const conf=nx&&!nxSelf&&(pos+q+1>=tsm.ref.length||tsm.refN[pos+q+1]===nx.n||tsmSim(tsm.refN[pos+q+1],nx.n));
-      if(!conf){ if(final||tsm.pend.length>6){tsm.pend.shift();continue;} break; }
-      for(let k=0;k<q;k++)tsmCommit({t:"fix",kind:"del",ri:tsm.pos,heard:""},chunkId,h.t0);
-      tsmCommit({t:"ok",ri:tsm.pos},chunkId,h.t0);
-      tsm.pend.shift();continue;
+      const last=pos+q+1>=L;
+      const c1=last||(nx&&tsmEq(tsm.refN[pos+q+1],nx.n));
+      const c2=q<=3||last||pos+q+2>=L||(nx2&&tsmEq(tsm.refN[pos+q+2],nx2.n));
+      if(!(c1&&c2)){ if(final||tsm.hold||tsm.pend.length>6){tsmDrop();continue;} break; }
+      tsmDiscrep(pos,"del","",h);tsm.pend.shift();continue;
     }
-    // التفريغ قد يشطر الكلمة كلمتين: جرّبي دمجها مع التالية
-    if(tsm.pend.length>1){
-      const joined=n0+tsm.pend[1].n;let done=false;
-      for(let k=0;k<3&&pos+k<tsm.ref.length;k++){
-        if(tsm.refN[pos+k]===joined||tsmSim(tsm.refN[pos+k],joined)){
-          for(let x=0;x<k;x++)tsmCommit({t:"fix",kind:"del",ri:tsm.pos,heard:""},chunkId,h.t0);
-          tsmCommit({t:"ok",ri:tsm.pos},chunkId,h.t0);
-          tsm.pend.shift();tsm.pend.shift();done=true;break;
-        }
-      }
-      if(done)continue;
-    }
-    // تكرار الكلمة السابقة (تلعثم) يُتجاهل
-    const prev=pos>0?tsm.refN[pos-1]:null;
-    if(prev&&(prev===n0||tsmSim(prev,n0))){tsm.pend.shift();continue;}
-    // كلمة غير متوقعة: لا تُعلَّم خطأ إلا إذا أكّدت التالية اصطفاف ما بعدها
-    const nx2=tsm.pend[1];
-    if(!nx2){ if(final){tsm.pend.shift();continue;} break; }
-    const nx2Self=tsm.refN[pos]===nx2.n||tsmSim(tsm.refN[pos],nx2.n);
-    const conf2=!nx2Self&&(pos+1>=tsm.ref.length||tsm.refN[pos+1]===nx2.n||tsmSim(tsm.refN[pos+1],nx2.n));
-    if(conf2){
-      tsmCommit({t:"fix",kind:"sub",ri:pos,heard:h.w},chunkId,h.t0);
-      tsm.pend.shift();continue;
-    }
-    // غير مؤكدة: تُحفظ معلّقة، وتُسقَط بهدوء عند الازدحام أو الإنهاء، ولا تُعلَّم أبدًا بلا يقين
-    if(final||tsm.pend.length>6){tsm.pend.shift();continue;}
+    if(back){tsmDrop();continue;}
+    // ٤) كلمة غير متوقعة: خطأ محتمل فقط إن أكّدت الكلمة التالية اصطفاف ما بعدها
+    if(!nx){ if(final||tsm.hold){tsmDrop();continue;} break; }
+    const nxSelf=tsmEq(tsm.refN[pos],nx.n);
+    if(nxSelf){tsmDrop();continue;} // كلمة شاردة قبل المتوقعة: تُتجاهل
+    const conf=pos+1>=L||tsmEq(tsm.refN[pos+1],nx.n);
+    if(conf){tsmDiscrep(pos,"sub",h.w,h);tsm.pend.shift();continue;}
+    if(tsm.hold||final||tsm.pend.length>6){tsmDrop();continue;} // أثناء التوقف: كلام غير مطابق يُهمَل
     break;
   }
   tsmPaintLive();
   if(tsm.pos>=tsm.ref.length&&tsm.live){toast("اكتمل المقطع، أحسنتِ.");tsmStop();}
+}
+// اختلاف عند الموضع pos: أول مرة «لم أتأكد»، وفي نطق جديد منفصل زمنيًا يتأكد الخطأ
+function tsmDiscrep(pos,kind,heard,h){
+  const a=h.a!=null?h.a:0,hd=tsm.hold;
+  if(!hd||hd.ri!==pos){tsm.hold={ri:pos,kind:kind,heard:heard,a0:a,a:a,confirmed:false};return;}
+  if(a-hd.a>1.2){hd.confirmed=true;hd.kind=kind;if(heard)hd.heard=heard;}
+  hd.a=a;
+}
+// الكلمة المتوقعة سُمعت: إن كان هناك توقف مؤكَّد يُسجَّل الخطأ ثم تُقبل الكلمة، وإلا تُعدّ إعادة لعدم الوضوح
+function tsmResolve(pos,chunkId,h){
+  const hd=tsm.hold;tsm.hold=null;
+  if(hd&&hd.ri===pos){
+    if(hd.confirmed){tsmCommit({t:"fix",kind:hd.kind,ri:pos,heard:hd.kind==="del"?"":hd.heard},chunkId,h.t0);return;}
+    tsm.rep=tsm.rep||[];tsm.rep.push({ri:pos,ref:tsm.ref[pos].w,heard:hd.heard||""});
+  }
+  tsmCommit({t:"ok",ri:pos},chunkId,h.t0);
 }
 function tsmCommit(m,chunkId,t0){
   const r=tsm.ref[m.ri];
@@ -1032,9 +1037,27 @@ function tsmCommit(m,chunkId,t0){
   }
   tsm.pos++;
 }
+
 function tsmWarnPaint(){const st=document.getElementById("tsmStat");if(!st||!tsm)return;if(tsm.warn)st.textContent=tsm.warn;else tsmPaintLive();}
+function tsmSkipHold(){ // تخطٍّ يدوي لموضع متوقف: يُسجَّل غير محسوب، ولا تُكتب الكلمة على أنها مسموعة
+  if(!tsm||!tsm.active||!tsm.hold)return;
+  const hd=tsm.hold;tsm.hold=null;tsm.pend=[];
+  tsmCommit({t:"fix",kind:(hd.kind==="sub"&&hd.heard)?"sub":"del",ri:hd.ri,heard:hd.kind==="sub"?hd.heard:""},"skip",0);
+  tsmPaintLive();
+}
+function tsmFixPaint(){
+  let b=document.getElementById("tsmFix");const hd=tsm&&tsm.hold;
+  if(!hd){if(b)b.remove();return;}
+  const st=document.getElementById("tsmStat");if(!st)return;
+  const W=esc(tsm.ref[hd.ri].w);
+  const msg=hd.confirmed?(hd.kind==="sub"&&hd.heard?"سمعتُ «"+esc(hd.heard)+"» والصواب «"+W+"». قولي «"+W+"» للمتابعة.":"لم تُسمع «"+W+"». قوليها للمتابعة."):"لم أتأكد من سماع «"+W+"». أعيدي قولها للمتابعة.";
+  if(!b){b=document.createElement("div");b.id="tsmFix";b.style.cssText="margin-top:10px;border:1px solid var(--g5,#c9a24b);border-radius:12px;padding:10px 12px;font-weight:600;text-align:center";
+    const row=st.parentNode&&st.parentNode.parentNode;if(!row||!row.parentNode)return;row.parentNode.insertBefore(b,row.nextSibling);}
+  b.innerHTML='<div>'+msg+'</div><button class="btn ghost sm" id="tsmSkipBtn" style="margin-top:6px">تخطّي الكلمة</button>';
+  const sb=b.querySelector("#tsmSkipBtn");if(sb)sb.onclick=tsmSkipHold;
+}
 function tsmPaintLive(){
-  tsmMshPaint();
+  tsmMshPaint();tsmFixPaint();
   const st=document.getElementById("tsmStat"),tot=tsm.stats.ok+tsm.stats.sub+tsm.stats.del;
   if(st&&tot)st.textContent="يسمعك ويكتب وراكي… "+n(tot)+" كلمة حتى الآن";
 }
@@ -1074,6 +1097,8 @@ async function tsmFinish(manual){
   }
   tsm.ending=true;clearTimeout(tsm.endTimer);
   tsmConsume([],"fin",true); // تثبيت نهائي رحيم لما بقي معلقًا
+  let unres=0;
+  if(tsm.hold){const hd=tsm.hold;tsm.hold=null;if(hd.confirmed)tsmCommit({t:"fix",kind:(hd.kind==="sub"&&hd.heard)?"sub":"del",ri:hd.ri,heard:hd.kind==="sub"?hd.heard:""},"fin",0);else unres=1;}
   const T=tsmStore();
   const ok=tsm.stats.ok,sub=tsm.stats.sub,del=tsm.stats.del,ins=tsm.stats.ins;
   const tot=ok+sub+del;
@@ -1083,7 +1108,7 @@ async function tsmFinish(manual){
   const sid="s"+Date.now();
   const entry={id:sid,d:new Date().toISOString(),lbl:tsm.lbl,mode:"live",score:score,words:tot,ok:ok,sub:sub,del:del,ins:ins,
     mist:tsm.mist.map(m=>({s:m.s,a:m.a,wi:m.wi,ref:m.ref,heard:m.heard,kind:m.kind,piece:m.piece,t0:m.t0})),
-    pieces:tsm.chunksMeta||[],dropped:tsm.dropped||0,windows:tsm.chunkN||0};
+    pieces:tsm.chunksMeta||[],dropped:tsm.dropped||0,windows:tsm.chunkN||0,rep:(tsm.rep||[]).map(x=>({ref:x.ref,heard:x.heard})),unres:unres};
   if(T.keepAudio)entry.audio=true;
   T.sessions.unshift(entry);if(T.sessions.length>60){const dropped=T.sessions.splice(60);dropped.forEach(x=>(x.pieces||[]).forEach(pp=>tsmIDBdel(pp.id)));}
   save();
@@ -1094,12 +1119,13 @@ async function tsmFinish(manual){
 }
 function tsmRenderReport(){
   const e=tsm.report;
-  const inc=(e.dropped||0)>0; // تحليل ناقص: لا نسبة ولا حكم عام
+  const inc=(e.dropped||0)>0||(e.unres||0)>0; // تحليل ناقص: لا نسبة ولا حكم عام
   document.querySelectorAll(".toast").forEach(x=>x.remove());
   const div=document.createElement("div");div.className="card";div.id="tsmRep";
   let h='<div class="row sp"><h2 style="margin:0">النتيجة</h2>'+(inc?'<span class="pill bad">تحليل ناقص</span>':'<span class="pill '+(e.score>=90?"gold":(e.score>=70?"":"bad"))+'">'+n(e.score)+"٪</span>")+"</div>";
-  if(inc)h+='<div class="tsm-inc" style="border:1px solid var(--bad,#b3261e);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:600">⚠ التحليل غير مكتمل: تعذّر تحليل '+n(e.dropped)+' من '+n(e.windows||e.dropped)+' مقطعًا صوتيًا بسبب تأخّر الاتصال أو الخدمة. لا نعرض نسبة دقة ولا نحكم على التسميع كله، وقد تكون كلمات قيلت ولم تُسمع. أعيدي التسميع للمقاطع غير المحسوبة.</div>';
+  if(inc)h+='<div class="tsm-inc" style="border:1px solid var(--bad,#b3261e);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:600">⚠ التحليل غير مكتمل: '+((e.dropped||0)>0?'تعذّر تحليل '+n(e.dropped)+' من '+n(e.windows||e.dropped)+' مقطعًا صوتيًا بسبب تأخّر الاتصال أو الخدمة.':'انتهت الجلسة عند كلمة لم يتأكد سماعها ولم تُعَد.')+' لا نعرض نسبة دقة ولا نحكم على التسميع كله، وقد تكون كلمات قيلت ولم تُسمع. أعيدي التسميع للمقاطع غير المحسوبة.</div>';
   h+='<p class="muted">'+(inc?"كلمات ثبتت: ":"")+n(e.ok)+(inc?" صحيحة · ":" صحيحة من "+n(e.words)+" كلمة · ")+"استبدال: "+n(e.sub)+" · محذوفة: "+n(e.del)+(e.ins?" · زيادة: "+n(e.ins):"")+"</p>";
+  if(e.rep&&e.rep.length)h+='<p class="muted">مواضع لم يتأكد سماعها من أول مرة واحتاجت إعادة ('+n(e.rep.length)+'): '+e.rep.slice(0,8).map(x=>esc(x.ref)).join("، ")+'. لم تُحسب أخطاء لأن الكلمة سُمعت صحيحة بعد الإعادة.</p>';
   if(e.mist.length){
     h+='<h3 style="margin:10px 0 4px">مواضع تحتاج مراجعة</h3>';
     e.mist.slice(0,30).forEach((m,i)=>{
@@ -1127,7 +1153,7 @@ function tsmLog(){
   let html='<div class="row sp"><h1 style="margin:0">سجل التسميع</h1><a class="btn soft sm" style="text-decoration:none" href="#/tasmee3">رجوع</a></div>';
   if(!T.sessions.length)html+='<div class="card"><p class="muted">لا جلسات بعد. ابدئي أول تسميع من صفحة التسميع.</p></div>';
   else{
-    html+='<div class="card">'+T.sessions.map(e=>'<div class="tsm-mist"><b>'+esc(e.lbl)+'</b>'+(e.dropped?'<span class="pill bad">تحليل ناقص</span>':'<span class="pill '+(e.score>=90?"gold":(e.score>=70?"":"bad"))+'">'+n(e.score)+'٪</span>')+'<span class="muted">'+new Date(e.d).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+'</span><span class="grow"></span>'+(e.audio?'<button class="btn soft sm" data-play="'+e.id+'">التسجيل ▶</button>':"")+'<button class="btn bad sm" data-del="'+e.id+'">حذف</button></div>').join("")+'</div>';
+    html+='<div class="card">'+T.sessions.map(e=>'<div class="tsm-mist"><b>'+esc(e.lbl)+'</b>'+((e.dropped||e.unres)?'<span class="pill bad">تحليل ناقص</span>':'<span class="pill '+(e.score>=90?"gold":(e.score>=70?"":"bad"))+'">'+n(e.score)+'٪</span>')+'<span class="muted">'+new Date(e.d).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+'</span><span class="grow"></span>'+(e.audio?'<button class="btn soft sm" data-play="'+e.id+'">التسجيل ▶</button>':"")+'<button class="btn bad sm" data-del="'+e.id+'">حذف</button></div>').join("")+'</div>';
     html+='<div class="card"><div class="row"><button class="btn bad sm" id="tsmWipe">حذف كل الجلسات والتسجيلات</button></div></div>';
   }
   view.innerHTML=html;
@@ -2336,7 +2362,7 @@ inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposi
 form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value="";fwGrow();answer(q);};
 })();
 </script>
-<script src="plan.js?v=11"></script>
+<script src="plan.js?v=12"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=4";document.body.appendChild(s);}}catch(e){}</script>
 </body>
 </html>
