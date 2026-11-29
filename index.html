@@ -82,7 +82,7 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 .msh-top{font-weight:700;color:var(--g7);font-size:14px;padding:0 2px 8px}
 .msh-frame{background:var(--paper);border:2px solid var(--gold);outline:1.5px solid var(--gold2);outline-offset:3px;border-radius:8px;padding:16px 12px}
 .msh-txt{line-height:2.2}
-.msh-frame{display:flex;flex-direction:column;justify-content:center;min-height:60vh}
+.msh-frame{display:flex;flex-direction:column;justify-content:center;min-height:60vh;max-width:540px;margin-left:auto;margin-right:auto}
 .msh-ln{display:block;min-height:2.2em;line-height:2.2;text-align:justify;text-align-last:justify}
 .msh-fit{display:block}
 .msh-ln.msh-c{text-align:center;text-align-last:center}
@@ -769,6 +769,31 @@ function tsmPromptFor(pos){ // نص سياق للتفريغ: آخر ما ثبَ�
 }
 
 // ===== صفحة مصحف فارغة: تظهر الكلمات في مكانها أثناء التسميع =====
+
+// ملاءمة أسطر المصحف: كل سطر بعرض الصفحة كاملًا بلا التفاف؛ حجم الخط يتدرّج في حدٍّ ضيّق ثم تُوزَّع البقية على المسافات بالتساوي، والأسطر القصيرة تبقى متوسِّطة بلا تمدد
+function mshFitLines(box){
+  const lns=Array.from(box.querySelectorAll(".msh-ln")).filter(l=>l.firstElementChild&&!l.classList.contains("msh-c"));
+  if(!lns.length)return;
+  const M=lns.map(ln=>{const f=ln.firstElementChild;
+    f.style.cssText="display:inline-block;white-space:nowrap;font-size:100%;word-spacing:0;text-align-last:start";
+    ln.style.textAlign="center";ln.style.textAlignLast="center";
+    return {ln,f,nat:f.getBoundingClientRect().width,w:ln.clientWidth-2,gaps:Math.max(1,(f.textContent.match(/\s/g)||[]).length)};});
+  const maxNat=Math.max(...M.map(m=>m.nat));
+  const full=M.filter(m=>m.nat>=0.62*maxNat&&m.nat>0);
+  const base=full.length?full:M;
+  const pageMin=Math.max(0.42,Math.min(1.08,Math.min(...base.map(m=>m.w/m.nat))));
+  M.forEach(m=>{
+    const isFull=m.nat>=0.62*maxNat;
+    let r=isFull?Math.min(Math.max(m.w/m.nat,pageMin),pageMin*1.16,1.2):pageMin;
+    if(m.nat*r>m.w)r=m.w/m.nat;
+    m.f.style.fontSize=(r*100).toFixed(1)+"%";
+    for(let it=0;it<8;it++){const cw=m.f.getBoundingClientRect().width;if(cw>m.w+0.5||(isFull&&cw<m.w*0.97&&r<Math.min(pageMin*1.16,1.2)-0.001)){r=Math.min(r*m.w/cw,isFull?Math.min(pageMin*1.16,1.2):r);if(cw>m.w+0.5&&r*0+1>0){}m.f.style.fontSize=(r*100).toFixed(1)+"%";}else break;}
+    const extra=isFull?(m.w-m.f.getBoundingClientRect().width)/m.gaps:0;
+    m.f.style.wordSpacing=extra>0.5?Math.min(extra,14).toFixed(1)+"px":(extra<-0.5?Math.max(extra,-6).toFixed(1)+"px":"0");
+    {const cw2=m.f.getBoundingClientRect().width;if(cw2>m.w+0.5){const ws=parseFloat(m.f.style.wordSpacing)||0;m.f.style.wordSpacing=(ws-(cw2-m.w)/m.gaps-0.2).toFixed(2)+"px";}}
+    m.f.style.whiteSpace="nowrap";
+  });
+}
 function tsmPages(){const f=tsm.ref[0],l=tsm.ref[tsm.ref.length-1];return [mshPageOf(f.s,f.a),mshPageOf(l.s,l.a)];}
 function tsmCurPage(){
   const P=tsmPages();
@@ -817,17 +842,7 @@ async function tsmMshInit(){
     else if(pg>2&&heads[L]==null&&!bsms[L])th+='<span class="msh-ln msh-c">&nbsp;</span>';
   }
   box.innerHTML=th;
-  const fit=()=>{
-    if(!document.body.contains(box))return;
-    const fs=ST.reader.mfs||20,lh=2.2*fs,lns=Array.from(box.querySelectorAll(".msh-ln"));let minPct=100;
-    const meas=lns.map(ln=>{const f=ln.firstElementChild;if(!f)return null;
-      f.style.fontSize="";f.style.whiteSpace="nowrap";f.style.textAlignLast="start";f.style.display="inline-block";
-      const nat=f.offsetWidth,w=ln.clientWidth;f.style.whiteSpace="";f.style.textAlignLast="";f.style.display="";
-      const need=nat>w-6?Math.max(50,Math.floor(100*(w-6)/nat)-3):100;if(need<minPct)minPct=need;return {f,ln};});
-    const pagePct=Math.max(62,minPct);
-    meas.forEach(mr=>{if(!mr)return;let pct=pagePct;mr.f.style.fontSize=pct<100?pct+"%":"";let g=0;
-      while(mr.f.offsetHeight>lh*1.3&&pct>48&&g++<10){pct-=4;mr.f.style.fontSize=pct+"%";}});
-  };
+  const fit=()=>{if(document.body.contains(box))mshFitLines(box);};
   if(document.fonts&&document.fonts.load){document.fonts.load((ST.reader.mfs||20)+'px "Amiri Quran"',"بسم الله").then(fit).catch(()=>{});document.fonts.ready.then(fit).catch(()=>{});}
   fit();
   tsm.pgBox=box;tsm.pgDone={};
@@ -1333,28 +1348,7 @@ async function qMushaf(){
     else if(pg>2&&heads[L]==null&&!bsms[L])th+='<span class="msh-ln msh-c">&nbsp;</span>';
   }
   mtxt.innerHTML=th;
-  const mshFit=()=>{
-    const lh=2.2*(ST.reader.mfs||20);
-    const lns=$$(".msh-ln",mtxt);
-    let minPct=100;
-    const meas=lns.map(ln=>{
-      const fit=ln.firstElementChild;if(!fit)return null;
-      fit.style.fontSize="";fit.style.whiteSpace="nowrap";fit.style.textAlignLast="start";fit.style.display="inline-block";
-      const nat=fit.offsetWidth,w=ln.clientWidth;
-      fit.style.whiteSpace="";fit.style.textAlignLast="";fit.style.display="";
-      const need=nat>w-6?Math.max(50,Math.floor(100*(w-6)/nat)-3):100;
-      if(need<minPct)minPct=need;
-      return {fit,ln};
-    });
-    const pagePct=Math.max(62,minPct);
-    meas.forEach(mr=>{
-      if(!mr)return;
-      let pct=pagePct;
-      mr.fit.style.fontSize=pct<100?pct+"%":"";
-      let g=0;
-      while(mr.fit.offsetHeight>lh*1.3&&pct>48&&g++<10){pct-=4;mr.fit.style.fontSize=pct+"%";}
-    });
-  };
+  const mshFit=()=>mshFitLines(mtxt);
   const doFit=()=>{if($("#mtxt")===mtxt)mshFit();};
   if(document.fonts&&document.fonts.load){
     document.fonts.load(fs+'px "Amiri Quran"',"بسم الله").then(doFit).catch(()=>{});
