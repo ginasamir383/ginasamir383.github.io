@@ -704,8 +704,12 @@ function tsmBeep(){const t=Date.now();if(tsm&&tsm.lastBeep&&t-tsm.lastBeep<350)r
 async function tsmSend(blob,prompt){const ext=blob.type.includes("mp4")?"m4a":(blob.type.includes("webm")?"webm":"m4a");
   const fd=new FormData();fd.append("file",blob,"rec."+ext);fd.append("model",TSM_MODELS[((tsm&&tsm.model)||0)%TSM_MODELS.length]);fd.append("language","ar");
   if(prompt)fd.append("prompt",prompt.slice(0,880));
-  const r=await fetch(TSM_PROXY,{method:"POST",headers:{"X-Wird-Auth":TSM_TOK},body:fd});
-  if(!r.ok){let m="تعذّر التفريغ";try{const j=await r.json();if(j&&j.error)m+=": "+j.error;}catch(e){}throw new Error(m);}
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000); // لا يعلق الطابور على طلب لا يرد
+  let r;
+  try{r=await fetch(TSM_PROXY,{method:"POST",headers:{"X-Wird-Auth":TSM_TOK},body:fd,signal:ac.signal});}
+  catch(e){clearTimeout(to);const er=new Error(ac.signal.aborted?"timeout":"network");er.kind=ac.signal.aborted?"timeout":"network";throw er;}
+  clearTimeout(to);
+  if(!r.ok){let m="تعذّر التفريغ",code="";try{const j=await r.json();if(j&&j.error){m+=": "+j.error;code=String(j.error);}}catch(e){}const er=new Error(m);er.status=r.status;er.kind=(r.status===429||/rate/i.test(code))?"limit":"server";throw er;}
   return r.json();}
 function tsmRangeLabel(segs){if(segs.length===1){const g=segs[0];return rangeLabel(g.s,g.a0,g.a1);}return "من "+rangeLabel(segs[0].s,segs[0].a0,segs[0].a0)+" إلى "+rangeLabel(segs[segs.length-1].s,segs[segs.length-1].a1,segs[segs.length-1].a1);}
 
@@ -918,7 +922,7 @@ function tsmRotate(){
 }
 function tsmEnq(blob,dur,idx){
   const id=tsm.seq++;
-  tsm.chunks.push({id:id,blob:blob,dur:dur||TSM_WIN_MS/1000,win:(idx||0)*TSM_STEP_MS/1000});
+  tsm.chunks.push({id:id,blob:blob,dur:dur||TSM_WIN_MS/1000,win:(idx||0)*TSM_STEP_MS/1000,t:Date.now(),tries:0});
   tsm.chunksMeta=tsm.chunksMeta||[];
   if(tsmStore().keepAudio){tsmIDBput("c"+id,blob);tsm.chunksMeta.push({id:"c"+id});}
   tsmPump();
@@ -931,7 +935,8 @@ async function tsmPump(){
     const posAtSend=tsm.pos;
     try{
       const j=await tsmSend(c.blob,tsmPromptFor(posAtSend));
-      tsm.chunks.shift();tsm.failStreak=0;
+      if(!tsm)return;
+      tsm.chunks.shift();tsm.failStreak=0;if(tsm.warn){tsm.warn=null;tsm.warned=false;tsmWarnPaint();}
       // لا نعتمد إلا كلمات النافذة الأحدث المكتملة؛ كلمات الحافة تعود كاملة في النافذة التالية
       const cut=c.dur-TSM_EDGE_S,thresh=Math.max(0,tsm.consumed-c.win);
       let hyp=(j.words||[]).map(w=>({w:String(w.word||"").trim(),t0:w.start||0,t1:w.end||0,n:tsmNorm(w.word||"")}))
@@ -940,9 +945,16 @@ async function tsmPump(){
       if(posAtSend===0)hyp=tsmStripOpening(hyp,tsm.ref.map(r=>r.w));
       tsmConsume(hyp,c.id);
     }catch(e){
-      // لا يُفقد شيء: المؤشر لم يتقدم، والنافذة القادمة تغطي الصوت نفسه
-      tsm.failed++;tsm.failStreak=(tsm.failStreak||0)+1;tsm.model++;tsm.chunks.shift();
-      if(tsm.failStreak>=3)toast("الشبكة تتلكأ — التسميع مستمر وسيلحق ما فات.");
+      // الفشل لا يُحتسب خطأً في التلاوة: المؤشر لم يتقدم. حدّ الخدمة يُعاد بعد مهلة قصيرة دون تغيير النموذج، وغيره يجرّب نموذجًا آخر.
+      if(!tsm)return;
+      tsm.failStreak=(tsm.failStreak||0)+1;
+      const kind=(e&&e.kind)||"server";
+      c.tries=(c.tries||0)+1;
+      tsm.warn=kind==="limit"?"الخدمة مشغولة لحظيًا، نعيد المحاولة…":(kind==="timeout"?"الرد تأخّر، نعيد المحاولة…":"الاتصال متقطع، نعيد المحاولة…");
+      tsmWarnPaint();
+      if(tsm.failStreak===3&&!tsm.warned){tsm.warned=true;toast(kind==="limit"?"الخدمة مشغولة لحظيًا. التسميع مستمر وتُعاد المحاولة.":"الاتصال متقطع. التسميع مستمر وتُعاد المحاولة.");}
+      if(c.tries<=2&&Date.now()-c.t<20000&&tsm.active){await new Promise(r=>setTimeout(r,kind==="limit"?2500:1200));continue;}
+      tsm.failed++;if(kind!=="limit")tsm.model++;tsm.chunks.shift();tsm.dropped=(tsm.dropped||0)+1;
     }
     if(!tsm.active)break;
   }
@@ -1020,6 +1032,7 @@ function tsmCommit(m,chunkId,t0){
   }
   tsm.pos++;
 }
+function tsmWarnPaint(){const st=document.getElementById("tsmStat");if(!st||!tsm)return;if(tsm.warn)st.textContent=tsm.warn;else tsmPaintLive();}
 function tsmPaintLive(){
   tsmMshPaint();
   const st=document.getElementById("tsmStat"),tot=tsm.stats.ok+tsm.stats.sub+tsm.stats.del;
@@ -1070,7 +1083,7 @@ async function tsmFinish(manual){
   const sid="s"+Date.now();
   const entry={id:sid,d:new Date().toISOString(),lbl:tsm.lbl,mode:"live",score:score,words:tot,ok:ok,sub:sub,del:del,ins:ins,
     mist:tsm.mist.map(m=>({s:m.s,a:m.a,wi:m.wi,ref:m.ref,heard:m.heard,kind:m.kind,piece:m.piece,t0:m.t0})),
-    pieces:tsm.chunksMeta||[]};
+    pieces:tsm.chunksMeta||[],dropped:tsm.dropped||0,windows:tsm.chunkN||0};
   if(T.keepAudio)entry.audio=true;
   T.sessions.unshift(entry);if(T.sessions.length>60){const dropped=T.sessions.splice(60);dropped.forEach(x=>(x.pieces||[]).forEach(pp=>tsmIDBdel(pp.id)));}
   save();
@@ -1092,6 +1105,7 @@ function tsmRenderReport(){
     });
     if(e.mist.length>30)h+='<p class="muted">+'+n(e.mist.length-30)+" موضعًا آخر في السجل.</p>";
   }else h+='<p>ما شاء الله، لا أخطاء في هذا التسميع.</p>';
+  if(e.dropped)h+='<p class="muted">تعذّر تحليل '+n(e.dropped)+' من '+n(e.windows||e.dropped)+' مقطعًا صوتيًا بسبب تأخّر الاتصال أو الخدمة، فقد تكون كلمات لم تُسمع ولم تُحسب خطأً.</p>';
   h+='<h3 style="margin:14px 0 4px">مراجعة التجويد (من النص)</h3><p class="muted" style="margin-top:-4px">تلوين قواعد النص للاستذكار النظري. تقييم الأحكام من صوتك: <b>لم يتم تقييمه</b>.</p><div class="quran" style="font-size:21px;line-height:2">';
   tsm.segs.forEach(g=>{for(let a=g.a0;a<=g.a1;a++)h+='<span>'+tajColor(ayahText(g.s,a))+'<span class="an">﴿'+n(a)+'﴾</span></span> ';});
   h+='</div>';

@@ -67,7 +67,7 @@ async function handleTranscribe(request, env, cors, ip) {
   if ((request.headers.get("X-Wird-Auth") || "") !== (env.PROXY_AUTH || "")) {
     return json({ error: "unauthorized" }, 401, cors);
   }
-  if (!throttle("t:" + ip, 30, 600000)) return json({ error: "rate_limited" }, 429, cors);
+  if (!throttle("t:" + ip, 240, 600000)) return json({ error: "rate_limited" }, 429, cors);
   const len = +(request.headers.get("Content-Length") || 0);
   if (len > 30 * 1024 * 1024) return json({ error: "too_large" }, 413, cors);
   const ct = request.headers.get("Content-Type") || "";
