@@ -2082,11 +2082,14 @@ function ansCard(la,sens){
  });
  const tools=el("div","fw-tools");
  const cp=el("button","fw-tool","📋 نسخ الإجابة");cp.type="button";
- cp.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(full.trim());cp.textContent="✔ تم النسخ";setTimeout(()=>{cp.textContent="📋 نسخ الإجابة";},1500);};
+ const copyTxt=t=>{const fb=()=>{let ok=false;const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy");}catch(e){}ta.remove();return ok;};
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>fb());return Promise.resolve(fb());};
+ const flash=(b,ok,okT,idle)=>{if(!ok)toast("تعذّر النسخ، حدّد النص وانسخه يدويًا");b.textContent=ok?okT:"تعذّر النسخ";setTimeout(()=>{b.textContent=idle;},1800);};
+ cp.onclick=()=>{copyTxt(full.trim()).then(ok=>flash(cp,ok,"✔ تم النسخ","📋 نسخ الإجابة"));};
  const sh=el("button","fw-tool","↗ مشاركة الإجابة");sh.type="button";
  sh.onclick=()=>{const d={title:"إجابة موثقة — وِرد",text:full.trim()};
   if(navigator.share)navigator.share(d).catch(()=>{});
-  else{if(navigator.clipboard)navigator.clipboard.writeText(full.trim());sh.textContent="✔ نُسخت للمشاركة";setTimeout(()=>{sh.textContent="↗ مشاركة الإجابة";},1500);}};
+  else copyTxt(full.trim()).then(ok=>flash(sh,ok,"✔ نُسخت للمشاركة","↗ مشاركة الإجابة"));};
  tools.appendChild(cp);tools.appendChild(sh);box.appendChild(tools);
  return box;
 }
