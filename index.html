@@ -1064,7 +1064,8 @@ async function tsmFinish(manual){
   if(T.keepAudio)entry.audio=true;
   T.sessions.unshift(entry);if(T.sessions.length>60){const dropped=T.sessions.splice(60);dropped.forEach(x=>(x.pieces||[]).forEach(pp=>tsmIDBdel(pp.id)));}
   save();
-  try{window.planOnTasmee&&window.planOnTasmee(entry);}catch(e){}
+  let planDone=false;try{planDone=window.planOnTasmee&&window.planOnTasmee(entry);}catch(e){}
+  if(!planDone){try{window.planOffer&&window.planOffer(entry,tsm);}catch(e){}}
   tsm.report=entry;tsm.active=false;tsm.finishing=false;
   tsmSession();
 }
@@ -2309,7 +2310,7 @@ inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposi
 form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value="";fwGrow();answer(q);};
 })();
 </script>
-<script src="plan.js?v=7"></script>
+<script src="plan.js?v=8"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=4";document.body.appendChild(s);}}catch(e){}</script>
 </body>
 </html>

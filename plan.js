@@ -517,6 +517,66 @@ window.planOnTasmee=function(entry){
     card.innerHTML=msg+'<a class="btn" style="text-decoration:none" href="#/plan">العودة إلى خطتي</a>';
     const v=document.getElementById("app");if(v)v.appendChild(card);
   },400);
+  return true;
+};
+/* ===== احتساب التسميع خارج الخطة (بموافقتها فقط) ===== */
+window.planOffer=function(entry,T){
+  const p=P.PL();if(!p||p.st==="paused"||!T||!T.shown||!T.shown.length)return;
+  const mem=P.memArr(p),today=tdy();
+  // الآيات المكتملة فعلًا فقط (كل كلمات الآية ثبتت أثناء التسميع)
+  const cnt={},got={},okc={};
+  T.ref.forEach(r=>{const g=gi(r.s,r.a);cnt[g]=(cnt[g]||0)+1;});
+  T.shown.forEach(w=>{const g=gi(w.s,w.a);got[g]=(got[g]||0)+1;if(w.t==="ok")okc[g]=(okc[g]||0)+1;});
+  const done=Object.keys(cnt).map(Number).filter(g=>got[g]>=cnt[g]).sort((a,b)=>a-b);
+  if(!done.length)return;
+  const rev=[],nw=[];let cls=null,cur=null;
+  done.forEach(g=>{const m=mem[g]===1?"rev":(mem[g]===0?"new":"skip");
+    if(m==="skip"){cls=null;cur=null;return;}
+    if(cur&&cls===m&&cur[1]+1===g){cur[1]=g;return;}
+    cur=[g,g];cls=m;(m==="rev"?rev:nw).push(cur);});
+  const sc=r=>{let w=0,o=0;for(let g=r[0];g<=r[1];g++){w+=cnt[g]||0;o+=okc[g]||0;}return w?Math.round(o/w*100):0;};
+  const mist=(entry.mist||[]).map(m=>gi(m.s,m.a));
+  // الوحدات المحفوظة التي غطّاها التسميع كاملةً ولم تُراجَع اليوم
+  const units=[];
+  p.units.forEach(u=>{if(u.l===today)return;const r=rev.find(x=>u.a>=x[0]&&u.b<=x[1]);if(r)units.push({u:u,sc:sc(r)});});
+  const newOk=nw.filter(r=>sc(r)>=70),newLow=nw.filter(r=>sc(r)<70);
+  if(!units.length&&!newOk.length)return;
+  setTimeout(()=>{
+    const card=document.createElement("div");card.className="card";card.style.borderColor="var(--g5)";card.id="plOffer";
+    let h='<h2>احتساب هذا التسميع في خطتك؟</h2><p class="muted" style="margin-top:-4px">تُحتسب الآيات التي اكتملت فعلًا فقط، ولا يتغير شيء في الخطة قبل موافقتك.</p>';
+    if(units.length){const a=units.map(x=>x.u);h+='<div class="pl-task"><span class="pl-lv near">مراجعة</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(rev.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">محفوظ عندك، فيُحتسب مراجعةً لـ '+n(units.length)+' من وحدات المراجعة ويُحدَّد موعد مراجعتها القادم.</div><button class="btn gold" id="plOfRev">احتسبيها في المراجعة</button></div>';}
+    if(newOk.length){h+='<div class="pl-task" style="margin-top:8px"><span class="pl-lv new">حفظ جديد</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(newOk.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">لم يكن في خطتك محفوظًا، فتُضاف إلى الحفظ ويستمر الحفظ الجديد من بعدها.</div><button class="btn gold" id="plOfNew">أضيفيها إلى خطة الحفظ</button></div>';}
+    if(newLow.length)h+='<p class="pl-note">'+esc(newLow.map(r=>labG(r[0],r[1])).join(" · "))+': نتيجة أقل من ٧٠٪، فلا تُعرض للإضافة إلى الحفظ.</p>';
+    h+='<div class="row" style="margin-top:10px"><button class="btn ghost" id="plOfNo">لا، شكرًا</button></div>';
+    card.innerHTML=h;
+    const v=document.getElementById("app")||document.getElementById("view");if(v)v.appendChild(card);
+    const q=id=>card.querySelector(id);
+    q("#plOfNo").onclick=()=>card.remove();
+    if(q("#plOfRev"))q("#plOfRev").onclick=()=>{
+      const pp=P.PL(),lad=P.ladderOf(pp);let k=0;
+      units.forEach(x=>{const u=P.unitById(pp,x.u.i);if(!u||u.l===today)return;const us=Math.round(Math.max(0,Math.min(100,100*(1-mist.filter(g=>g>=u.a&&g<=u.b).length/Math.max(1,P.wordsOf(u.a,u.b))))));P.applyScore(u,mist.length?us:x.sc,today,lad);k++;});
+      const L=pp.log[today]=pp.log[today]||{t:{}};L.t=L.t||{};
+      if(k){L.t["off_"+Date.now()]={type:"near",r:rev.map(r=>[r[0],r[1]]),w:rev.reduce((s,r)=>s+P.wordsOf(r[0],r[1]),0),min:0,score:Math.round(units.reduce((s,x)=>s+x.sc,0)/units.length),src:"tasmee",ts:Date.now(),bad:mist.length,off:true};pp.rev=(pp.rev||0)+1;}
+      P.noteErrors(pp,today,P.rangesGi(rev),mist);P.bump(pp);save();
+      q("#plOfRev").disabled=true;q("#plOfRev").textContent="احتُسبت مراجعة ✓";toast("تم احتساب المراجعة في خطتك");
+    };
+    if(q("#plOfNew"))q("#plOfNew").onclick=()=>{
+      const pp=P.PL(),lad=P.ladderOf(pp);
+      newOk.forEach(r=>{P.chunkRange(r[0],r[1]).forEach(c=>{
+        for(let g=c[0];g<=c[1];g++)if(P.memArr(pp)[g]===1)return;
+        const u={i:"u"+((pp.uc=(pp.uc||0)+1)),a:c[0],b:c[1],d:today,x:0,nx:P.addDaysP?P.addDaysP(today,1):(function(){const d=new Date(today+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);})(),l:today,n:1,m:sc(r)};
+        pp.units.push(u);P.bump(pp);
+        const L=pp.log[today]=pp.log[today]||{t:{}};L.t=L.t||{};
+        if(L.newR&&!(L.new&&L.new.done)){ // يتقدّم حفظ اليوم الجديد بعد ما اكتمل
+          if(c[0]<=L.newR[0]&&c[1]>=L.newR[1]){L.new={done:true,r:[L.newR[0],L.newR[1]],score:sc(r),src:"tasmee",ts:Date.now(),bad:mist.length};L.t.new={type:"new",r:[[L.newR[0],L.newR[1]]],w:P.wordsOf(L.newR[0],L.newR[1]),min:0,score:sc(r),src:"tasmee",ts:Date.now(),bad:0};}
+          else if(c[0]<=L.newR[0]&&c[1]<L.newR[1]&&c[1]>=L.newR[0])L.newR=[c[1]+1,L.newR[1]];
+        }
+      });});
+      P.noteErrors(pp,today,P.rangesGi(newOk),mist);P.bump(pp);save();
+      q("#plOfNew").disabled=true;q("#plOfNew").textContent="أُضيفت إلى الحفظ ✓";toast("أُضيف المقطع إلى خطة الحفظ");
+    };
+    card.scrollIntoView({behavior:"smooth"});
+  },700);
 };
 /* ===== تقييم ذاتي ===== */
 function selfRate(t){
