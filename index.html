@@ -870,7 +870,7 @@ function tsmMshPaint(all){
   Object.keys(got).forEach(ak=>{if(got[ak]>=cnt[ak]){const m=ak.split("_");const el=box.querySelector('.tmw[data-an][data-s="'+m[0]+'"][data-a="'+m[1]+'"]');if(el&&el.classList.contains("tmh")){el.classList.remove("tmh");if(!all)el.classList.add("tmin");}}});
 }
 function tsmSession(){
-  let html='<div class="row sp"><h1 style="margin:0;font-size:22px">'+esc(tsm.lbl)+'</h1><button class="btn ghost sm" id="tsmEnd">إنهاء</button></div>';
+  let html='<div class="row sp"><h1 style="margin:0;font-size:22px">'+esc(tsm.lbl)+'</h1><button class="btn ghost sm" id="tsmEnd">'+(tsm.report?"النتيجة ↓":(tsm.finishing?"إنهاء الآن":"إنهاء"))+'</button></div>';
   html+='<div class="card">'
     +'<div id="tsmLive"><div class="card msh" id="tsmCard" style="padding:12px"><div class="row sp msh-top"><span id="tsmPT1"></span><span id="tsmPT2"></span></div>'
     +'<div class="msh-frame"><div class="quran msh-txt" id="tsmMsh" style="font-size:'+(ST.reader.mfs||20)+'px"><span class="muted" style="text-align:center">…</span></div></div><div class="msh-pn" id="tsmPN"></div></div>'
@@ -884,7 +884,7 @@ function tsmSession(){
   if(tot)html+='<div class="muted" style="margin-top:8px">حتى الآن: '+n(tsm.stats.ok)+' صحيحة من '+n(tot)+' كلمة ('+n(Math.round(tsm.stats.ok/tot*100))+'٪)'+(tsm.stats.sub+tsm.stats.del?' · صُحِّحت لك: '+n(tsm.stats.sub+tsm.stats.del):'')+'</div>';
   html+='</div>';
   view.innerHTML=html;
-  $("#tsmEnd").onclick=()=>tsmFinish(true);
+  $("#tsmEnd").onclick=()=>{if(tsm.report){const r=document.getElementById("tsmRep");if(r)r.scrollIntoView({block:"start"});return;}tsmFinish(true);};
   tsmMshInit();
   $("#tsmRec").onclick=()=>{if(tsm.finishing)return;tsm.live?tsmStop():tsmRecord();};
   if(tsm.report)tsmRenderReport();
@@ -1043,13 +1043,23 @@ function tsmStop(){
   tsmSession();
 }
 async function tsmFinish(manual){
-  if(!tsm)return;
+  if(!tsm||tsm.report||tsm.ending)return; // لا إنهاء مرتين ولا تكرار للسجل
+  const pendingWork=tsm.live||tsm.sending||(tsm.chunks&&tsm.chunks.length);
+  if(manual&&pendingWork&&!tsm.force&&!tsm.waiting){
+    // أول ضغطة: يتوقف التسجيل ويُنتظر ما أُرسل ليُحتسب (حتى ٨ ثوانٍ). ضغطة ثانية تنهي فورًا بما ثبت.
+    tsm.waiting=true;toast("جارٍ احتساب آخر ما سمعناه… اضغطي إنهاء مرة ثانية للإنهاء فورًا.");
+    clearTimeout(tsm.endTimer);tsm.endTimer=setTimeout(()=>{if(tsm&&!tsm.report&&!tsm.ending){tsm.force=true;tsmFinish(true);}},8000);
+    if(tsm.live){tsmStop();}else{tsm.finishing=true;tsmSession();}
+    return;
+  }
+  if(manual&&tsm.waiting)tsm.force=true;
   if(tsm.live){
     if(!manual){tsmStop();return;}
     tsm.live=false;clearInterval(tsm.rotTimer);
     (tsm.recs||[]).forEach(r=>{try{if(r.state!=="inactive")r.stop();}catch(e){}});tsm.recs=[];
     if(tsm.stream){tsm.stream.getTracks().forEach(t=>t.stop());tsm.stream=null;}
   }
+  tsm.ending=true;clearTimeout(tsm.endTimer);
   tsmConsume([],"fin",true); // تثبيت نهائي رحيم لما بقي معلقًا
   const T=tsmStore();
   const ok=tsm.stats.ok,sub=tsm.stats.sub,del=tsm.stats.del,ins=tsm.stats.ins;
@@ -1094,7 +1104,7 @@ function tsmRenderReport(){
     const blob=await tsmIDBget(m.piece);
     if(!blob){toast("التسجيل غير محفوظ على هذا الجهاز.");return;}
     tsmPlayURL(URL.createObjectURL(blob),m.t0||0);});
-  div.scrollIntoView({behavior:"smooth"});
+  div.scrollIntoView({block:"start"});
 }
 function tsmLog(){
   const T=tsmStore();
