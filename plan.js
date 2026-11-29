@@ -505,7 +505,7 @@ window.planOnTasmee=function(entry){
   const cov=entry.words/Math.max(1,ctx.w);
   const mist=(entry.mist||[]).map(m=>gi(m.s,m.a));
   const task={key:ctx.key,type:ctx.type,r:ctx.r,w:ctx.w,min:ctx.min,units:ctx.units};
-  const partial=cov<0.7||(entry.dropped||0)>0||(entry.unres||0)>0;
+  const partial=cov<0.7||(entry.dropped||0)>0||(entry.unres||0)>0||(entry.skp&&entry.skp.length>0);
   const res=P.recordTask(p,ctx.date,task,{score:entry.score,src:"tasmee",mist:mist,partial:partial});
   save();window.__planCtx=null;
   setTimeout(()=>{
