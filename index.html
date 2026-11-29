@@ -718,7 +718,7 @@ function pgTasmee3(p){
   if(p[0]==="log")return tsmLog();
   if(tsm&&tsm.active)return tsmSession();
   const wirdTasks=(()=>{try{return window.planTodayTasks?window.planTodayTasks():[];}catch(e){return [];}})(),hasWird=wirdTasks.length>0;
-  const sess=T.sessions,avg=sess.length?Math.round(sess.reduce((x,y)=>x+y.score,0)/sess.length):null;
+  const sess=T.sessions,full=sess.filter(x=>!x.dropped),avg=full.length?Math.round(full.reduce((x,y)=>x+y.score,0)/full.length):null;
   let html='<div class="row sp"><h1 style="margin:0">التسميع</h1><a class="btn soft sm" style="text-decoration:none" href="#/tasmee3/log">السجل</a></div>';
   html+='<div class="card"><p class="muted" style="margin-top:0">سمّعي وِردك من حفظك بصوتك: الصفحة تكون فارغة، والتطبيق يكتب ما تقولينه أولًا بأول، وإذا خالفت كلمةٌ النصَّ نبّهك بصوت وكتب لك الصواب فورًا. لا يُغني هذا عن التسميع على معلّمة، لكنه يعينك في المراجعة الذاتية.</p></div>';
   html+='<div class="card"><h2>ما الذي تسمّعينه؟</h2>'
@@ -730,7 +730,7 @@ function pgTasmee3(p){
     +'<div id="tsmPick" style="margin-top:12px"></div>'
     +'<p class="muted">النص مخفي دائمًا أثناء التسميع. بعد الانتهاء يظهر تقرير مفصّل بكل موضع يحتاج مراجعة.</p>'
     +'<p style="margin-top:6px"><button class="btn" id="tsmGo">ابدئي التسميع</button></p></div>';
-  if(sess.length)html+='<div class="card row" style="gap:16px"><div class="ring" style="--p:'+(avg||0)+'"><div>'+n(avg)+'٪<small>متوسط الدقة</small></div></div><div class="grow"><div class="muted">جلسات مسجّلة: <b>'+n(sess.length)+'</b></div><div class="muted">آخر جلسة: '+esc(sess[0].lbl)+' — '+n(sess[0].score)+'٪</div></div></div>';
+  if(sess.length)html+='<div class="card row" style="gap:16px"><div class="ring" style="--p:'+(avg||0)+'"><div>'+(avg==null?'—':n(avg)+'٪')+'<small>متوسط الدقة</small></div></div><div class="grow"><div class="muted">جلسات مسجّلة: <b>'+n(sess.length)+'</b></div><div class="muted">آخر جلسة: '+esc(sess[0].lbl)+' — '+n(sess[0].score)+'٪</div></div></div>';
   html+='<div class="card"><h2>الخصوصية</h2>'
     +'<label class="row" style="gap:8px"><span class="sw"><input type="checkbox" id="tsmKeep"'+(T.keepAudio?' checked':'')+'><i></i></span><span>الاحتفاظ بتسجيلاتي على هذا الجهاز لأعاود الاستماع إليها</span></label>'
     +'<p class="muted">يُرسل الصوت لخادم التفريغ ليُحوَّل إلى نص يقارَن بالمصحف، ولا يُحفظ التسجيل على الخادم. عند تفعيل الاحتفاظ يبقى التسجيل على جهازك فقط، ويمكنك حذفه في أي وقت من السجل.</p>'
@@ -1094,9 +1094,12 @@ async function tsmFinish(manual){
 }
 function tsmRenderReport(){
   const e=tsm.report;
+  const inc=(e.dropped||0)>0; // تحليل ناقص: لا نسبة ولا حكم عام
+  document.querySelectorAll(".toast").forEach(x=>x.remove());
   const div=document.createElement("div");div.className="card";div.id="tsmRep";
-  let h='<div class="row sp"><h2 style="margin:0">النتيجة</h2><span class="pill '+(e.score>=90?"gold":(e.score>=70?"":"bad"))+'">'+n(e.score)+"٪</span></div>"
-    +'<p class="muted">'+n(e.ok)+" صحيحة من "+n(e.words)+" كلمة · استبدال: "+n(e.sub)+" · محذوفة: "+n(e.del)+(e.ins?" · زيادة: "+n(e.ins):"")+"</p>";
+  let h='<div class="row sp"><h2 style="margin:0">النتيجة</h2>'+(inc?'<span class="pill bad">تحليل ناقص</span>':'<span class="pill '+(e.score>=90?"gold":(e.score>=70?"":"bad"))+'">'+n(e.score)+"٪</span>")+"</div>";
+  if(inc)h+='<div class="tsm-inc" style="border:1px solid var(--bad,#b3261e);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:600">⚠ التحليل غير مكتمل: تعذّر تحليل '+n(e.dropped)+' من '+n(e.windows||e.dropped)+' مقطعًا صوتيًا بسبب تأخّر الاتصال أو الخدمة. لا نعرض نسبة دقة ولا نحكم على التسميع كله، وقد تكون كلمات قيلت ولم تُسمع. أعيدي التسميع للمقاطع غير المحسوبة.</div>';
+  h+='<p class="muted">'+(inc?"كلمات ثبتت: ":"")+n(e.ok)+(inc?" صحيحة · ":" صحيحة من "+n(e.words)+" كلمة · ")+"استبدال: "+n(e.sub)+" · محذوفة: "+n(e.del)+(e.ins?" · زيادة: "+n(e.ins):"")+"</p>";
   if(e.mist.length){
     h+='<h3 style="margin:10px 0 4px">مواضع تحتاج مراجعة</h3>';
     e.mist.slice(0,30).forEach((m,i)=>{
@@ -1104,8 +1107,7 @@ function tsmRenderReport(){
         +'<button class="btn soft sm" data-mw="'+i+'">الصواب ▶</button>'+(e.audio===true?'<button class="btn ghost sm" data-mm="'+i+'">تسجيلك ▶</button>':"")+'</div>';
     });
     if(e.mist.length>30)h+='<p class="muted">+'+n(e.mist.length-30)+" موضعًا آخر في السجل.</p>";
-  }else h+='<p>ما شاء الله، لا أخطاء في هذا التسميع.</p>';
-  if(e.dropped)h+='<p class="muted">تعذّر تحليل '+n(e.dropped)+' من '+n(e.windows||e.dropped)+' مقطعًا صوتيًا بسبب تأخّر الاتصال أو الخدمة، فقد تكون كلمات لم تُسمع ولم تُحسب خطأً.</p>';
+  }else h+=inc?'<p class="muted">لم تُرصد أخطاء في الكلمات التي سُمعت فقط، وهذا لا يشمل ما لم يُحلَّل.</p>':'<p>ما شاء الله، لا أخطاء في هذا التسميع.</p>';
   h+='<h3 style="margin:14px 0 4px">مراجعة التجويد (من النص)</h3><p class="muted" style="margin-top:-4px">تلوين قواعد النص للاستذكار النظري. تقييم الأحكام من صوتك: <b>لم يتم تقييمه</b>.</p><div class="quran" style="font-size:21px;line-height:2">';
   tsm.segs.forEach(g=>{for(let a=g.a0;a<=g.a1;a++)h+='<span>'+tajColor(ayahText(g.s,a))+'<span class="an">﴿'+n(a)+'﴾</span></span> ';});
   h+='</div>';
@@ -1125,7 +1127,7 @@ function tsmLog(){
   let html='<div class="row sp"><h1 style="margin:0">سجل التسميع</h1><a class="btn soft sm" style="text-decoration:none" href="#/tasmee3">رجوع</a></div>';
   if(!T.sessions.length)html+='<div class="card"><p class="muted">لا جلسات بعد. ابدئي أول تسميع من صفحة التسميع.</p></div>';
   else{
-    html+='<div class="card">'+T.sessions.map(e=>'<div class="tsm-mist"><b>'+esc(e.lbl)+'</b><span class="pill '+(e.score>=90?"gold":(e.score>=70?"":"bad"))+'">'+n(e.score)+'٪</span><span class="muted">'+new Date(e.d).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+'</span><span class="grow"></span>'+(e.audio?'<button class="btn soft sm" data-play="'+e.id+'">التسجيل ▶</button>':"")+'<button class="btn bad sm" data-del="'+e.id+'">حذف</button></div>').join("")+'</div>';
+    html+='<div class="card">'+T.sessions.map(e=>'<div class="tsm-mist"><b>'+esc(e.lbl)+'</b>'+(e.dropped?'<span class="pill bad">تحليل ناقص</span>':'<span class="pill '+(e.score>=90?"gold":(e.score>=70?"":"bad"))+'">'+n(e.score)+'٪</span>')+'<span class="muted">'+new Date(e.d).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+'</span><span class="grow"></span>'+(e.audio?'<button class="btn soft sm" data-play="'+e.id+'">التسجيل ▶</button>':"")+'<button class="btn bad sm" data-del="'+e.id+'">حذف</button></div>').join("")+'</div>';
     html+='<div class="card"><div class="row"><button class="btn bad sm" id="tsmWipe">حذف كل الجلسات والتسجيلات</button></div></div>';
   }
   view.innerHTML=html;
@@ -2334,7 +2336,7 @@ inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposi
 form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value="";fwGrow();answer(q);};
 })();
 </script>
-<script src="plan.js?v=10"></script>
+<script src="plan.js?v=11"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=4";document.body.appendChild(s);}}catch(e){}</script>
 </body>
 </html>
