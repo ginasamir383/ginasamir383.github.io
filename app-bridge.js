@@ -6,7 +6,9 @@
   const call=(m,o)=>C.nativePromise("LocalNotifications",m,o||{});
   const LN=typeof C.nativePromise==="function"?{checkPermissions:()=>call("checkPermissions"),requestPermissions:()=>call("requestPermissions"),getPending:()=>call("getPending"),cancel:o=>call("cancel",o),createChannel:o=>call("createChannel",o),schedule:o=>call("schedule",o),checkExactNotificationSetting:()=>call("checkExactNotificationSetting"),changeExactNotificationSetting:()=>call("changeExactNotificationSetting")}:null;
   if(!LN||typeof ST==="undefined"||typeof dayTimes!=="function")return;
-  const MAXN=300,DAYS=30,SND={a1:"adhan_a1.mp3",a4:"adhan_a4.mp3"};
+  const IOS=(typeof C.getPlatform==="function"&&C.getPlatform()==="ios")||/iPhone|iPad|iPod/.test(navigator.userAgent||"");
+  /* أندرويد: حتى 300 تنبيه مجدول (٣٠ يومًا). آيفون: النظام يحتفظ بـ 64 فقط، فنحجز 60 ونترك الباقي للنظام */
+  const MAXN=IOS?60:300,DAYS=30,SND=IOS?{a1:"adhan_a1.caf",a4:"adhan_a4.caf"}:{a1:"adhan_a1.mp3",a4:"adhan_a4.mp3"};
   let lastSig="",busy=false,chDone={};
   const chFor=()=>{const k=ST.alarm&&ST.alarm.adhan;return SND[k]?"adhan_"+k:"adhan_beep";};
   function wanted(){
@@ -24,7 +26,10 @@
       if(h&&h.remind&&h.remind.on&&tm[h.remind.after]){const at=tm[h.remind.after]+h.remind.min*6e4;if(at>Date.now()+5e3)out.push({at:at,title:"وقت الحفظ",body:"جلسة الحفظ والمراجعة اليوم",key:"hifz"});}
     }
     out.sort((a,b)=>a.at-b.at);
-    return out.slice(0,MAXN);
+    const res=out.slice(0,MAXN-1);
+    /* آخر خانة: تنبيه تجديد قبل نفاد الجدول بيوم ونصف، لأن الجدول لا يتجدد إلا بفتح التطبيق */
+    if(res.length){const last=res[res.length-1].at,rt=Math.max(Date.now()+36e5,last-36e5*36);if(rt<last)res.push({at:rt,title:"افتح وِرد لتجديد تنبيهات الأذان",body:"افتح التطبيق مرة واحدة ليستمر وصول الأذان والتذكيرات",key:"renew",plain:1});res.sort((a,b)=>a.at-b.at);}
+    return res;
   }
   function nid(at,key){let h=0;const s=key+":"+Math.round(at/6e4);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2000000000+1;}
   async function perms(){
@@ -45,8 +50,10 @@
       if(w.length){
         if(!(await perms())){lastSig="";return;}
         const CH=chFor(),snd=SND[ST.alarm.adhan];
-        if(!chDone[CH]&&LN.createChannel){try{const o={id:CH,name:snd?"الأذان":"تنبيه الصلاة",description:"تنبيهات الأذان والتذكير",importance:5,visibility:1,vibration:true};if(snd)o.sound=snd;await LN.createChannel(o);chDone[CH]=1;}catch(e){}}
-        await LN.schedule({notifications:w.map(x=>({id:nid(x.at,x.key),title:x.title,body:x.body,channelId:CH,schedule:{at:new Date(x.at).toISOString(),allowWhileIdle:true}}))});
+        if(!IOS&&!chDone[CH]&&LN.createChannel){try{const o={id:CH,name:snd?"الأذان":"تنبيه الصلاة",description:"تنبيهات الأذان والتذكير",importance:5,visibility:1,vibration:true};if(snd)o.sound=snd;await LN.createChannel(o);chDone[CH]=1;}catch(e){}}
+        const mk=x=>{const o={id:nid(x.at,x.key),title:x.title,body:x.body,schedule:{at:new Date(x.at).toISOString(),allowWhileIdle:true}};if(IOS){if(snd&&!x.plain)o.sound=snd;}else o.channelId=x.plain?"adhan_beep":CH;return o;};
+        if(!IOS&&w.some(x=>x.plain)&&!chDone.adhan_beep&&LN.createChannel){try{await LN.createChannel({id:"adhan_beep",name:"تنبيه الصلاة",description:"تنبيهات الأذان والتذكير",importance:5,visibility:1,vibration:true});chDone.adhan_beep=1;}catch(e){}}
+        await LN.schedule({notifications:w.map(mk)});
         window.__nativeAdhan=true;
       }
       lastSig=sig;
