@@ -811,6 +811,7 @@ async function tsmMshInit(){
     if(bsms[L])th+='<span class="bsm quran msh-b tmh">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>';
     const its=rows[L-1];
     if(its.length)th+='<span class="msh-ln"><span class="msh-fit">'+its.map(it=>{const av=A[it.ai];
+      if(it.t===0&&it.kx){const pc=it.txt.trim().split(/\s+/);if(pc.length===it.kx-it.k+1)return pc.map((x,i)=>'<span class="tmw tmh" data-s="'+av[0]+'" data-a="'+av[1]+'" data-k="'+(it.k+i)+'">'+esc(x)+'</span>').join(' ');}
       return it.t===0?'<span class="tmw tmh" data-s="'+av[0]+'" data-a="'+av[1]+'"'+(it.k>=0?' data-k="'+it.k+'"'+(it.kx?' data-kx="'+it.kx+'"':''):'')+'>'+esc(it.txt)+'</span>'
         :'<span class="tmw tmh an" data-an="1" data-s="'+av[0]+'" data-a="'+av[1]+'">﴿'+n(av[1])+'﴾</span>';}).join(' ')+'</span></span>';
     else if(pg>2&&heads[L]==null&&!bsms[L])th+='<span class="msh-ln msh-c">&nbsp;</span>';
