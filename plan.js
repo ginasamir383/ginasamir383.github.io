@@ -523,58 +523,98 @@ window.planOnTasmee=function(entry){
 window.planOffer=function(entry,T){
   const p=P.PL();if(!p||p.st==="paused"||!T||!T.shown||!T.shown.length)return;
   const mem=P.memArr(p),today=tdy();
-  // الآيات المكتملة فعلًا فقط (كل كلمات الآية ثبتت أثناء التسميع)
+  // الآيات المكتملة فعلًا فقط (كل كلمات الآية ثبتت أثناء التسميع)، والنظيفة منها هي التي كل كلماتها صحيحة
   const cnt={},got={},okc={};
   T.ref.forEach(r=>{const g=gi(r.s,r.a);cnt[g]=(cnt[g]||0)+1;});
   T.shown.forEach(w=>{const g=gi(w.s,w.a);got[g]=(got[g]||0)+1;if(w.t==="ok")okc[g]=(okc[g]||0)+1;});
   const done=Object.keys(cnt).map(Number).filter(g=>got[g]>=cnt[g]).sort((a,b)=>a-b);
   if(!done.length)return;
-  const rev=[],nw=[];let cls=null,cur=null;
-  done.forEach(g=>{const m=mem[g]===1?"rev":(mem[g]===0?"new":"skip");
-    if(m==="skip"){cls=null;cur=null;return;}
-    if(cur&&cls===m&&cur[1]+1===g){cur[1]=g;return;}
-    cur=[g,g];cls=m;(m==="rev"?rev:nw).push(cur);});
+  const clean=g=>(okc[g]||0)>=cnt[g];
+  const revSet=new Set(),outside=[],nwG=[],dirty=[];
+  done.forEach(g=>{
+    if(mem[g]===1)revSet.add(g);
+    else if(mem[g]===2)outside.push(g);
+    else if(clean(g))nwG.push(g);else dirty.push(g);
+  });
+  const runs=a=>{const o=[];let c=null;a.forEach(g=>{if(c&&c[1]+1===g)c[1]=g;else{c=[g,g];o.push(c);}});return o;};
   const sc=r=>{let w=0,o=0;for(let g=r[0];g<=r[1];g++){w+=cnt[g]||0;o+=okc[g]||0;}return w?Math.round(o/w*100):0;};
   const mist=(entry.mist||[]).map(m=>gi(m.s,m.a));
-  // الوحدات المحفوظة التي غطّاها التسميع كاملةً ولم تُراجَع اليوم
-  const units=[];
-  p.units.forEach(u=>{if(u.l===today)return;const r=rev.find(x=>u.a>=x[0]&&u.b<=x[1]);if(r)units.push({u:u,sc:sc(r)});});
-  const newOk=nw.filter(r=>sc(r)>=70),newLow=nw.filter(r=>sc(r)<70);
-  if(!units.length&&!newOk.length)return;
+  // وحدات المراجعة: ما غطّاه التسميع يُحتسب، وما بقي من الوحدة يبقى بموعده الأصلي
+  const plan=[];
+  p.units.forEach(u=>{if(u.l===today)return;
+    const segs=[];let c=null;
+    for(let g=u.a;g<=u.b;g++){const cv=revSet.has(g);if(c&&c.cv===cv)c.b=g;else{c={a:g,b:g,cv:cv};segs.push(c);}}
+    if(segs.some(s=>s.cv))plan.push({id:u.i,segs:segs});});
+  const revRuns=runs(Array.from(revSet).filter(g=>plan.some(x=>x.segs.some(s=>s.cv&&g>=s.a&&g<=s.b))));
+  const newRuns=runs(nwG);
+  if(!plan.length&&!newRuns.length)return;
+  const covN=plan.reduce((s,x)=>s+x.segs.filter(z=>z.cv).length,0);
+  const partN=plan.filter(x=>x.segs.some(s=>!s.cv)).length;
   setTimeout(()=>{
     const card=document.createElement("div");card.className="card";card.style.borderColor="var(--g5)";card.id="plOffer";
     let h='<h2>احتساب هذا التسميع في خطتك؟</h2><p class="muted" style="margin-top:-4px">تُحتسب الآيات التي اكتملت فعلًا فقط، ولا يتغير شيء في الخطة قبل موافقتك.</p>';
-    if(units.length){const a=units.map(x=>x.u);h+='<div class="pl-task"><span class="pl-lv near">مراجعة</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(rev.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">محفوظ عندك، فيُحتسب مراجعةً لـ '+n(units.length)+' من وحدات المراجعة ويُحدَّد موعد مراجعتها القادم.</div><button class="btn gold" id="plOfRev">احتسبيها في المراجعة</button></div>';}
-    if(newOk.length){h+='<div class="pl-task" style="margin-top:8px"><span class="pl-lv new">حفظ جديد</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(newOk.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">لم يكن في خطتك محفوظًا، فتُضاف إلى الحفظ ويستمر الحفظ الجديد من بعدها.</div><button class="btn gold" id="plOfNew">أضيفيها إلى خطة الحفظ</button></div>';}
-    if(newLow.length)h+='<p class="pl-note">'+esc(newLow.map(r=>labG(r[0],r[1])).join(" · "))+': نتيجة أقل من ٧٠٪، فلا تُعرض للإضافة إلى الحفظ.</p>';
+    if(plan.length){h+='<div class="pl-task"><span class="pl-lv near">مراجعة</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(revRuns.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">محفوظ في خطتك، فيُحتسب مراجعةً ويُحدَّد موعد مراجعته القادم.'+(partN?' ما لم تسمّعيه من وحدة المراجعة يبقى بموعده كما هو ولا يُحتسب.':'')+'</div><button class="btn gold" id="plOfRev">احتسبيها في المراجعة</button></div>';}
+    if(newRuns.length){h+='<div class="pl-task" style="margin-top:8px"><span class="pl-lv new">ليست في وحداتك</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(newRuns.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">لا توجد في وحدات خطتك. اختاري: حفظ جديد، أو محفوظة من قبل فتدخل المراجعة.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn gold" id="plOfNew">حفظ جديد: أضيفيها للحفظ</button><button class="btn soft" id="plOfOld">محفوظة من قبل: أضيفيها للمراجعة</button></div></div>';}
+    const notes=[];
+    if(outside.length)notes.push(runs(outside).map(r=>labG(r[0],r[1])).join(" · ")+': محفوظ خارج خطتك (مستثنى منها)، لا يتغير فيه شيء.');
+    if(dirty.length)notes.push(runs(dirty).map(r=>labG(r[0],r[1])).join(" · ")+': اكتملت لكن فيها أخطاء، فلا تُضاف كحفظ.');
+    if(notes.length)h+=notes.map(t=>'<p class="pl-note">'+esc(t)+'</p>').join("");
     h+='<div class="row" style="margin-top:10px"><button class="btn ghost" id="plOfNo">لا، شكرًا</button></div>';
     card.innerHTML=h;
     const v=document.getElementById("app")||document.getElementById("view");if(v)v.appendChild(card);
     const q=id=>card.querySelector(id);
     q("#plOfNo").onclick=()=>card.remove();
+    const logAdd=(pp,type,rs,score,bad)=>{const L=pp.log[today]=pp.log[today]||{t:{}};L.t=L.t||{};
+      L.t["off_"+type+"_"+Date.now()]={type:type,r:rs.map(r=>[r[0],r[1]]),w:rs.reduce((s,r)=>s+P.wordsOf(r[0],r[1]),0),min:0,score:score,src:"tasmee",ts:Date.now(),bad:bad,off:true};return L;};
     if(q("#plOfRev"))q("#plOfRev").onclick=()=>{
-      const pp=P.PL(),lad=P.ladderOf(pp);let k=0;
-      units.forEach(x=>{const u=P.unitById(pp,x.u.i);if(!u||u.l===today)return;const us=Math.round(Math.max(0,Math.min(100,100*(1-mist.filter(g=>g>=u.a&&g<=u.b).length/Math.max(1,P.wordsOf(u.a,u.b))))));P.applyScore(u,mist.length?us:x.sc,today,lad);k++;});
-      const L=pp.log[today]=pp.log[today]||{t:{}};L.t=L.t||{};
-      if(k){L.t["off_"+Date.now()]={type:"near",r:rev.map(r=>[r[0],r[1]]),w:rev.reduce((s,r)=>s+P.wordsOf(r[0],r[1]),0),min:0,score:Math.round(units.reduce((s,x)=>s+x.sc,0)/units.length),src:"tasmee",ts:Date.now(),bad:mist.length,off:true};pp.rev=(pp.rev||0)+1;}
-      P.noteErrors(pp,today,P.rangesGi(rev),mist);P.bump(pp);save();
+      const pp=P.PL(),lad=P.ladderOf(pp),got2=[];let tot=0,n2=0;
+      plan.forEach(x=>{const u=P.unitById(pp,x.id);if(!u||u.l===today)return;
+        const tmpl=JSON.parse(JSON.stringify(u));
+        const keepSeg=x.segs.find(s=>!s.cv);
+        // الوحدة الأصلية تحتفظ بمعرّفها وتبقى على الجزء غير المسمَّع، والجزء المسمَّع وحدة جديدة تُحتسب
+        const pieces=[];
+        x.segs.forEach(s=>{
+          if(!s.cv){ if(s===keepSeg){u.a=s.a;u.b=s.b;} else {const nu=Object.assign({},tmpl,{i:"u"+((pp.uc=(pp.uc||0)+1)),a:s.a,b:s.b});pp.units.push(nu);} }
+          else pieces.push(s);
+        });
+        pieces.forEach((s,ix)=>{
+          let tu;
+          if(!keepSeg&&ix===0){tu=u;u.a=s.a;u.b=s.b;}
+          else{tu=Object.assign({},tmpl,{i:"u"+((pp.uc=(pp.uc||0)+1)),a:s.a,b:s.b});pp.units.push(tu);}
+          const mm=mist.filter(g=>g>=s.a&&g<=s.b).length;
+          const score=mm?Math.max(0,Math.round(100*(1-mm/Math.max(1,P.wordsOf(s.a,s.b))))):sc([s.a,s.b]);
+          P.applyScore(tu,score,today,lad);got2.push([s.a,s.b]);tot+=score;n2++;
+        });
+      });
+      if(n2){logAdd(pp,"near",got2,Math.round(tot/n2),mist.length);pp.rev=(pp.rev||0)+1;}
+      P.noteErrors(pp,today,P.rangesGi(got2),mist.filter(g=>got2.some(r=>g>=r[0]&&g<=r[1])));P.bump(pp);save();
       q("#plOfRev").disabled=true;q("#plOfRev").textContent="احتُسبت مراجعة ✓";toast("تم احتساب المراجعة في خطتك");
     };
-    if(q("#plOfNew"))q("#plOfNew").onclick=()=>{
-      const pp=P.PL(),lad=P.ladderOf(pp);
-      newOk.forEach(r=>{P.chunkRange(r[0],r[1]).forEach(c=>{
-        for(let g=c[0];g<=c[1];g++)if(P.memArr(pp)[g]===1)return;
-        const u={i:"u"+((pp.uc=(pp.uc||0)+1)),a:c[0],b:c[1],d:today,x:0,nx:P.addDaysP?P.addDaysP(today,1):(function(){const d=new Date(today+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);})(),l:today,n:1,m:sc(r)};
-        pp.units.push(u);P.bump(pp);
+    const addNew=(asReview)=>{
+      const pp=P.PL(),lad=P.ladderOf(pp),addedR=[];
+      newRuns.forEach(r=>{P.chunkRange(r[0],r[1]).forEach(c=>{
+        for(let g=c[0];g<=c[1];g++)if(P.memArr(pp)[g]!==0)return;
+        const s=sc(c);
+        const u={i:"u"+((pp.uc=(pp.uc||0)+1)),a:c[0],b:c[1],d:today,x:0,nx:null,l:today,n:0,m:null};
+        if(asReview){P.applyScore(u,s,today,lad);}
+        else{u.nx=P.addDaysP?P.addDaysP(today,1):(function(){const d=new Date(today+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);})();u.n=1;u.m=s;}
+        pp.units.push(u);P.bump(pp);addedR.push([c[0],c[1]]);
         const L=pp.log[today]=pp.log[today]||{t:{}};L.t=L.t||{};
-        if(L.newR&&!(L.new&&L.new.done)){ // يتقدّم حفظ اليوم الجديد بعد ما اكتمل
-          if(c[0]<=L.newR[0]&&c[1]>=L.newR[1]){L.new={done:true,r:[L.newR[0],L.newR[1]],score:sc(r),src:"tasmee",ts:Date.now(),bad:mist.length};L.t.new={type:"new",r:[[L.newR[0],L.newR[1]]],w:P.wordsOf(L.newR[0],L.newR[1]),min:0,score:sc(r),src:"tasmee",ts:Date.now(),bad:0};}
-          else if(c[0]<=L.newR[0]&&c[1]<L.newR[1]&&c[1]>=L.newR[0])L.newR=[c[1]+1,L.newR[1]];
+        if(L.newR&&!(L.new&&L.new.done)){ // لا يبقى في حفظ اليوم ما حُفظ الآن
+          const nr=L.newR;
+          if(c[0]<=nr[0]&&c[1]>=nr[1]){if(asReview)return;L.new={done:true,r:[nr[0],nr[1]],score:s,src:"tasmee",ts:Date.now(),bad:0};L.t.new={type:"new",r:[[nr[0],nr[1]]],w:P.wordsOf(nr[0],nr[1]),min:0,score:s,src:"tasmee",ts:Date.now(),bad:0};}
+          else if(c[0]<=nr[0]&&c[1]>=nr[0])L.newR=[c[1]+1,nr[1]];
+          else if(c[0]>nr[0]&&c[0]<=nr[1])L.newR=[nr[0],c[0]-1];
         }
       });});
-      P.noteErrors(pp,today,P.rangesGi(newOk),mist);P.bump(pp);save();
-      q("#plOfNew").disabled=true;q("#plOfNew").textContent="أُضيفت إلى الحفظ ✓";toast("أُضيف المقطع إلى خطة الحفظ");
+      if(addedR.length){logAdd(pp,asReview?"near":"new",addedR,Math.round(addedR.reduce((s,r)=>s+sc(r),0)/addedR.length),0);if(asReview)pp.rev=(pp.rev||0)+1;}
+      P.noteErrors(pp,today,P.rangesGi(addedR),[]);P.bump(pp);save();
+      ["#plOfNew","#plOfOld"].forEach(i=>{const b=q(i);if(b)b.disabled=true;});
+      q(asReview?"#plOfOld":"#plOfNew").textContent=asReview?"أُضيفت إلى المراجعة ✓":"أُضيفت إلى الحفظ ✓";
+      toast(asReview?"أُضيفت إلى مراجعتك":"أُضيف المقطع إلى خطة الحفظ");
     };
+    if(q("#plOfNew"))q("#plOfNew").onclick=()=>addNew(false);
+    if(q("#plOfOld"))q("#plOfOld").onclick=()=>addNew(true);
     card.scrollIntoView({behavior:"smooth"});
   },700);
 };
