@@ -937,7 +937,10 @@ async function tsmPump(){
     try{
       let j=await tsmSend(c.blob,tsmPromptFor(posAtSend));
       if(!tsm)return;
-      if(tsmWeak(j,c)){try{const j2=await tsmSend(c.blob,"");if(tsm&&tsmCnt(j2)>tsmCnt(j))j=j2;}catch(e2){}} // نافذة ضعيفة (فارغة/وسم موسيقى): محاولة ثانية بصيغة مختلفة، ويُؤخذ الأكثر كلامًا
+      if(tsmWeak(j,c)&&!tsm.failStreak&&Date.now()>(tsm.noRetryUntil||0)&&Date.now()-(tsm.lastRetryT||0)>=14000){ // حدّ: محاولة ثانية واحدة كل ١٤ ثانية على الأكثر، وتتوقف عند أي ضغط أو حدّ خدمة
+        tsm.lastRetryT=Date.now();
+        try{const j2=await tsmSend(c.blob,"");if(tsm&&tsmCnt(j2)>tsmCnt(j))j=j2;}catch(e2){if(tsm&&e2&&(e2.kind==="limit"||e2.kind==="timeout"))tsm.noRetryUntil=Date.now()+60000;}
+      }
       tsm.chunks.shift();tsm.failStreak=0;if(tsm.warn){tsm.warn=null;tsm.warned=false;tsmWarnPaint();}
       // لا نعتمد إلا كلمات النافذة الأحدث المكتملة؛ كلمات الحافة تعود كاملة في النافذة التالية
       const cut=c.dur<TSM_WIN_MS/1000-0.5?c.dur+1:c.dur-TSM_EDGE_S,thresh=Math.max(0,tsm.consumed-c.win); // نافذة قصيرة = آخر التسجيل: لا نقطع حافتها
