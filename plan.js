@@ -530,11 +530,14 @@ window.planOffer=function(entry,T){
   const done=Object.keys(cnt).map(Number).filter(g=>got[g]>=cnt[g]).sort((a,b)=>a-b);
   if(!done.length)return;
   const clean=g=>(okc[g]||0)>=cnt[g];
-  const revSet=new Set(),outside=[],nwG=[],dirty=[];
+  // مصادر المحفوظ المعروف: وحدات الخطة، ثم خطة الحفظ السابقة (ST.hifz). والمستثنى من الخطة غير معلوم الحالة فيُسأل عنه
+  const leg=new Set();try{const H=ST.hifz;if(H&&H.segs)H.segs.forEach(sg=>{for(let a=sg.a;a<=sg.b;a++)leg.add(sg.s*1000+a);});}catch(e){}
+  const revSet=new Set(),legG=[],nwG=[],dirty=[],exclG=new Set();
   done.forEach(g=>{
-    if(mem[g]===1)revSet.add(g);
-    else if(mem[g]===2)outside.push(g);
-    else if(clean(g))nwG.push(g);else dirty.push(g);
+    if(mem[g]===1){revSet.add(g);return;}
+    const f=fromGi(g);if(leg.has(f.s*1000+f.a)){legG.push(g);return;}
+    if(mem[g]===2)exclG.add(g);
+    if(clean(g))nwG.push(g);else dirty.push(g);
   });
   const runs=a=>{const o=[];let c=null;a.forEach(g=>{if(c&&c[1]+1===g)c[1]=g;else{c=[g,g];o.push(c);}});return o;};
   const sc=r=>{let w=0,o=0;for(let g=r[0];g<=r[1];g++){w+=cnt[g]||0;o+=okc[g]||0;}return w?Math.round(o/w*100):0;};
@@ -546,17 +549,17 @@ window.planOffer=function(entry,T){
     for(let g=u.a;g<=u.b;g++){const cv=revSet.has(g);if(c&&c.cv===cv)c.b=g;else{c={a:g,b:g,cv:cv};segs.push(c);}}
     if(segs.some(s=>s.cv))plan.push({id:u.i,segs:segs});});
   const revRuns=runs(Array.from(revSet).filter(g=>plan.some(x=>x.segs.some(s=>s.cv&&g>=s.a&&g<=s.b))));
-  const newRuns=runs(nwG);
-  if(!plan.length&&!newRuns.length)return;
+  const newRuns=runs(nwG),legRuns=runs(legG);
+  if(!plan.length&&!newRuns.length&&!legRuns.length)return;
   const covN=plan.reduce((s,x)=>s+x.segs.filter(z=>z.cv).length,0);
   const partN=plan.filter(x=>x.segs.some(s=>!s.cv)).length;
   setTimeout(()=>{
     const card=document.createElement("div");card.className="card";card.style.borderColor="var(--g5)";card.id="plOffer";
     let h='<h2>احتساب هذا التسميع في خطتك؟</h2><p class="muted" style="margin-top:-4px">تُحتسب الآيات التي اكتملت فعلًا فقط، ولا يتغير شيء في الخطة قبل موافقتك.</p>';
-    if(plan.length){h+='<div class="pl-task"><span class="pl-lv near">مراجعة</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(revRuns.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">محفوظ في خطتك، فيُحتسب مراجعةً ويُحدَّد موعد مراجعته القادم.'+(partN?' ما لم تسمّعيه من وحدة المراجعة يبقى بموعده كما هو ولا يُحتسب.':'')+'</div><button class="btn gold" id="plOfRev">احتسبيها في المراجعة</button></div>';}
+    if(plan.length||legRuns.length){h+='<div class="pl-task"><span class="pl-lv near">مراجعة</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(revRuns.concat(legRuns).sort((a,b)=>a[0]-b[0]).map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">محفوظ عندك'+(legRuns.length?' (ومنه ما في خطة الحفظ السابقة)':' في خطتك')+'، فيُحتسب مراجعةً ويُحدَّد موعد مراجعته القادم.'+(partN?' ما لم تسمّعيه من وحدة المراجعة يبقى بموعده كما هو ولا يُحتسب.':'')+'</div><button class="btn gold" id="plOfRev">احتسبيها في المراجعة</button></div>';}
     if(newRuns.length){h+='<div class="pl-task" style="margin-top:8px"><span class="pl-lv new">ليست في وحداتك</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(newRuns.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">لا توجد في وحدات خطتك. اختاري: حفظ جديد، أو محفوظة من قبل فتدخل المراجعة.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn gold" id="plOfNew">حفظ جديد: أضيفيها للحفظ</button><button class="btn soft" id="plOfOld">محفوظة من قبل: أضيفيها للمراجعة</button></div></div>';}
     const notes=[];
-    if(outside.length)notes.push(runs(outside).map(r=>labG(r[0],r[1])).join(" · ")+': محفوظ خارج خطتك (مستثنى منها)، لا يتغير فيه شيء.');
+    if(exclG.size)notes.push('ما كان منها قبل نقطة بداية خطتك (مستثنى) لا يتغير إلا باختيارك أحد الزرّين.');
     if(dirty.length)notes.push(runs(dirty).map(r=>labG(r[0],r[1])).join(" · ")+': اكتملت لكن فيها أخطاء، فلا تُضاف كحفظ.');
     if(notes.length)h+=notes.map(t=>'<p class="pl-note">'+esc(t)+'</p>').join("");
     h+='<div class="row" style="margin-top:10px"><button class="btn ghost" id="plOfNo">لا، شكرًا</button></div>';
@@ -586,6 +589,10 @@ window.planOffer=function(entry,T){
           P.applyScore(tu,score,today,lad);got2.push([s.a,s.b]);tot+=score;n2++;
         });
       });
+      legRuns.forEach(r=>P.chunkRange(r[0],r[1]).forEach(c=>{
+        for(let g=c[0];g<=c[1];g++)if(P.memArr(pp)[g]===1)return;
+        const s=sc(c),u={i:"u"+((pp.uc=(pp.uc||0)+1)),a:c[0],b:c[1],d:today,x:0,nx:null,l:today,n:0,m:null};
+        P.applyScore(u,s,today,lad);pp.units.push(u);P.bump(pp);got2.push([c[0],c[1]]);tot+=s;n2++;}));
       if(n2){logAdd(pp,"near",got2,Math.round(tot/n2),mist.length);pp.rev=(pp.rev||0)+1;}
       P.noteErrors(pp,today,P.rangesGi(got2),mist.filter(g=>got2.some(r=>g>=r[0]&&g<=r[1])));P.bump(pp);save();
       q("#plOfRev").disabled=true;q("#plOfRev").textContent="احتُسبت مراجعة ✓";toast("تم احتساب المراجعة في خطتك");
@@ -593,7 +600,7 @@ window.planOffer=function(entry,T){
     const addNew=(asReview)=>{
       const pp=P.PL(),lad=P.ladderOf(pp),addedR=[];
       newRuns.forEach(r=>{P.chunkRange(r[0],r[1]).forEach(c=>{
-        for(let g=c[0];g<=c[1];g++)if(P.memArr(pp)[g]!==0)return;
+        for(let g=c[0];g<=c[1];g++)if(P.memArr(pp)[g]===1)return;
         const s=sc(c);
         const u={i:"u"+((pp.uc=(pp.uc||0)+1)),a:c[0],b:c[1],d:today,x:0,nx:null,l:today,n:0,m:null};
         if(asReview){P.applyScore(u,s,today,lad);}
