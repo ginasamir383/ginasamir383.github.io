@@ -179,22 +179,25 @@ function unitScore(u,mist,fallback){const mm=mist.filter(g=>g>=u.a&&g<=u.b);if(!
 function recordTask(p,date,task,res){
   const lad=ladderOf(p),L=p.log[date]=p.log[date]||{t:{}};L.t=L.t||{};
   const mist=(res.mist||[]).slice();let next=null,ok=true;
+  const uvn=res.unv||0,eff=res.score; // النسبة = الكلمات المؤكدة الصحيحة ÷ كل كلمات المقطع؛ غير المؤكدة لا تُحسب صحيحة
   const rec={type:task.type,r:task.r,w:task.w,min:task.min,score:res.score,src:res.src||"self",ts:Date.now(),bad:mist.length};
+  if(uvn)rec.unv=uvn;
   noteErrors(p,date,rangesGi(task.r),mist);
   if(task.type==="new"){
     L.att=(L.att||0)+1;
-    if(res.score>=70&&!res.partial){
+    if(eff>=70&&!res.partial){
       const g0=task.r[0][0],g1=task.r[0][1];
-      const u={i:"u"+((p.uc=(p.uc||0)+1)),a:g0,b:g1,d:date,x:0,nx:addDays(date,1),l:date,n:1,m:res.score};
+      const u={i:"u"+((p.uc=(p.uc||0)+1)),a:g0,b:g1,d:date,x:0,nx:addDays(date,1),l:date,n:1,m:eff};
       p.units.push(u);next=u.nx;
       L.new={done:true,r:[g0,g1],score:res.score,src:rec.src,ts:rec.ts,bad:mist.length};
+      if(uvn)L.new.unv=uvn;
       L.t.new=rec;
-    }else{ok=false;L.lastTry={score:res.score,ts:rec.ts,partial:!!res.partial};}
+    }else{ok=false;L.lastTry={score:eff,ts:rec.ts,partial:!!res.partial};}
   }else if(task.type==="new2"||task.type==="weak"){
-    if(res.partial)ok=false;else{L.t[task.key]=rec;if(task.type==="new2"){const u=p.units.find(x=>x.a===task.r[0][0]&&x.b===task.r[0][1]&&x.d===date);if(u&&res.score<75){u.m=Math.round(u.m*.5+res.score*.5);}}}
+    if(res.partial)ok=false;else{L.t[task.key]=rec;if(task.type==="new2"){const u=p.units.find(x=>x.a===task.r[0][0]&&x.b===task.r[0][1]&&x.d===date);if(u&&eff<75){u.m=Math.round(u.m*.5+eff*.5);}}}
   }else{
     if(res.partial)ok=false;else{
-      (task.units||[]).forEach(id=>{const u=unitById(p,id);if(!u)return;applyScore(u,unitScore(u,mist,res.score),date,lad);if(!next||u.nx<next)next=u.nx;});
+      (task.units||[]).forEach(id=>{const u=unitById(p,id);if(!u)return;applyScore(u,unitScore(u,mist,eff),date,lad);if(!next||u.nx<next)next=u.nx;});
       L.t[task.key]=rec;
     }
   }
@@ -394,7 +397,7 @@ function pgDash(){
 function taskCard(t,done){
   const ay=ayCnt(t.r);
   const href=done?'#/plan/task/'+encodeURIComponent(t.key):'#/plan/task/'+encodeURIComponent(t.key);
-  return '<a class="pl-task'+(done?" done":"")+'" href="'+href+'"><div class="tt"><span class="pl-lv '+t.type+'">'+REVIEW_NAMES[t.type]+'</span>'+(done?'<span class="pill gold">تم ✓ '+(t.score!=null?n(t.score)+'٪':"")+'</span>':'<span class="pill">نحو '+n(Math.round(t.min))+' د</span>')+'</div>'
+  return '<a class="pl-task'+(done?" done":"")+'" href="'+href+'"><div class="tt"><span class="pl-lv '+t.type+'">'+REVIEW_NAMES[t.type]+'</span>'+(done?'<span class="pill gold">تم ✓ '+(t.score!=null?n(t.score)+'٪'+(t.unv?' · '+n(t.unv)+' غير مؤكدة':''):"")+'</span>':'<span class="pill">نحو '+n(Math.round(t.min))+' د</span>')+'</div>'
    +'<div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(labR(t.r))+'</div>'
    +'<div class="pl-note">'+n(ay)+' آية · '+pgTxt(t.w)+(done?' · '+srcLabel(t.src):'')+'</div></a>';
 }
@@ -463,7 +466,7 @@ function pgTask(key){
   let h='<div class="row sp"><a href="#/plan" class="btn soft sm" style="text-decoration:none">‹ الخطة</a><span class="pl-lv '+t.type+'">'+rn+'</span></div><div style="height:10px"></div>';
   h+='<div class="card"><h2 style="margin-bottom:4px">'+esc(labR(t.r))+'</h2><div class="pl-note">'+n(ayCnt(t.r))+' آية · '+pgTxt(t.w)+' · نحو '+n(Math.round(t.min))+' دقيقة</div></div>';
   if(done){
-    h+='<div class="card" style="border-color:var(--g5)"><div class="row sp"><h2 style="margin:0">تم تسجيل الإنجاز ✓</h2><span class="pill gold">'+n(t.score)+'٪</span></div><p class="muted" style="margin:6px 0 0">'+srcLabel(t.src)+(t.bad?' · '+n(t.bad)+' موضعًا للتصحيح':'')+'</p></div>';
+    h+='<div class="card" style="border-color:var(--g5)"><div class="row sp"><h2 style="margin:0">تم تسجيل الإنجاز ✓</h2><span class="pill gold">'+(n(t.score)+'٪'+(t.unv?' · '+n(t.unv)+' غير مؤكدة':''))+'</span></div><p class="muted" style="margin:6px 0 0">'+srcLabel(t.src)+(t.bad?' · '+n(t.bad)+' موضعًا للتصحيح':'')+'</p></div>';
   }else{
     h+='<div class="card"><h2>ماذا تفعلين؟</h2>'+how+'</div>';
     h+='<div class="card"><div class="row"><button class="btn" id="tkListen">استمعي'+(t.type==="new"?' ×'+n(lv.listen):'')+'</button>'+(t.type==="new"||t.type==="weak"?'<a class="btn soft" style="text-decoration:none" href="#/plan/mem/'+R0[0]+'/'+R0[1]+'/'+encodeURIComponent(t.key)+'">احفظ معي</a>':'')+'<a class="btn soft" style="text-decoration:none" href="#/quran/r/'+R0[0]+'/'+R0[1]+'/'+encodeURIComponent(t.key)+'">المصحف</a></div>'
@@ -502,18 +505,23 @@ window.planTodayTasks=function(){const p=P.PL();if(!p)return[];const day=P.build
 window.planOnTasmee=function(entry){
   const ctx=window.__planCtx,p=P.PL();
   if(!ctx||!p||ctx.lbl!==entry.lbl||Date.now()-ctx.ts>6*36e5)return;
-  const cov=entry.words/Math.max(1,ctx.w);
+  const unvN=(entry.unv||[]).length;
+  const den=Math.max(1,entry.n||ctx.w); // كل كلمات المقطع المطلوب
+  const okN=entry.ok||0;
+  const pct=Math.round(100*okN/den); // الكلمات المؤكدة الصحيحة فقط؛ غير المؤكدة والخاطئة والتي لم تُبلغ لا تُحسب
+  const reached=entry.end!=null?!!entry.end:((entry.words+unvN)/Math.max(1,ctx.w)>=0.97);
+  const cov=(entry.words+unvN)/Math.max(1,ctx.w);
   const mist=(entry.mist||[]).map(m=>gi(m.s,m.a));
   const task={key:ctx.key,type:ctx.type,r:ctx.r,w:ctx.w,min:ctx.min,units:ctx.units};
-  const partial=cov<0.7||(entry.dropped||0)>0||(entry.unres||0)>0||(entry.skp&&entry.skp.length>0)||(entry.unv&&entry.unv.length>0);
-  const res=P.recordTask(p,ctx.date,task,{score:entry.score,src:"tasmee",mist:mist,partial:partial});
+  const PASS=90; // حدّ الاجتياز الذي أقرّته: بلوغ نهاية المقطع + ٩٠٪ فأكثر من كلماته مؤكدة الصحة
+  const partial=!(reached&&!(entry.unres>0)&&pct>=PASS);
+  const res=P.recordTask(p,ctx.date,task,{score:pct,src:"tasmee",mist:mist,partial:partial,unv:unvN});
   save();window.__planCtx=null;
   setTimeout(()=>{
     const card=document.createElement("div");card.className="card";card.style.borderColor="var(--g5)";
     let msg;
-    if(partial)msg='<h2>لم تُسجَّل المهمة بعد</h2><p>سمّعتِ نحو '+n(Math.round(cov*100))+'٪ فقط من المقطع. أكملي المقطع كله حتى تُحتسب المهمة. أُضيفت المواضع الخاطئة إلى قائمة التثبيت.</p>';
-    else if(ctx.type==="new"&&!res.ok)msg='<h2>يحتاج المقطع إعادة</h2><p>نتيجتك '+n(entry.score)+'٪ ولم تبلغ ٧٠٪ المطلوبة لاعتماد الحفظ. سيبقى المقطع نفسه مهمة اليوم حتى يثبت.</p>';
-    else msg='<h2>سُجّل إنجازك في الخطة ✓</h2><p>النتيجة '+n(entry.score)+'٪'+(mist.length?' · '+n(mist.length)+' موضعًا سيدخل التثبيت':'')+'.'+(res.next?' موعد المراجعة القادمة: <b>'+fmtDate(res.next)+'</b>.':'')+'</p>';
+    if(partial)msg='<h2>لم تُسجَّل المهمة بعد</h2><p>'+(reached?'تأكّد النظام من '+n(pct)+'٪ من كلمات المقطع صحيحة، والمطلوب '+n(PASS)+'٪ على الأقل. ':'لم يصل التسميع إلى نهاية المقطع (بلغ '+n(Math.round(cov*100))+'٪ منه). ')+'أعيدي التسميع حتى تُحتسب المهمة.'+(unvN?' '+n(unvN)+' كلمة لم يتأكد سماعها وهي ظاهرة في تقرير التسميع.':'')+(mist.length?' أُضيفت المواضع الخاطئة المؤكدة إلى قائمة التثبيت.':'')+'</p>';
+    else msg='<h2>سُجّل إنجازك في الخطة ✓</h2><p>وصلتِ إلى نهاية المقطع وتأكّد النظام من '+n(pct)+'٪ من كلماته صحيحة'+(unvN?'. '+n(unvN)+' كلمة لم يتأكد سماعها ولم تُحسب صحيحة، وهي ظاهرة في تقرير التسميع للمراجعة':'')+(mist.length?(unvN?'، و':' · ')+n(mist.length)+' موضعًا خاطئًا مؤكدًا سيدخل التثبيت':'')+'. هذه نتيجة قراءة آلية قد تخطئ.'+(res.next?' موعد المراجعة القادمة: <b>'+fmtDate(res.next)+'</b>.':'')+'</p>';
     card.innerHTML=msg+'<a class="btn" style="text-decoration:none" href="#/plan">العودة إلى خطتي</a>';
     const v=document.getElementById("app");if(v)v.appendChild(card);
   },400);
@@ -655,7 +663,7 @@ function pgDay(d){
     if(!L||!L.t||!Object.keys(L.t).length)h+='<div class="card"><p class="muted">لم تُسجَّل مهام في هذا اليوم.</p></div>';
     else{
       h+='<div class="card"><h2>ما أُنجز</h2>';
-      Object.keys(L.t).map(k=>Object.assign({key:k},L.t[k])).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(t=>{h+='<div class="pl-task done"><div class="tt"><span class="pl-lv '+t.type+'">'+REVIEW_NAMES[t.type]+'</span><span class="pill gold">'+n(t.score)+'٪</span></div><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(labR(t.r))+'</div><div class="pl-note">'+srcLabel(t.src)+(t.bad?' · '+n(t.bad)+' موضعًا للتصحيح':'')+'</div></div>';});
+      Object.keys(L.t).map(k=>Object.assign({key:k},L.t[k])).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(t=>{h+='<div class="pl-task done"><div class="tt"><span class="pl-lv '+t.type+'">'+REVIEW_NAMES[t.type]+'</span><span class="pill gold">'+(n(t.score)+'٪'+(t.unv?' · '+n(t.unv)+' غير مؤكدة':''))+'</span></div><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(labR(t.r))+'</div><div class="pl-note">'+srcLabel(t.src)+(t.bad?' · '+n(t.bad)+' موضعًا للتصحيح':'')+'</div></div>';});
       h+='</div>';
     }
   }else{

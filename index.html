@@ -888,7 +888,7 @@ function tsmSession(){
     +'<div class="grow" style="text-align:center"><div id="tsmStat" class="muted">'
     +(tsm.live?"يسمعك ويكتب وراكي… اضغطي للإيقاف":(tsm.finishing?"جارٍ إنهاء الجلسة…":(tot?"اضغطي الميكروفون للمتابعة من حيث توقفتِ":"اضغطي الميكروفون وابدئي التسميع من أول المقطع")))
     +'</div></div></div>';
-  if(tot)html+='<div class="muted" style="margin-top:8px">حتى الآن: '+n(tsm.stats.ok)+' صحيحة من '+n(tot)+' كلمة ('+n(Math.round(tsm.stats.ok/tot*100))+'٪)'+(tsm.stats.sub+tsm.stats.del?' · صُحِّحت لك: '+n(tsm.stats.sub+tsm.stats.del):'')+'</div>';
+  if(tot||(tsm.unv&&tsm.unv.length)){const uv=(tsm.unv||[]).length,all=tot+uv;html+='<div class="muted" style="margin-top:8px">حتى الآن: '+n(tsm.stats.ok)+' صحيحة من '+n(all)+' كلمة ('+n(Math.round(tsm.stats.ok/Math.max(1,all)*100))+'٪)'+(uv?' · لم يتأكد سماعها: '+n(uv):'')+(tsm.stats.sub+tsm.stats.del?' · صُحِّحت لك: '+n(tsm.stats.sub+tsm.stats.del):'')+'</div>';}
   html+='</div>';
   view.innerHTML=html;
   $("#tsmEnd").onclick=()=>{if(tsm.report){const r=document.getElementById("tsmRep");if(r)r.scrollIntoView({block:"start"});return;}tsmFinish(true);};
@@ -1128,7 +1128,7 @@ async function tsmFinish(manual){
   if(tot===0){tsm=null;toast("أُلغيت الجلسة قبل تثبيت أي كلمة.");return pgTasmee3([]);}
   const score=Math.round(ok/tot*100);
   const sid="s"+Date.now();
-  const entry={id:sid,d:new Date().toISOString(),lbl:tsm.lbl,mode:"live",score:score,words:tot,ok:ok,sub:sub,del:del,ins:ins,
+  const entry={id:sid,d:new Date().toISOString(),lbl:tsm.lbl,mode:"live",score:score,n:tsm.ref.length,end:tsm.pos>=tsm.ref.length,words:tot,ok:ok,sub:sub,del:del,ins:ins,
     mist:tsm.mist.map(m=>({s:m.s,a:m.a,wi:m.wi,ref:m.ref,heard:m.heard,kind:m.kind,piece:m.piece,t0:m.t0})),
     pieces:tsm.chunksMeta||[],dropped:tsm.dropped||0,windows:tsm.chunkN||0,rep:(tsm.rep||[]).map(x=>({ref:x.ref,heard:x.heard})),unres:unres,wv:2,mode:tsm.mode||"live",unv:(tsm.unv||[]).map(x=>({ref:x.ref,s:x.s,a:x.a,wi:x.wi,heard:x.heard,piece:x.piece,t0:x.t0})),skp:(tsm.skp||[]).map(x=>({ref:x.ref,s:x.s,a:x.a,wi:x.wi}))};
   if(T.keepAudio)entry.audio=true;
@@ -2389,7 +2389,7 @@ inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposi
 form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value="";fwGrow();answer(q);};
 })();
 </script>
-<script src="plan.js?v=14"></script>
+<script src="plan.js?v=15"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=4";document.body.appendChild(s);}}catch(e){}</script>
 </body>
 </html>
