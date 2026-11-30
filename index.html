@@ -121,6 +121,7 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 .modal.alarm-modal{z-index:300}
 .hd-clip{max-height:8.4em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 .hd-clip.open{max-height:none;-webkit-mask-image:none;mask-image:none}
+.hd-clip.fits{-webkit-mask-image:none;mask-image:none}
 @media(min-width:700px){.modal{align-items:center}}
 .sheet{background:var(--cream);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px}
 @media(min-width:700px){.sheet{border-radius:22px}}
@@ -1308,6 +1309,7 @@ function pgHome(){
   $$("[data-pk]").forEach(c=>c.addEventListener("change",e=>{ST.alarm.per[c.dataset.pk]=c.checked;save();pgHome();}));
   $$("[data-pd]").forEach(b=>b.addEventListener("click",()=>{const o=ST.prayers[dayK]=ST.prayers[dayK]||{};o[b.dataset.pd]=!o[b.dataset.pd];save();pgHome();}));
   on("#daPlay","click",()=>{const d=dailyAyah();pStart({reciter:ST.listen.reciter,s:d[0],from:d[1],to:d[1],rep:1,rr:1});});
+  (()=>{const c=$("#dhClip"),b=$("#dhMore");if(c&&b&&c.scrollHeight<=c.clientHeight+2){b.style.display="none";c.classList.add("fits");}})();
   on("#dhMore","click",()=>{const c=$("#dhClip"),b=$("#dhMore");if(!c)return;c.classList.toggle("open");b.textContent=c.classList.contains("open")?"إخفاء":"إظهار الحديث كاملًا";});
   if(L.def&&!ST._asked){ST._asked=1;save();locAuto(route);}
 }
