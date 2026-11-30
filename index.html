@@ -258,6 +258,28 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 <body>
 <div id="gate"><div class="gate-box"><div class="gate-brand"><svg viewBox="0 0 32 32" fill="none" stroke="#d9b45f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3c-6 3-9 8-9 13a9 9 0 0 0 18 0c0-5-3-10-9-13z"/><path d="M16 12v13M11 17h10"/></svg>وِرد</div><div class="gate-tag">الصلاة والقرآن والأذكار</div><div id="gateBody"><div class="gate-spin"></div><p class="muted" style="text-align:center">لحظة من فضلك…</p></div></div></div>
 <div id="top"><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="#d9b45f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3c-6 3-9 8-9 13a9 9 0 0 0 18 0c0-5-3-10-9-13z"/><path d="M16 12v13M11 17h10"/></svg>وِرد</div><div class="hij" id="hij"></div></div>
+<style>
+#adl{max-width:860px;margin:12px auto 0;padding:0 14px;font-family:Cairo,"Segoe UI",Tahoma,system-ui,sans-serif}
+.adl-in{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#fffdf6,#f5efe0);border:1.5px solid #ddceaa;border-radius:18px;padding:12px 14px;box-shadow:0 4px 16px rgba(8,39,35,.08)}
+.adl-ic{flex:0 0 auto;width:36px;height:36px;border-radius:12px;background:linear-gradient(150deg,#0d3833,#15574e);display:flex;align-items:center;justify-content:center}
+.adl-ic svg{width:20px;height:20px;stroke:#e6c579;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.adl-tx{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.45}
+.adl-tx b{font-size:15px;color:#082723}
+.adl-tx span{font-size:12.5px;color:#5c6b66}
+.adl-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:13px;background:linear-gradient(160deg,#15574e,#0d3833);color:#fff;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 3px 10px rgba(13,56,51,.22)}
+.adl-note{margin:6px 4px 0;font-size:11.5px;color:#6b7873;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.5}
+.adl-hide{background:none;border:0;color:#6b7873;font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer;padding:2px 4px}
+@media(max-width:520px){.adl-btn{flex:1 1 100%}}
+</style>
+<div id="adl" dir="rtl">
+ <div class="adl-in">
+  <span class="adl-ic"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7.5v7m-2.8-2.8L12 14.5l2.8-2.8"/></svg></span>
+  <div class="adl-tx"><b>تطبيق وِرد لأندرويد</b><span>نزّل التطبيق على هاتفك، وكل تحديث في الموقع يصل إليه تلقائيًا.</span></div>
+  <a class="adl-btn" href="app/wird-1.1.apk" download="wird-1.1.apk">تحميل التطبيق</a>
+ </div>
+ <p class="adl-note"><span>لأجهزة أندرويد · ملف APK · ٧٫٣ ميجابايت · قد يظهر تحذير أمان أثناء التثبيت لأنه خارج Google Play.</span><button class="adl-hide" type="button" id="adlX">إخفاء</button></p>
+</div>
+<script>(function(){var b=document.getElementById("adl");if(!b)return;try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){b.parentNode.removeChild(b);return;}}catch(e){}var off=false;try{off=localStorage.getItem("wird.adl")==="off";}catch(e){}if(off){b.parentNode.removeChild(b);return;}var x=document.getElementById("adlX");x&&(x.onclick=function(){try{localStorage.setItem("wird.adl","off");}catch(e){}b.parentNode.removeChild(b);});})();</script>
 <div id="app"></div>
 <div id="mini"></div>
 <nav id="nav">
@@ -1683,7 +1705,8 @@ function pgMore(){
 +'<div class="card"><h2>الأربعون النووية</h2><p class="muted" style="margin-top:-6px">أحاديث الإمام النووي بتخريجها ودرجتها، مع حديث اليوم ووضع للحفظ.</p><div class="row"><a class="btn soft sm" href="#/hadith" style="text-decoration:none">افتحي الأربعين</a></div></div>'+'<div class="card"><h2>أسماء الله الحسنى</h2><p class="muted" style="margin-top:-6px">الأسماء التسعة والتسعون بمعانيها والآية التي ورد فيها، مع بطاقات واختبار.</p><div class="row"><a class="btn soft sm" href="#/asma" style="text-decoration:none">افتحي الأسماء</a></div></div>'
 +'<div class="card"><h2>اسأل فتوى</h2><p class="muted" style="margin-top:-6px">اسألي أي سؤال شرعي ويظهر لكِ الحكم نصًا من فتاوى الشيخ ابن باز رحمه الله، مع لينك صفحته الرسمية، ومعها مصادر موثوقة أخرى: ابن عثيمين، إسلام ويب، الإسلام سؤال وجواب، وأقوال المذاهب الأربعة.</p><div class="row"><button class="btn soft sm" id="fwOpen2">افتحي الفتاوى</button></div></div>'+'<div class="card"><h2>مكتبة دار الإسلام</h2><p class="muted" style="margin-top:-6px">فهرس للبحث في فتاوى ومواد موقع IslamHouse.com العربية. يعرض عنوان المادة وكاتبها ونبذتها مع رابط الموقع الأصلي لقراءتها أو تحميلها، ومنفصل تمامًا عن إجابات الفتاوى.</p><div class="row"><a class="btn soft sm" href="#/islamhouse" style="text-decoration:none">افتحي المكتبة</a></div></div>'+'<div class="card" id="acctCard" style="display:none"><h2>حسابك</h2><p class="muted" style="margin-top:-6px" id="acctInfo"></p><div class="row"><button class="btn soft sm" id="acctSync">مزامنة الآن</button><button class="btn bad sm" id="acctOut">تسجيل الخروج</button></div></div>'+'<div class="card"><h2>نسخة احتياطية</h2><p class="muted" style="margin-top:-6px">انسخي بياناتك (الخطة والتقدّم) لتحتفظي بها أو لنقلها إلى جهاز آخر.</p><div class="row"><button class="btn soft sm" id="bkx">إظهار النسخة</button><button class="btn soft sm" id="bki">استعادة نسخة</button></div></div>'
   +'<div class="card"><h2>ألوان التطبيق</h2><p class="muted" style="margin-top:-6px">اختاري لون الواجهة. الأخضر هو التصميم الأصلي، ويُحفظ اختيارك على هذا الجهاز، ويتزامن مع حسابك عند تسجيل الدخول.</p><div class="row" id="thRow" style="gap:12px">'+THEMES.map(x=>'<button type="button" class="thb'+(ST.theme===x.k?' on':'')+'" data-th="'+x.k+'" aria-label="'+x.n+'" aria-pressed="'+(ST.theme===x.k)+'"><span class="thd" style="background:linear-gradient(135deg,'+x.c[1]+','+x.c[2]+')"></span><span class="thn">'+x.n+'</span></button>').join('')+'</div></div>'
-  +'<div class="card"><h2>عن التطبيق</h2><p class="muted">مواقيت الصلاة تُحسب على جهازك دون إرسال موقعك لأي جهة. نص المصحف مضمَّن في الصفحة فيعمل بدون اتصال، أما الصوت فيحتاج إلى الإنترنت. عند تسجيل الدخول تُحفظ بياناتك وخطتك في حسابك بأمان لتفتحيها من أي جهاز، وتبقى نسخة على هذا الجهاز تعمل بدون اتصال.</p><button class="btn bad sm" id="wipe">مسح كل بياناتي</button></div>';
+  +'<div class="card"><h2>تطبيق وِرد لأندرويد</h2><p class="muted" style="margin-top:-6px">ملف APK يعمل على أجهزة أندرويد، وكل ما يُحدَّث في الموقع يصل إليه تلقائيًا، أما الإضافات داخل التطبيق نفسه فتحتاج تنزيل نسخة جديدة.</p><div class="row"><a class="btn soft sm" href="app/wird-1.1.apk" download="wird-1.1.apk" style="text-decoration:none">تحميل التطبيق</a></div></div>'
++'<div class="card"><h2>عن التطبيق</h2><p class="muted">مواقيت الصلاة تُحسب على جهازك دون إرسال موقعك لأي جهة. نص المصحف مضمَّن في الصفحة فيعمل بدون اتصال، أما الصوت فيحتاج إلى الإنترنت. عند تسجيل الدخول تُحفظ بياناتك وخطتك في حسابك بأمان لتفتحيها من أي جهاز، وتبقى نسخة على هذا الجهاز تعمل بدون اتصال.</p><button class="btn bad sm" id="wipe">مسح كل بياناتي</button></div>';
   window.__wirdMore&&window.__wirdMore();
   $$("#thRow .thb").forEach(b=>b.onclick=()=>{ST.theme=b.dataset.th;save();applyTheme();$$("#thRow .thb").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});});
   $("#fwOpen2").onclick=()=>window.openFatwa&&window.openFatwa();
