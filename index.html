@@ -118,7 +118,8 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 #mini .t{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #mini button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;min-width:40px;height:40px;font-size:18px}
 .modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(8,25,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-@media(min-width:700px){.modal{align-items:center}}
+@media(min-width:700px){.modal{align-items:center}
+.modal.alarm-modal{z-index:300}}
 .sheet{background:var(--cream);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px}
 @media(min-width:700px){.sheet{border-radius:22px}}
 .toast{position:fixed;top:70px;left:0;right:0;margin:auto;width:max-content;max-width:92vw;background:var(--g9);color:#fff;border-radius:14px;padding:10px 18px;z-index:60;font-size:14px;box-shadow:0 8px 24px rgba(8,39,35,.35)}
@@ -481,22 +482,25 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function notify(title,body){try{if("Notification"in window&&Notification.permission==="granted"){new Notification(title,{body,tag:title});}}catch(e){}}
 function showAlarm(title,sub,withAdhan){
   if(withAdhan)playAdhan();
-  const m=modal('<div class="alarm"><div class="muted">'+esc(sub)+'</div><div class="big">'+esc(title)+'</div><p id="alNote" class="muted" style="margin:10px 0 0;font-size:13px">'+(withAdhan?"جارٍ تشغيل الصوت...":"")+'</p><p style="margin:14px 0"><button class="btn" id="stopA">إيقاف</button></p></div>',stopAdhan);
+  const m=modal('<div class="alarm"><div class="muted">'+esc(sub)+'</div><div class="big">'+esc(title)+'</div><p id="alNote" class="muted" style="margin:10px 0 0;font-size:13px">'+(withAdhan?"جارٍ تشغيل الصوت...":"")+'</p><p style="margin:14px 0"><button class="btn" id="stopA">إيقاف</button></p></div>',stopAdhan);m.classList.add("alarm-modal");
   $("#stopA",m).onclick=()=>{stopAdhan();m.close();};
 }
+let lastTickAt=0;
 function tick(){
-  const now=Date.now();
+  const now=Date.now(),since=lastTickAt;
+  const late=x=>since>0&&x>since&&x<=now&&(now-x)<18e5;
   if(ST.alarm.on){
     const t=todayParts(),tm=dayTimes(t),dk=t.year+"-"+t.month+"-"+t.day;
     for(const k of FIVE){
       if(!ST.alarm.per[k]||isNaN(tm[k]))continue;
       const at=tm[k],id=dk+k;
-      if(ST.alarm.pre>0){const idp=id+"pre",ap=at-ST.alarm.pre*6e4;if(now>=ap&&now<ap+9e4&&!fired[idp]){fired[idp]=1;notify("اقترب موعد "+PN[k],"بعد "+n(ST.alarm.pre)+" دقيقة");toast("اقترب موعد صلاة "+PN[k]);}}
-      if(now>=at&&now<at+12e4&&!fired[id]){fired[id]=1;notify("حان الآن موعد صلاة "+PN[k],fmtTime(at,curLoc().tz));showAlarm("حان الآن موعد صلاة "+PN[k],fmtTime(at,curLoc().tz),true);}
+      if(ST.alarm.pre>0){const idp=id+"pre",ap=at-ST.alarm.pre*6e4;if((now>=ap&&now<ap+9e4||late(ap))&&!fired[idp]){fired[idp]=1;notify("اقترب موعد "+PN[k],"بعد "+n(ST.alarm.pre)+" دقيقة");toast("اقترب موعد صلاة "+PN[k]);}}
+      if((now>=at&&now<at+12e4||late(at))&&!fired[id]){fired[id]=1;const l8=!(now>=at&&now<at+12e4);notify("حان الآن موعد صلاة "+PN[k],fmtTime(at,curLoc().tz));showAlarm("حان الآن موعد صلاة "+PN[k],fmtTime(at,curLoc().tz)+(l8?" · فات الموعد":""),true);}
     }
     const h=ST.hifz;
     if(h&&h.remind&&h.remind.on){const base=tm[h.remind.after];if(base){const at=base+h.remind.min*6e4,id=dk+"hifz";if(now>=at&&now<at+12e4&&!fired[id]){fired[id]=1;notify("وقت الحفظ","جلسة الحفظ والمراجعة اليوم");showAlarm("وقت جلسة الحفظ","حان موعد وِردك اليومي",false);}}}
   }
+  lastTickAt=now;
   const c=$("#cd");if(c){const np=nextPrayer();c.textContent=cdText(np.at-now);}
 }
 setInterval(tick,1000);
