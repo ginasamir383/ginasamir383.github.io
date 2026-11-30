@@ -115,6 +115,17 @@
     const v = { units, words };
     state.refs.set(k, v); return v;
   }
+  // كل مرحلة بسقف زمني: على الهاتف قد يتوقف النموذج أو يطول بلا نهاية، فلا نترك الزر معلّقًا أبدًا.
+  function withTimeout(p, ms, tag) {
+    return new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; rej(new Error('timeout:' + tag)); } }, ms);
+      Promise.resolve(p).then(
+        (v) => { if (!done) { done = true; clearTimeout(t); res(v); } },
+        (e) => { if (!done) { done = true; clearTimeout(t); rej(e); } }
+      );
+    });
+  }
   function runWorker(payload) {
     return new Promise((res, rej) => {
       const w = new Worker(new URL('./tasmee3-report-worker.js', document.baseURI), { type: 'module' });
@@ -147,15 +158,22 @@
 
   async function check(samples, segs, onNote) {
     if (!hasSpeech(samples, 16000)) return { empty: true, reason: 'silence' };
-    const model = await ensureModel(onNote);
+    const model = await withTimeout(ensureModel(onNote), 300000, 'model');
     const calib = model.calibration ? model.calibration.json : null;
     if (!calib) return { empty: true, reason: 'no-calibration' };
-    const ref = await fullRef(segs);
+    const ref = await withTimeout(fullRef(segs), 45000, 'ref');
     if (ref.nWords > 260) return { empty: true, reason: 'too-long', nWords: ref.nWords };
     onNote('جارٍ التحقق من التسميع على هذا الجهاز …', 'progress');
-    const session = await model.listen({ from: samples, sampleRate: 16000, heads: 'all', backend: 'cpu', pace: 'fast' });
-    for await (const _ of session.chunks) { }
-    const heads = await session.finish();
+    const slow = setTimeout(() => { try { onNote('التحقق على هذا الجهاز يستغرق وقتًا أطول من المعتاد، فلا تُغلق الصفحة …', 'progress'); } catch (e) {} }, 60000);
+    let session = null, heads = null;
+    try {
+      session = await withTimeout(model.listen({ from: samples, sampleRate: 16000, heads: ['log_probs', 'inter1_log_probs'], backend: 'cpu', pace: 'fast' }), 60000, 'listen');
+      await withTimeout((async () => { for await (const _ of session.chunks) { } })(), 180000, 'chunks');
+      heads = await withTimeout(session.finish(), 90000, 'finish');
+    } finally {
+      clearTimeout(slow);
+      try { if (session && session.cancel) session.cancel(); } catch (e) {}
+    }
     const lp = heads.get('log_probs'), i1 = heads.get('inter1_log_probs');
     if (!lp || !i1) throw new Error('no-heads');
     const out = await runWorker({

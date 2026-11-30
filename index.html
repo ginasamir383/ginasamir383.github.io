@@ -1158,6 +1158,7 @@ function tsmLocalCard(div,e){
   c.querySelector("#tsmLocalNo").onclick=()=>{c.remove();};
   c.querySelector("#tsmLocalGo").onclick=async()=>{
     const go=c.querySelector("#tsmLocalGo");go.disabled=true;go.textContent="جارٍ العمل…";
+    out.innerHTML="";
     msg.textContent="جارٍ التحميل… يمكنك متابعة بقية الموقع، والنتيجة تظهر هنا.";
     try{
       const res=await window.WirdRep.check(samples,tsm.segs||[],(t,kind)=>{if(t)msg.textContent=t;});
@@ -1176,7 +1177,10 @@ function tsmLocalCard(div,e){
         out.querySelectorAll("[data-lw]").forEach(b=>b.onclick=()=>{const m=res.spots[+b.dataset.lw];tsmPlayURL(tsmWbw(m.s,m.a,m.wi));});
       }
     }catch(err){
-      msg.textContent=String(err&&err.message)==="no-key"?"التحقق المحلي غير مفعّل بعد.":"تعذّر إتمام التحقق المحلي، ويمكن إعادة المحاولة.";
+      const em=String((err&&err.message)||err);
+      msg.textContent=em==="no-key"?"التحقق المحلي غير مفعّل بعد."
+        :em.indexOf("timeout:")===0?"لم يكتمل التحقق على هذا الجهاز في الوقت المتوقع. يمكن إعادة المحاولة، وإغلاق تبويبات أخرى يخفّف الذاكرة."
+        :"تعذّر إتمام التحقق المحلي، ويمكن إعادة المحاولة.";
     }
     go.textContent="إعادة المحاولة";go.disabled=false;
   };
