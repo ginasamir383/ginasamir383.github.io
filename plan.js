@@ -508,20 +508,20 @@ window.planOnTasmee=function(entry){
   const unvN=(entry.unv||[]).length;
   const den=Math.max(1,entry.n||ctx.w); // كل كلمات المقطع المطلوب
   const okN=entry.ok||0;
-  const pct=Math.round(100*okN/den); // الكلمات المؤكدة الصحيحة فقط؛ غير المؤكدة والخاطئة والتي لم تُبلغ لا تُحسب
+  const pct=Math.floor(100*okN/den); // للعرض والتخزين فقط، يُقرَّب للأسفل ولا يُبالَغ فيه // الكلمات المؤكدة الصحيحة فقط؛ غير المؤكدة والخاطئة والتي لم تُبلغ لا تُحسب
   const reached=entry.end!=null?!!entry.end:((entry.words+unvN)/Math.max(1,ctx.w)>=0.97);
   const cov=(entry.words+unvN)/Math.max(1,ctx.w);
   const mist=(entry.mist||[]).map(m=>gi(m.s,m.a));
   const task={key:ctx.key,type:ctx.type,r:ctx.r,w:ctx.w,min:ctx.min,units:ctx.units};
   const PASS=90; // حدّ الاجتياز الذي أقرّته: بلوغ نهاية المقطع + ٩٠٪ فأكثر من كلماته مؤكدة الصحة
-  const partial=!(reached&&!(entry.unres>0)&&pct>=PASS);
+  const partial=!(reached&&!(entry.unres>0)&&okN*100>=PASS*den); // المقارنة بالنسبة الدقيقة (بالضرب التبادلي) لا بالمقرَّبة
   const res=P.recordTask(p,ctx.date,task,{score:pct,src:"tasmee",mist:mist,partial:partial,unv:unvN});
   save();window.__planCtx=null;
   setTimeout(()=>{
     const card=document.createElement("div");card.className="card";card.style.borderColor="var(--g5)";
     let msg;
     if(partial)msg='<h2>لم تُسجَّل المهمة بعد</h2><p>'+(reached?'تأكّد النظام من '+n(pct)+'٪ من كلمات المقطع صحيحة، والمطلوب '+n(PASS)+'٪ على الأقل. ':'لم يصل التسميع إلى نهاية المقطع (بلغ '+n(Math.round(cov*100))+'٪ منه). ')+'أعيدي التسميع حتى تُحتسب المهمة.'+(unvN?' '+n(unvN)+' كلمة لم يتأكد سماعها وهي ظاهرة في تقرير التسميع.':'')+(mist.length?' أُضيفت المواضع الخاطئة المؤكدة إلى قائمة التثبيت.':'')+'</p>';
-    else msg='<h2>سُجّل إنجازك في الخطة ✓</h2><p>وصلتِ إلى نهاية المقطع وتأكّد النظام من '+n(pct)+'٪ من كلماته صحيحة'+(unvN?'. '+n(unvN)+' كلمة لم يتأكد سماعها ولم تُحسب صحيحة، وهي ظاهرة في تقرير التسميع للمراجعة':'')+(mist.length?(unvN?'، و':' · ')+n(mist.length)+' موضعًا خاطئًا مؤكدًا سيدخل التثبيت':'')+'. هذه نتيجة قراءة آلية قد تخطئ.'+(res.next?' موعد المراجعة القادمة: <b>'+fmtDate(res.next)+'</b>.':'')+'</p>';
+    else msg='<h2>سُجّل إنجازك في الخطة ✓</h2><p>وصلتِ إلى نهاية المقطع وتأكّد النظام من '+n(pct)+'٪ من كلماته صحيحة'+(unvN?'. '+n(unvN)+' كلمة لم يتأكد سماعها ولم تُحسب صحيحة، وهي ظاهرة في تقرير التسميع للمراجعة':'')+(mist.length?(unvN?'، و':' · ')+n(mist.length)+' موضعًا خاطئًا مؤكدًا سيدخل التثبيت':'')+'. هذه نسبة ما أمكن التأكد منه آليًا، وليست قياسًا مستقلًا لدقة تلاوتك، وقد تخطئ القراءة الآلية.'+(res.next?' موعد المراجعة القادمة: <b>'+fmtDate(res.next)+'</b>.':'')+'</p>';
     card.innerHTML=msg+'<a class="btn" style="text-decoration:none" href="#/plan">العودة إلى خطتي</a>';
     const v=document.getElementById("app");if(v)v.appendChild(card);
   },400);
