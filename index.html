@@ -452,6 +452,12 @@ async function citySearch(q){
 }
 /* ===== الصوت والمنبه ===== */
 let adhanAudio=null,wakeLock=null,fired={};
+/* فتح الصوت بأول لمسة في الصفحة، حتى يعمل الأذان لو كانت الصفحة مفتوحة قبل وقت الصلاة */
+let adhanPrimed=false;
+function primeAdhanAudio(){if(adhanPrimed)return;adhanPrimed=true;
+  try{const a=new Audio();a.muted=true;a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";const pr=a.play();pr&&pr.catch&&pr.catch(()=>{});}catch(e){}
+  try{const c=new(window.AudioContext||window.webkitAudioContext)();if(c.state==="suspended")c.resume();setTimeout(()=>{try{c.close();}catch(e){}},800);}catch(e){}}
+["pointerdown","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,primeAdhanAudio,{once:true,passive:true}));
 function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();if(c.state==="suspended")c.resume();const o=[0,.5,1,1.5].forEach(t=>{const x=c.createOscillator(),g=c.createGain();x.frequency.value=660;x.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.4,c.currentTime+t+.05);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.4);x.start(c.currentTime+t);x.stop(c.currentTime+t+.45);});}catch(e){}}
 function playAdhan(){
   stopAdhan();
