@@ -119,6 +119,8 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 #mini button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;min-width:40px;height:40px;font-size:18px}
 .modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(8,25,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal.alarm-modal{z-index:300}
+.hd-clip{max-height:8.4em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.hd-clip.open{max-height:none;-webkit-mask-image:none;mask-image:none}
 @media(min-width:700px){.modal{align-items:center}}
 .sheet{background:var(--cream);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px}
 @media(min-width:700px){.sheet{border-radius:22px}}
@@ -1293,7 +1295,8 @@ function pgHome(){
   +'<label class="f">تذكير قبل الأذان</label><select id="aPre">'+[0,5,10,15,30].map(x=>'<option value="'+x+'"'+(ST.alarm.pre===x?" selected":"")+'>'+(x?"قبل "+n(x)+" دقيقة":"بدون تذكير")+'</option>').join("")+'</select>'
   +'<div class="row" style="margin-top:12px;justify-content:space-between"><label class="row" style="gap:8px"><span class="sw"><input type="checkbox" id="aWake"'+(ST.alarm.keepAwake?" checked":"")+'><i></i></span><span>إبقاء الشاشة مضاءة</span></label><button class="btn ghost sm" id="aTest">تجربة الصوت</button></div></div></div>'
   +'<div class="card"><div class="row sp"><h2 style="margin:0">صلواتي اليوم</h2><span class="pill gold">'+n(cnt)+' / '+n(5)+'</span></div><div class="row" style="margin-top:10px">'+FIVE.map(k=>'<button class="btn sm '+(done[k]?"":"ghost")+'" data-pd="'+k+'">'+(done[k]?"✓ ":"")+PN[k]+'</button>').join("")+'</div></div>'
-  +dailyAyahCard();
+  +dailyAyahCard()
+  +dailyHadithCard();
   tick();
   const on=(id,ev,f)=>{const e=$(id);e&&e.addEventListener(ev,f);};
   on("#bAuto","click",()=>locAuto(route));on("#bMan","click",locDialog);on("#bLoc","click",locDialog);
@@ -1305,6 +1308,7 @@ function pgHome(){
   $$("[data-pk]").forEach(c=>c.addEventListener("change",e=>{ST.alarm.per[c.dataset.pk]=c.checked;save();pgHome();}));
   $$("[data-pd]").forEach(b=>b.addEventListener("click",()=>{const o=ST.prayers[dayK]=ST.prayers[dayK]||{};o[b.dataset.pd]=!o[b.dataset.pd];save();pgHome();}));
   on("#daPlay","click",()=>{const d=dailyAyah();pStart({reciter:ST.listen.reciter,s:d[0],from:d[1],to:d[1],rep:1,rr:1});});
+  on("#dhMore","click",()=>{const c=$("#dhClip"),b=$("#dhMore");if(!c)return;c.classList.toggle("open");b.textContent=c.classList.contains("open")?"إخفاء":"إظهار الحديث كاملًا";});
   if(L.def&&!ST._asked){ST._asked=1;save();locAuto(route);}
 }
 
@@ -1343,6 +1347,16 @@ function pgIslamhouse(){
  $$("input[name=ihk]").forEach(x=>x.addEventListener("change",render));
  ihLoad().then(render).catch(()=>{out.innerHTML='<p class="muted">تعذر تحميل الفهرس الآن. حاولي مرة أخرى بعد قليل.</p>';});
 }
+/* معنى مختصر لكل حديث من الأربعين النووية (صياغة مبسطة لمعنى المتن) */
+const HADITH_MEANING={1:"الأعمال إنما تُقبل وتُثاب بحسب النية، ولكل امرئ ما نوى.",2:"بيان مراتب الدين: الإسلام بأعماله الظاهرة، والإيمان بتصديق القلب، والإحسان بمراقبة الله، وأن وقت الساعة من علم الله.",3:"بُني الدين على خمس: الشهادتان، والصلاة، والزكاة، وصوم رمضان، وحج البيت لمن استطاع إليه سبيلًا.",4:"بيان أطوار خلق الإنسان، وأن الأجل والرزق والعمل مكتوب، وأن العبد يُختم له بما كان عليه.",5:"من أحدث في الدين ما ليس منه فهو مردود؛ فالدين يُتلقى كما جاء ولا يُزاد فيه.",6:"الحلال بيّن والحرام بيّن، وبينهما أمور مشتبهة، فمن ترك ما اشتبه عليه استبرأ لدينه وعرضه.",7:"الدين نصيحة: إخلاص لله ولكتابه ولرسوله ولأئمة المسلمين وعامتهم.",8:"حرمة دم المسلم وماله وعرضه، وأن الناس يُكفّ عنهم بالظاهر، والسرائر إلى الله.",9:"ما نهى الله عنه يُجتنب كله، وما أمر به يُفعل بقدر الاستطاعة.",10:"الله طيب لا يقبل إلا طيبًا، ويقبل من العبد الطيب في كسبه وعمله.",11:"من الورع ترك ما يريبك إلى ما لا يريبك، وطلب الطمأنينة في الأمر الواضح.",12:"من تمام إسلام المرء تركه ما لا يعنيه من القول والعمل والفضول.",13:"لا يكمل إيمان العبد حتى يحب لأخيه من الخير ما يحبه لنفسه.",14:"تحريم الدم والمال والعرض، وكل اعتداء على المسلم بغير حق.",15:"حفظ اللسان: من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت.",16:"وصية جامعة بترك الغضب وضبط النفس عند اشتداده.",17:"الله كتب الإحسان على كل شيء، فيُحسن العبد في عبادته ومعاملته وما يتولاه.",18:"تقوى الله في كل مكان، والصدقة تكفّر السيئة، وحسن الخلق مع الناس.",19:"من حفظ حدود الله حفظه الله، وأن الأمور كلها بيد الله لا تقع إلا بمشيئته.",20:"الحياء يمنع صاحبه من القبيح، ومن نزعه الحياء لم يبق له رادع.",21:"إيمان بالله ثم لزوم الاستقامة على الطريق المستقيم قولًا وعملًا.",22:"من أدّى الصلوات المفروضة وصام رمضان وأحل الحلال وحرّم الحرام لم يزدد على ذلك شيئًا وكان على باب الجنة.",23:"الطهور شطر الإيمان، والصلاة نور، والصدقة برهان، والصبر ضياء، والقرآن حجة لك أو عليك.",24:"حديث قدسي في تحريم الظلم بين العباد، وأن الهداية والرزق بيد الله.",25:"من مات لا يشرك بالله شيئًا دخل الجنة، والشرك هو الموجب للنار.",26:"كل سلامى من الإنسان عليه صدقة، ويقوم مقامها من العمل اليسير كالتسبيح والعدل بين الناس.",27:"البر ما اطمأنت إليه النفس، والإثم ما حاك في الصدر، ويُرجع في ذلك إلى أهل الفتوى.",28:"وصية بلزوم السنة وسمع وطاعة ولاة الأمر، والاجتماع وترك الافتراق.",29:"أعمال تُدخل الجنة: توحيد الله، وإقام الصلاة، وإيتاء الزكاة، وصوم رمضان، والحج.",30:"فرائض لا تُضيَّع، وحدود لا تُتعدَّ، ومحارم لا تُرتكب، وأمور سُكت عنها رحمة فلا يُسأل عنها.",31:"من زهد في الدنيا وفيما في أيدي الناس أحبه الله وأحبه الناس.",32:"لا ضرر ولا ضرار: منع الإضرار بالغير، ومنع مقابلة الضرر بضرر أكبر.",33:"الحكم بالبيّنة: لا يُعطى أحد بمجرد دعواه، واليمين على من أنكر.",34:"تغيير المنكر باليد مع القدرة، ثم باللسان، ثم بإنكار القلب.",35:"تحريم الحسد والنجش والتباغض والتدابر والبيع على بيع الأخ.",36:"من فرّج عن مؤمن كربة أو ستره أو أعانه كان الله في عونه.",37:"الله كتب الحسنات والسيئات: فالهمّ بالحسنة حسنة، والهمّ بالسيئة لا تُكتب، والعمل بعد الهمّ يُضاعف.",38:"الله يعلن حربًا على من عادى وليًّا له، وأن التقرب إليه يكون بالفرائض ثم بالنوافل.",39:"رفع الحرج: تجاوز الله عن الخطأ والنسيان وما استُكره عليه العبد.",40:"الدنيا ممر لا مقر: كن فيها كغريب أو عابر سبيل.",41:"كمال الإيمان أن يكون الهوى تابعًا لما جاء به النبي صلى الله عليه وسلم لا مقدَّمًا عليه.",42:"حديث قدسي في سعة مغفرة الله لمن دعاه ورجاه واستغفره وأخلص له."};
+function dailyHadith(){const H=WD.H,d=Math.floor(Date.now()/864e5);return H[(d+7)%H.length];}
+function dailyHadithCard(){const H=WD.H,h=dailyHadith(),m=HADITH_MEANING[h[0]]||"";
+ return '<div class="card"><div class="row sp"><h2 style="margin:0">حديث اليوم</h2><span class="muted">'+n(h[0])+' من '+n(H.length)+'</span></div>'
+  +'<div class="hd-clip" id="dhClip" style="margin:8px 0 0;line-height:2;font-size:16.5px">'+esc(h[1])+'</div>'
+  +'<button class="btn ghost sm" id="dhMore" style="margin-top:6px">إظهار الحديث كاملًا</button>'
+  +(m?'<p class="muted" style="margin:10px 0 0;line-height:1.9"><b>المعنى:</b> '+esc(m)+'</p>':'')
+  +'<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">التخريج والدرجة</summary><p class="muted" style="margin:6px 0 0;line-height:1.9">'+esc(h[2])+'</p></details>'
+  +'<div class="row" style="margin-top:10px"><a class="btn soft sm" href="#/hadith" style="text-decoration:none">افتحي الأربعين</a></div></div>';}
 function dailyAyah(){const d=Math.floor(Date.now()/864e5);return DAILY_AYAT[d%DAILY_AYAT.length];}
 function dailyAyahCard(){const d=dailyAyah();return '<div class="card"><div class="row sp"><h2 style="margin:0">آية اليوم</h2><span class="muted">'+esc(SN[d[0]-1])+' · '+n(d[1])+'</span></div><p class="quran" style="font-size:26px;margin:8px 0">'+esc(ayahText(d[0],d[1]))+'</p><button class="btn soft sm" id="daPlay">استمعي إليها</button></div>';}
 function locDialog(){
