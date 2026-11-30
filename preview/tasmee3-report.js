@@ -34,11 +34,25 @@
       state.cap = cap; return cap;
     } catch (e) { return null; }
   }
+  // إعادة أخذ العينات إلى ١٦ كيلوهرتز. التصغير يحتاج متوسطًا قصيرًا قبل الأخذ، وإلا رجع الصدى العالي (aliasing) إلى نطاق الكلام.
   function resample(x, from, to) {
     if (from === to) return x;
-    const r = to / from, n = Math.floor(x.length / r), out = new Float32Array(n);
-    for (let i = 0; i < n; i++) { const p = i * r, j = Math.floor(p), f = p - j; out[i] = x[j] * (1 - f) + (x[Math.min(j + 1, x.length - 1)] || 0) * f; }
+    const r = from / to, k = Math.max(1, Math.round(r)), n = Math.floor(x.length / r), out = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = Math.max(0, Math.round(i * r) - (k >> 1)), b = Math.min(x.length, a + k);
+      let s = 0, c = 0;
+      for (let t = a; t < b; t++) { s += x[t]; c++; }
+      out[i] = c ? s / c : 0;
+    }
     return out;
+  }
+  // فك ترميز ملف صوتي إلى ١٦ كيلوهرتز مباشرة، بنفس معدّل النموذج.
+  async function decode(buf) {
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (OC) { const oc = new OC(1, 1, 16000); const au = await oc.decodeAudioData(buf); return au.getChannelData(0); }
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const au = await ac.decodeAudioData(buf);
+    return resample(au.getChannelData(0), au.sampleRate, 16000);
   }
 
   // ---------- بوابة نشاط صوتي: صمت أو ضجيج لا يُنتج موضعًا ----------
@@ -74,9 +88,9 @@
       onNote(NOTICE, 'start');
       await loadScript();
       if (!KEY) throw new Error('no-key');
-      const client = await window.QuranLab.TajweedClient.create({ key: KEY });
-      const model = await client.model();
-      state.client = client; state.model = model;
+      if (!state.client) state.client = await window.QuranLab.TajweedClient.create({ key: KEY });
+      const model = await state.client.model();
+      state.model = model;
       onNote('', 'done');
       return model;
     })();
@@ -152,5 +166,5 @@
     return { spots, nWords: ref.nWords, empty: spots.length === 0 };
   }
 
-  window.WirdRep = { startCapture, check, hasSpeech, _state: state };
+  window.WirdRep = { startCapture, check, hasSpeech, decode, _state: state };
 })();

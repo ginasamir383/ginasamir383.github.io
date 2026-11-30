@@ -63,14 +63,7 @@ document.getElementById("go").onclick=async()=>{
   msg.innerHTML='جارٍ التحميل… يمكنك متابعة بقية الموقع، والنتيجة تظهر هنا.<div class="bar"><i></i></div>';
   try{
     const buf=await (await fetch(picked.file)).arrayBuffer();
-    const ac=new (window.AudioContext||window.webkitAudioContext)();
-    const audio=await ac.decodeAudioData(buf);
-    let data=audio.getChannelData(0);
-    if(audio.sampleRate!==16000){
-      const r=16000/audio.sampleRate,n2=Math.floor(data.length/r),o=new Float32Array(n2);
-      for(let i=0;i<n2;i++){const p=i*r,j=Math.floor(p),f=p-j;o[i]=data[j]*(1-f)+(data[Math.min(j+1,data.length-1)]||0)*f;}
-      data=o;
-    }
+    const data=await window.WirdRep.decode(buf);
     const t0=performance.now();
     const res=await window.WirdRep.check(data,[{s:picked.s,a0:picked.a,a1:picked.a}],(t)=>{if(t)msg.innerHTML=t+'<div class="bar"><i></i></div>';});
     const secs=((performance.now()-t0)/1000).toFixed(1);
