@@ -4,7 +4,7 @@
 (function () {
   const LOADER = 'https://web.quranlab.ai/4/loader.js';
   const KEY = 'qlk_v1_kwjp4ut7jpq6_7y327PXNhewjQBgOGmwQBa'; // مفتاح ويب مقيّد على أصل الموقع (ginasamir383.github.io) — ظهوره في الصفحة طبيعي لهذا النوع من المفاتيح
-  const NOTICE = 'سيُنزَّل نموذج التعرّف الصوتي مرة واحدة (نحو ٥٥ ميجابايت) إلى هذا الجهاز، ويُحفظ بعدها. لا يُرسل صوتك إلى أي خادم.';
+  const NOTICE = 'يُنزَّل ملف التعرّف الصوتي مرة واحدة (نحو ٥٥ ميجابايت) ويُحفظ على هذا الجهاز، فلا يُنزَّل ثانية. لا يُرسل الصوت إلى أي خادم.';
   const state = { cap: null, client: null, model: null, loading: null, refs: new Map(), busy: false };
 
   // ---------- التقاط الصوت أثناء الجلسة (بلا شبكة وبلا تكلفة) ----------

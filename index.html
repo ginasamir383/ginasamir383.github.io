@@ -1141,49 +1141,42 @@ async function tsmFinish(manual){
   tsm.report=entry;tsm.active=false;tsm.finishing=false;
   tsmSession();
 }
-function tsmLocalCard(div,e){
+function tsmLocalBlock(div,e){
   if(!window.WirdRep)return;
   const samples=tsm&&tsm.repSamples;
-  if(!samples)return;                                   // لا تسجيل محفوظ: لا بطاقة ولا سؤال
+  if(!samples)return;                                   // لا تسجيل محفوظ: لا شيء يُعرض
   if(tsm.refN&&tsm.refN.length>260)return;              // مقطع أطول من أن يُفحص على الجهاز
-  const c=document.createElement("div");c.className="card";c.id="tsmLocal";
-  c.innerHTML='<div class="row sp"><h2 style="margin:0">تحقّق محلي دقيق</h2></div>'
-    +'<p class="muted" style="margin-top:6px">يستمع إلى تسجيل التسميع على الجهاز نفسه، ويُظهر الكلمة التي سقطت والكلمة التي أُبدلت بغيرها. لا يُرسل الصوت إلى أي خادم.</p>'
-    +'<p class="muted">عند أول استخدام يُنزَّل ملف التعرّف الصوتي <b>مرة واحدة</b> (نحو ٥٥ ميجابايت) ويبقى محفوظًا على الجهاز، فلا يُنزَّل ثانية. على بيانات الهاتف هذا استهلاك حقيقي.</p>'
-    +'<p class="muted" id="tsmLocalMsg" style="margin-top:8px">جارٍ التحقق من التسميع على هذا الجهاز …</p><div id="tsmLocalOut"></div>';
-  div.appendChild(c);
-  const msg=c.querySelector("#tsmLocalMsg"),out=c.querySelector("#tsmLocalOut");
+  const sec=document.createElement("div");sec.id="tsmLocal";
+  sec.style.cssText="margin-top:14px;border-top:1px solid var(--line);padding-top:12px";
+  sec.innerHTML='<h3 style="margin:0 0 6px">التحقق المحلي</h3>'
+    +'<p class="muted" id="tsmLocalMsg" style="margin:0">جارٍ التحقق من تسجيل هذه الجلسة على الجهاز … لا يُرسل الصوت إلى أي خادم.</p>'
+    +'<div id="tsmLocalOut"></div>';
+  div.appendChild(sec);
+  const msg=sec.querySelector("#tsmLocalMsg"),out=sec.querySelector("#tsmLocalOut");
   const wordsOf=(s,a)=>ayahText(s,a).split(/\s+/).filter(Boolean);
-  const run=async()=>{
-    out.innerHTML="";
-    const old=c.querySelector("#tsmLocalRetry"); if(old)old.remove();
-    msg.textContent="جارٍ التحقق من التسميع على هذا الجهاز …";
-    try{
-      const res=await window.WirdRep.check(samples,tsm.segs||[],(t,kind)=>{if(t)msg.textContent=t;});
+  window.WirdRep.check(samples,tsm.segs||[],(t,kind)=>{if(t)msg.textContent=t.indexOf("لا يُرسل")>=0?t:t+" لا يُرسل الصوت إلى أي خادم.";})
+    .then(res=>{
       if(res.empty){
         msg.textContent=res.reason==="silence"?"لم نسمع تلاوة في التسجيل، فلا حكم."
-          :res.reason==="too-long"?"المقطع أطول من أن يُفحص على الجهاز (أكثر من ٢٦٠ كلمة)."
+          :res.reason==="too-long"?"المقطع أطول من أن يُفحص على الجهاز."
           :res.reason==="no-calibration"?"النموذج بلا معايرة على هذا الجهاز، فلا حكم."
           :"لم يُرصد أي موضع متروك أو مبدَّل.";
-      }else{
-        msg.textContent="النتيجة: "+plural(res.spots.length,"موضع واحد يحتاج مراجعة","موضعان يحتاجان مراجعة","مواضع تحتاج مراجعة","موضعًا تحتاج مراجعة")+" من "+plural(res.nWords,"كلمة واحدة","كلمتين","كلمات","كلمة")+".";
-        out.insertAdjacentHTML("beforeend",'<p class="muted" style="margin:6px 0 0;font-size:13px">«لم تُذكر»: كلمة سقطت من التسميع. و«مُبدَّلة»: كلمة أُبدلت بغيرها.</p>');
-        res.spots.slice(0,30).forEach((m,i)=>{
-          const w=(wordsOf(m.s,m.a)[m.wi]||"");
-          out.insertAdjacentHTML("beforeend",'<div class="tsm-mist"><b>'+esc(w)+'</b><span class="pill">'+SN[m.s-1]+" "+n(m.a)+'</span><span class="muted">'+(m.kind==="del"?"لم تُذكر":"مُبدَّلة")+'</span><button class="btn soft sm" data-lw="'+i+'">الصواب ▶</button></div>');
-        });
-        out.querySelectorAll("[data-lw]").forEach(b=>b.onclick=()=>{const m=res.spots[+b.dataset.lw];tsmPlayURL(tsmWbw(m.s,m.a,m.wi));});
+        return;
       }
-    }catch(err){
+      msg.textContent="النتيجة: "+plural(res.spots.length,"موضع واحد يحتاج مراجعة","موضعان يحتاجان مراجعة","مواضع تحتاج مراجعة","موضعًا تحتاج مراجعة")+" من "+plural(res.nWords,"كلمة واحدة","كلمتين","كلمات","كلمة")+".";
+      out.insertAdjacentHTML("beforeend",'<p class="muted" style="margin:6px 0 0;font-size:13px">«لم تُذكر»: كلمة سقطت من التسميع. و«مُبدَّلة»: كلمة أُبدلت بغيرها.</p>');
+      res.spots.slice(0,30).forEach((m,i)=>{
+        const w=(wordsOf(m.s,m.a)[m.wi]||"");
+        out.insertAdjacentHTML("beforeend",'<div class="tsm-mist"><b>'+esc(w)+'</b><span class="pill">'+SN[m.s-1]+" "+n(m.a)+'</span><span class="muted">'+(m.kind==="del"?"لم تُذكر":"مُبدَّلة")+'</span><button class="btn soft sm" data-lw="'+i+'">الصواب ▶</button></div>');
+      });
+      out.querySelectorAll("[data-lw]").forEach(b=>b.onclick=()=>{const m=res.spots[+b.dataset.lw];tsmPlayURL(tsmWbw(m.s,m.a,m.wi));});
+    })
+    .catch(err=>{
       const em=String((err&&err.message)||err);
       msg.textContent=em==="no-key"?"التحقق المحلي غير مفعّل بعد."
-        :em.indexOf("timeout:")===0?"لم يكتمل التحقق على هذا الجهاز في الوقت المتوقع. إغلاق تبويبات أخرى يخفّف الذاكرة، ويمكن إعادة المحاولة."
-        :"تعذّر إتمام التحقق المحلي، ويمكن إعادة المحاولة.";
-      const b=document.createElement("button");b.className="btn soft sm";b.id="tsmLocalRetry";b.style.marginTop="8px";b.textContent="إعادة المحاولة";
-      b.onclick=run;c.appendChild(b);
-    }
-  };
-  run();                                                 // يعمل تلقائيًا بعد التسميع، بلا سؤال
+        :em.indexOf("timeout:")===0?"لم يكتمل التحقق المحلي على هذا الجهاز في الوقت المتوقع، وسيُعاد مع التسميع القادم."
+        :"تعذّر إتمام التحقق المحلي على هذا الجهاز، وسيُعاد مع التسميع القادم.";
+    });
 }
 
 function tsmRenderReport(){
@@ -1212,7 +1205,7 @@ function tsmRenderReport(){
   h+='<p class="muted" style="margin-top:10px">دلالة الدقة: المطابقة تتم على النطق بعد توحيد الرسم، فالخطأ الواحد قد يكون مجرد اختلاف لفظي بسيط، والأهم مراجعة المواضع المعلَّمة.</p>';
   h+='<div class="row" style="margin-top:8px"><button class="btn" id="tsmAgain">تسميع جديد</button><a class="btn soft" style="text-decoration:none" href="#/tasmee3/log">السجل</a></div>';
   div.innerHTML=h;view.appendChild(div);
-  try{tsmLocalCard(div,e);}catch(err){}
+  try{tsmLocalBlock(div,e);}catch(err){}
   div.querySelector("#tsmAgain").onclick=()=>{tsm=null;pgTasmee3([]);};
   div.querySelectorAll("[data-uw]").forEach(b=>b.onclick=()=>{const m=e.unv[+b.dataset.uw];tsmPlayURL(tsmWbw(m.s,m.a,tsmWiOf(e,m)));});
   div.querySelectorAll("[data-um]").forEach(b=>b.onclick=async()=>{const m=e.unv[+b.dataset.um];const blob=await tsmIDBget(m.piece);if(!blob){toast("التسجيل غير محفوظ: فعّلي «الاحتفاظ بتسجيلاتي» قبل الجلسة.");return;}tsmPlayURL(URL.createObjectURL(blob),m.t0||0);});
@@ -2439,6 +2432,6 @@ form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.v
 </script>
 <script src="plan.js?v=16"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=4";document.body.appendChild(s);}}catch(e){}</script>
-<script type="module" src="tasmee3-report.js?v=3"></script>
+<script type="module" src="tasmee3-report.js?v=4"></script>
 </body>
 </html>
