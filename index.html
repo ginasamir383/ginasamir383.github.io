@@ -256,7 +256,7 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 </style>
 </head>
 <body>
-<div id="gate"><div class="gate-box"><div class="gate-brand"><svg viewBox="0 0 32 32" fill="none" stroke="#d9b45f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3c-6 3-9 8-9 13a9 9 0 0 0 18 0c0-5-3-10-9-13z"/><path d="M16 12v13M11 17h10"/></svg>وِرد</div><div class="gate-tag">الصلاة والقرآن والأذكار</div><div id="gateBody"><div class="gate-spin"></div><p class="muted" style="text-align:center">لحظة من فضلك…</p></div></div></div>
+<div id="gate"><div class="gate-box"><div class="gate-brand"><svg viewBox="0 0 32 32" fill="none" stroke="#d9b45f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3c-6 3-9 8-9 13a9 9 0 0 0 18 0c0-5-3-10-9-13z"/><path d="M16 12v13M11 17h10"/></svg>وِرد</div><div class="gate-tag">الصلاة والقرآن والأذكار</div><div id="gateBody"><div class="gate-spin"></div><p class="muted" style="text-align:center">لحظة من فضلك…</p></div><a class="gate-dl" href="app/wird-1.1.apk" download="wird-1.1.apk"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7.5v7m-2.8-2.8L12 14.5l2.8-2.8"/></svg>تحميل تطبيق وِرد لأندرويد (APK)</a></div></div>
 <div id="top"><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="#d9b45f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3c-6 3-9 8-9 13a9 9 0 0 0 18 0c0-5-3-10-9-13z"/><path d="M16 12v13M11 17h10"/></svg>وِرد</div><div class="hij" id="hij"></div></div>
 <style>
 #adl{max-width:860px;margin:12px auto 0;padding:0 14px;font-family:Cairo,"Segoe UI",Tahoma,system-ui,sans-serif}
@@ -270,6 +270,8 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 .adl-note{margin:6px 4px 0;font-size:11.5px;color:#6b7873;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.5}
 .adl-hide{background:none;border:0;color:#6b7873;font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer;padding:2px 4px}
 @media(max-width:520px){.adl-btn{flex:1 1 100%}}
+.gate-dl{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;padding:11px 12px;border:1.5px solid #ddceaa;border-radius:14px;background:linear-gradient(135deg,#fffdf6,#f5efe0);color:#0d3833;text-decoration:none;font-weight:700;font-size:14px}
+.gate-dl svg{width:19px;height:19px;stroke:#b18a2e;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 </style>
 <div id="adl" dir="rtl">
  <div class="adl-in">
@@ -279,7 +281,7 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
  </div>
  <p class="adl-note"><span>لأجهزة أندرويد · ملف APK · ٧٫٣ ميجابايت · قد يظهر تحذير أمان أثناء التثبيت لأنه خارج Google Play.</span><button class="adl-hide" type="button" id="adlX">إخفاء</button></p>
 </div>
-<script>(function(){var b=document.getElementById("adl");if(!b)return;try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){b.parentNode.removeChild(b);return;}}catch(e){}var off=false;try{off=localStorage.getItem("wird.adl")==="off";}catch(e){}if(off){b.parentNode.removeChild(b);return;}var x=document.getElementById("adlX");x&&(x.onclick=function(){try{localStorage.setItem("wird.adl","off");}catch(e){}b.parentNode.removeChild(b);});})();</script>
+<script>(function(){var b=document.getElementById("adl");if(!b)return;try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){b.parentNode.removeChild(b);var gl=document.querySelector(".gate-dl");gl&&gl.parentNode.removeChild(gl);return;}}catch(e){}var off=false;try{off=localStorage.getItem("wird.adl")==="off";}catch(e){}if(off){b.parentNode.removeChild(b);return;}var x=document.getElementById("adlX");x&&(x.onclick=function(){try{localStorage.setItem("wird.adl","off");}catch(e){}b.parentNode.removeChild(b);});})();</script>
 <div id="app"></div>
 <div id="mini"></div>
 <nav id="nav">
