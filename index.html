@@ -1143,28 +1143,26 @@ async function tsmFinish(manual){
 }
 function tsmLocalCard(div,e){
   if(!window.WirdRep)return;
+  const samples=tsm&&tsm.repSamples;
+  if(!samples)return;                                   // لا تسجيل محفوظ: لا بطاقة ولا سؤال
+  if(tsm.refN&&tsm.refN.length>260)return;              // مقطع أطول من أن يُفحص على الجهاز
   const c=document.createElement("div");c.className="card";c.id="tsmLocal";
-  const wordsOf=(s,a)=>ayahText(s,a).split(/\s+/).filter(Boolean);
-  c.innerHTML='<div class="row sp"><h2 style="margin:0">تحقّق محلي دقيق</h2><span class="pill">اختياري</span></div>'
+  c.innerHTML='<div class="row sp"><h2 style="margin:0">تحقّق محلي دقيق</h2></div>'
     +'<p class="muted" style="margin-top:6px">يستمع إلى تسجيل التسميع على الجهاز نفسه، ويُظهر الكلمة التي سقطت والكلمة التي أُبدلت بغيرها. لا يُرسل الصوت إلى أي خادم.</p>'
     +'<p class="muted">عند أول استخدام يُنزَّل ملف التعرّف الصوتي <b>مرة واحدة</b> (نحو ٥٥ ميجابايت) ويبقى محفوظًا على الجهاز، فلا يُنزَّل ثانية. على بيانات الهاتف هذا استهلاك حقيقي.</p>'
-    +'<div class="row" style="gap:8px;margin-top:6px"><button class="btn" id="tsmLocalGo">ابدأ التحقق المحلي</button><button class="btn ghost sm" id="tsmLocalNo">ليس الآن</button></div>'
-    +'<p class="muted" id="tsmLocalMsg" style="margin-top:8px"></p><div id="tsmLocalOut"></div>';
+    +'<p class="muted" id="tsmLocalMsg" style="margin-top:8px">جارٍ التحقق من التسميع على هذا الجهاز …</p><div id="tsmLocalOut"></div>';
   div.appendChild(c);
   const msg=c.querySelector("#tsmLocalMsg"),out=c.querySelector("#tsmLocalOut");
-  const samples=tsm&&tsm.repSamples;
-  if(!samples){msg.textContent="لا يوجد تسجيل محفوظ من هذه الجلسة، فلا يمكن التحقق المحلي.";c.querySelector("#tsmLocalGo").disabled=true;return;}
-  if(tsm&&tsm.refN&&tsm.refN.length>260){msg.textContent="المقطع أطول من أن يُفحص على الجهاز (أكثر من ٢٦٠ كلمة).";c.querySelector("#tsmLocalGo").disabled=true;return;}
-  c.querySelector("#tsmLocalNo").onclick=()=>{c.remove();};
-  c.querySelector("#tsmLocalGo").onclick=async()=>{
-    const go=c.querySelector("#tsmLocalGo");go.disabled=true;go.textContent="جارٍ العمل…";
+  const wordsOf=(s,a)=>ayahText(s,a).split(/\s+/).filter(Boolean);
+  const run=async()=>{
     out.innerHTML="";
-    msg.textContent="جارٍ التحميل… يمكنك متابعة بقية الموقع، والنتيجة تظهر هنا.";
+    const old=c.querySelector("#tsmLocalRetry"); if(old)old.remove();
+    msg.textContent="جارٍ التحقق من التسميع على هذا الجهاز …";
     try{
       const res=await window.WirdRep.check(samples,tsm.segs||[],(t,kind)=>{if(t)msg.textContent=t;});
       if(res.empty){
         msg.textContent=res.reason==="silence"?"لم نسمع تلاوة في التسجيل، فلا حكم."
-          :res.reason==="too-long"?"المقطع أطول من أن يُفحص على هذا الجهاز (أكثر من ٢٦٠ كلمة)."
+          :res.reason==="too-long"?"المقطع أطول من أن يُفحص على الجهاز (أكثر من ٢٦٠ كلمة)."
           :res.reason==="no-calibration"?"النموذج بلا معايرة على هذا الجهاز، فلا حكم."
           :"لم يُرصد أي موضع متروك أو مبدَّل.";
       }else{
@@ -1179,11 +1177,13 @@ function tsmLocalCard(div,e){
     }catch(err){
       const em=String((err&&err.message)||err);
       msg.textContent=em==="no-key"?"التحقق المحلي غير مفعّل بعد."
-        :em.indexOf("timeout:")===0?"لم يكتمل التحقق على هذا الجهاز في الوقت المتوقع. يمكن إعادة المحاولة، وإغلاق تبويبات أخرى يخفّف الذاكرة."
+        :em.indexOf("timeout:")===0?"لم يكتمل التحقق على هذا الجهاز في الوقت المتوقع. إغلاق تبويبات أخرى يخفّف الذاكرة، ويمكن إعادة المحاولة."
         :"تعذّر إتمام التحقق المحلي، ويمكن إعادة المحاولة.";
+      const b=document.createElement("button");b.className="btn soft sm";b.id="tsmLocalRetry";b.style.marginTop="8px";b.textContent="إعادة المحاولة";
+      b.onclick=run;c.appendChild(b);
     }
-    go.textContent="إعادة المحاولة";go.disabled=false;
   };
+  run();                                                 // يعمل تلقائيًا بعد التسميع، بلا سؤال
 }
 
 function tsmRenderReport(){
