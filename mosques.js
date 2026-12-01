@@ -21,8 +21,8 @@ function hav(a,b,c,d){var R=6371,p=Math.PI/180,dLa=(c-a)*p,dLo=(d-b)*p;
 function fmtD(km){return km<1?n(Math.round(km*1000))+" م":String(n(Math.round(km*10)/10)).replace(".","٫")+" كم";}
 /* شبكة تقريبية ~5.5 كم: يُطلب من Overpass مركز الخلية لا الموقع الدقيق، بتغطية تكفي النطاق من أي طرف */
 function gridOf(lat,lng){return [Math.round(lat*20)/20,Math.round(lng*20)/20];}
-function cacheGet(k){try{var x=JSON.parse(localStorage.getItem("wird.mq."+k)||"null");if(x&&Date.now()-x.at<CACHE_TTL)return x.v;}catch(e){}return null;}
-function cacheSet(k,v){try{localStorage.setItem("wird.mq."+k,JSON.stringify({at:Date.now(),v:v}));}catch(e){}}
+function cacheGet(k){try{var x=JSON.parse(localStorage.getItem("wird.mq."+k)||"null");if(x&&Date.now()-x.at<(x.ttl||CACHE_TTL))return x.v;}catch(e){}return null;}
+function cacheSet(k,v,ttl){try{localStorage.setItem("wird.mq."+k,JSON.stringify({at:Date.now(),ttl:ttl||0,v:v}));}catch(e){}}
 function qs(s,r){return (r||document).querySelector(s);}
 function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
 
@@ -49,7 +49,7 @@ async function ovpFetch(lat,lng,rKm){
   });
  });
  var els=(j.elements||[]).map(normEl).filter(Boolean);
- cacheSet(key,{cov:need,els:els});
+ cacheSet(key,{cov:need,els:els},els.length?0:600000);
  return {els:els,fromCache:false};
 }
 function normEl(el){
@@ -65,7 +65,7 @@ async function areaSearch(q){
  var r=await fetch(NOM+"?format=jsonv2&accept-language=ar&limit=6&q="+encodeURIComponent(q));
  var j=await r.json();
  var out=(j||[]).map(function(x){return {name:x.display_name,lat:+x.lat,lng:+x.lon};});
- cacheSet(key,out);return out;
+ cacheSet(key,out,out.length?0:600000);return out;
 }
 
 /* ---------- Leaflet كسول التحميل ---------- */
