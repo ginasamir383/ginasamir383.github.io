@@ -76,7 +76,7 @@ function playSeq(){if(!SEQ)return;
 function renderSeqBar(pausing){if(!SEQ)return;var b=$("#akseqbar");
  if(!b){b=document.createElement("div");b.id="akseqbar";b.className="ak-seqbar";document.body.appendChild(b);}
  var it=SEQ.arr[Math.min(SEQ.i,SEQ.arr.length-1)];
- b.innerHTML='<div class="inf"><b>'+(pausing?"ردّديها الآن…":"يُشغَّل الآن")+'</b><span>'+esc(it?(it.t.length>60?it.t.slice(0,60)+"…":it.t):"")+'</span></div>'
+ b.innerHTML='<div class="inf"><b>'+(pausing?"ردّدها الآن…":"يُشغَّل الآن")+'</b><span>'+esc(it?(it.t.length>60?it.t.slice(0,60)+"…":it.t):"")+'</span></div>'
  +'<div class="ops"><button id="akseqnext" title="تخطي">⏭</button><button id="akseqstop" title="إيقاف">✕</button></div>';
  $("#akseqnext").onclick=function(){if(!SEQ)return;if(SEQ.pauseTimer)clearTimeout(SEQ.pauseTimer);stopAudio();SEQ.i++;playSeq();};
  $("#akseqstop").onclick=function(){endSeq();};}
@@ -151,13 +151,13 @@ function pageHome(q){AK();
  +'<p class="muted" style="margin:8px 0 0">العدّادات تتصفّر تلقائيًا مع بداية كل يوم جديد.</p></div>'
  +'<div class="ak-search"><input id="akq" type="search" placeholder="ابحث في الأذكار والأدعية..." value="'+esc(q||"")+'"></div>'
  +'<div id="akres"></div>'
- +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/dash"><div class="row sp"><h2 style="margin:0">🕌 لوحة عباداتي اليومية</h2><span class="pill">'+(akStreak()>0?'سلسلة: '+n(akStreak())+' يوم':'ابدئي')+' ←</span></div><p class="muted" style="margin:6px 0 0">كل أوراد اليوم في مكان واحد، وتتحدث فور إنجاز أي ذكر.</p></a>'
- +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/'+wirdKey+'"><div class="row sp"><h2 style="margin:0">وردك الآن: '+catName(wirdKey)+'</h2><span class="pill">ابدئي ←</span></div></a>'
+ +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/dash"><div class="row sp"><h2 style="margin:0">🕌 لوحة عباداتي اليومية</h2><span class="pill">'+(akStreak()>0?'سلسلة: '+n(akStreak())+' يوم':'ابدأ')+' ←</span></div><p class="muted" style="margin:6px 0 0">كل أوراد اليوم في مكان واحد، وتتحدث فور إنجاز أي ذكر.</p></a>'
+ +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/'+wirdKey+'"><div class="row sp"><h2 style="margin:0">وردك الآن: '+catName(wirdKey)+'</h2><span class="pill">ابدأ ←</span></div></a>'
  +'<div class="ak-grid">'
- +'<a class="ak-cat" href="#/adhkar/gen"><h3>🧭 مولّد الورد الذكي</h3><p class="d">كوّني وردك اليومي حسب وقتك</p></a>'
+ +'<a class="ak-cat" href="#/adhkar/gen"><h3>🧭 مولّد الورد الذكي</h3><p class="d">كوّن وردك اليومي حسب وقتك</p></a>'
  +'<a class="ak-cat" href="#/adhkar/occ"><h3>🌿 أذكار حسب المناسبة</h3><p class="d">ذكر مناسب لكل موقف</p></a>'
  +'<a class="ak-cat" href="#/adhkar/rem"><h3>⏰ التذكيرات</h3><p class="d">مواعيد أورادك اليومية</p></a>'
- +'<a class="ak-cat" href="#/adhkar/grp"><h3>🤲 الذكر الجماعي</h3><p class="d">ذكر واحد وهدف واحد مع من تحبين</p></a>'
+ +'<a class="ak-cat" href="#/adhkar/grp"><h3>🤲 الذكر الجماعي</h3><p class="d">ذكر واحد وهدف واحد مع من تحب</p></a>'
  +'</div>'
  +'<div class="ak-grid">'+D.cats.map(function(c){var arr=D.items[c.k]||[],d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
    var p2=arr.length?Math.round(d2/arr.length*100):0;
@@ -202,7 +202,7 @@ function pageCat(k){AK();var arr=D.items[k]||[];var mode=catMode[k]||"cards";
  +'<button class="ak-chip" id="akplayrep">🔁 استماع وترديد</button>'
  +'<button class="ak-chip" id="aklist">☰ كل الأذكار</button>'
  +'<button class="ak-chip" id="akrst">تصفير عدّادات القسم</button></div>'
- +(d2===arr.length&&arr.length?'<p class="muted" style="margin:10px 0 0">ما شاء الله، أتممتِ '+esc(catName(k))+' اليوم ✓</p>':"")
+ +(d2===arr.length&&arr.length?'<p class="muted" style="margin:10px 0 0">ما شاء الله، أتممتَ '+esc(catName(k))+' اليوم ✓</p>':"")
  +'</div>'
  +'<div id="akreadbox"></div>';
  view.innerHTML=html;
@@ -302,7 +302,7 @@ function pageCatList(k){AK();var arr=D.items[k]||[];var d2=0;arr.forEach(functio
  +'<button class="ak-chip" id="akplayrep">🔁 استماع وترديد</button>'
  +'<button class="ak-chip" id="akcards">▦ وضع البطاقات</button>'
  +'<button class="ak-chip" id="akrst">تصفير عدّادات القسم</button></div>'
- +(d2===arr.length&&arr.length?'<p class="muted" style="margin:10px 0 0">ما شاء الله، أتممتِ '+esc(catName(k))+' اليوم ✓</p>':"")
+ +(d2===arr.length&&arr.length?'<p class="muted" style="margin:10px 0 0">ما شاء الله، أتممتَ '+esc(catName(k))+' اليوم ✓</p>':"")
  +'</div>'
  +arr.map(function(it){return dkCard(it);}).join("");
  view.innerHTML=html;
@@ -453,13 +453,13 @@ function pageDash(){AK();
 /* ====== المفضلة والقوائم ====== */
 function pageFav(){AK();var arr=AK().fav.map(function(id){return IDX[id];}).filter(Boolean);
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>المفضلة</h1>'
- +(arr.length?arr.map(function(it){return dkCard(it);}).join(""):'<div class="card"><p class="ak-empty">لا أذكار مفضلة بعد. اضغطي ☆ بجانب أي ذكر لإضافته هنا.</p></div>');
+ +(arr.length?arr.map(function(it){return dkCard(it);}).join(""):'<div class="card"><p class="ak-empty">لا أذكار مفضلة بعد. اضغط ☆ بجانب أي ذكر لإضافته هنا.</p></div>');
  view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};
  $$("#app [data-card]").forEach(function(c){bindCardsOne(c);});}
 function pageList(nm){AK();var ids=AK().lists[nm]||[];var arr=ids.map(function(id){return IDX[id];}).filter(Boolean);
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>▤ '+esc(nm)+'</h1>'
  +'<div class="card"><div class="row" style="gap:8px"><button class="ak-chip" id="akdel">حذف القائمة</button></div></div>'
- +(arr.length?arr.map(function(it){return dkCard(it);}).join(""):'<div class="card"><p class="ak-empty">القائمة فارغة. أضيفي أذكارًا من صفحة الذكر (▤ القوائم).</p></div>');
+ +(arr.length?arr.map(function(it){return dkCard(it);}).join(""):'<div class="card"><p class="ak-empty">القائمة فارغة. أضف أذكارًا من صفحة الذكر (▤ القوائم).</p></div>');
  view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};
  $("#akdel").onclick=function(){if(!confirm("حذف قائمة «"+nm+"»؟"))return;delete AK().lists[nm];save();location.hash="#/adhkar";};
  $$("#app [data-card]").forEach(function(c){bindCardsOne(c);});}
@@ -482,7 +482,7 @@ function openFocus(it){if(!it)return;stopAudio();var old=document.getElementById
  $("#akvib").onclick=function(){var a=AK();a.set.vib=!a.set.vib;save();renderFocus(true);};
  $("#aksnd").onclick=function(){var a=AK();a.set.snd=!a.set.snd;save();renderFocus(true);};
  $("#akring").onclick=function(){var c=IDX[foc.id];var v=bump(c,1);vib(15);beep();
-  if(v>=tgt(c)){toastMini("تقبّل الله ✓");var nx=nextUndone(c);setTimeout(function(){if(!foc)return;if(nx){foc.id=nx.id;renderFocus();}else{renderFocus();toastMini("أتممتِ القسم ✓");}},700);}
+  if(v>=tgt(c)){toastMini("تقبّل الله ✓");var nx=nextUndone(c);setTimeout(function(){if(!foc)return;if(nx){foc.id=nx.id;renderFocus();}else{renderFocus();toastMini("أتممتَ القسم ✓");}},700);}
   renderFocus();};
 }
 function nextUndone(it){var arr=D.items[it._cat]||[],i=arr.indexOf(it);for(var j=1;j<=arr.length;j++){var c=arr[(i+j)%arr.length];if(!isDone(c))return c;}return null;}
@@ -524,7 +524,7 @@ var OCC=[
 function occItems(o){if(o.cat)return D.items[o.cat]||[];return (o.ids||[]).map(function(id){return IDX[id];}).filter(Boolean);}
 function pageOcc(){AK();
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>أذكار حسب المناسبة</h1>'
- +'<div class="card"><p class="muted" style="margin:0">اختاري الموقف لتظهر لك الأذكار المناسبة له، وكلها من القرآن والسنة الصحيحة بتخريجها.</p></div>'
+ +'<div class="card"><p class="muted" style="margin:0">اختر الموقف لتظهر لك الأذكار المناسبة له، وكلها من القرآن والسنة الصحيحة بتخريجها.</p></div>'
  +'<div class="ak-grid">'+OCC.map(function(o,i){var arr=occItems(o);
    return '<a class="ak-cat" href="#/adhkar/occ/'+i+'"><h3>'+esc(o.t)+'</h3><p class="d">'+esc(o.d)+'</p><span class="pill">'+n(arr.length)+' ذكرًا</span></a>';}).join('')+'</div>';
  view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};}
@@ -550,7 +550,7 @@ function pageGen(){AK();if(!GEN.sel)genBuild();
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>مولّد الورد الذكي</h1>'
  +'<div class="card"><h2 style="margin:0 0 8px">كم وقتًا لديك يوميًا؟</h2><div class="row" style="gap:6px;flex-wrap:wrap">'
  +[5,10,15,20,30].map(function(m2){return '<button class="ak-chip'+(GEN.min===m2?' main':'')+'" data-min="'+m2+'">'+n(m2)+' دقيقة</button>';}).join('')+'</div>'
- +'<h2 style="margin:14px 0 8px">ماذا تحبين أن يشمل؟</h2><div class="row" style="gap:6px;flex-wrap:wrap">'
+ +'<h2 style="margin:14px 0 8px">ماذا تحب أن يشمل؟</h2><div class="row" style="gap:6px;flex-wrap:wrap">'
  +GEN_POOLS.map(function(pp){var on=GEN.pools.indexOf(pp[0])>=0;return '<button class="ak-chip'+(on?' main':'')+'" data-pool="'+pp[0]+'">'+pp[1]+'</button>';}).join('')+'</div>'
  +'<div class="row" style="margin-top:12px"><button class="ak-chip main" id="akgen">اقترحي لي وردًا</button></div>'
  +'<p class="muted" style="margin:8px 0 0">المدة تقدير تقريبي على قدر القراءة المعتادة، ويمكنك تعديل أي ذكر أو عدده قبل الحفظ.</p></div>'
@@ -579,11 +579,11 @@ function pageRem(){var r=REM();
  function rowTime(lbl,key){return '<div class="row sp" style="padding:8px 0"><span>'+lbl+'</span><input type="time" id="akrt_'+key+'" value="'+esc(r[key]||"")+'" style="font-family:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)"></div>';}
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>تذكيرات الأذكار</h1>'
  +'<div class="card"><div class="row sp"><h2 style="margin:0">تفعيل التذكيرات</h2><label class="sw"><input type="checkbox" id="akron"'+(r.on?" checked":"")+'><i></i></label></div>'
- +'<p class="muted" style="margin:8px 0 0">في التطبيق تصلك التذكيرات كإشعارات نظام في وقتها ولو كان التطبيق مغلقًا. في المتصفح تصل وأنتِ داخل الموقع.</p></div>'
+ +'<p class="muted" style="margin:8px 0 0">في التطبيق تصلك التذكيرات كإشعارات نظام في وقتها ولو كان التطبيق مغلقًا. في المتصفح تصل وأنتَ داخل الموقع.</p></div>'
  +'<div class="card"><h2 style="margin:0 0 6px">مواعيد الأوراد</h2>'
  +rowTime('أذكار الصباح','morning')+rowTime('أذكار المساء','evening')+rowTime('أذكار النوم','sleep')+'</div>'
  +'<div class="card"><div class="row sp"><h2 style="margin:0">تذكير بما لم يكتمل</h2><label class="sw"><input type="checkbox" id="akrlo"'+(r.leftoverOn?" checked":"")+'><i></i></label></div>'
- +'<p class="muted" style="margin:6px 0 6px">رسالة لطيفة آخر اليوم تجولين فيها على أورادك.</p>'
+ +'<p class="muted" style="margin:6px 0 6px">رسالة لطيفة آخر اليوم تجول فيها على أورادك.</p>'
  +'<div class="row sp" style="padding:8px 0"><span>وقت التذكير</span><input type="time" id="akrt_leftover" value="'+esc(r.leftover||"")+'" style="font-family:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)"></div></div>';
  view.innerHTML=html;
  $("#akback").onclick=function(){location.hash="#/adhkar";};
@@ -600,7 +600,7 @@ setInterval(function(){try{
  if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())return;
  var nw=new Date(),hm2=String(nw.getHours()).padStart(2,'0')+":"+String(nw.getMinutes()).padStart(2,'0'),td=todayKey();
  var defs=[["morning","أذكار الصباح","حان وقت ورد الصباح"],["evening","أذكار المساء","حان وقت ورد المساء"],["sleep","أذكار النوم","قبل أن تنامي: أذكار النوم"]];
- if(r.leftoverOn)defs.push(["leftover","ورد اليوم","جولة هادئة على أوراد اليوم: أكملتِ أم بقي شيء؟"]);
+ if(r.leftoverOn)defs.push(["leftover","ورد اليوم","جولة هادئة على أوراد اليوم: أكملتَ أم بقي شيء؟"]);
  defs.forEach(function(df){
   if(r[df[0]]!==hm2||remFired[df[0]+td])return;
   remFired[df[0]+td]=1;
@@ -623,7 +623,7 @@ function openVT(it){
   +'<div class="row sp" style="align-items:center"><b style="font-size:17px">التدريب الصوتي</b><button class="x" id="akvtx">✕</button></div>'
   +'<p class="ak-vt-txt" id="akvttxt">'+words.map(function(w,i){return '<span data-w="'+i+'">'+esc(w)+'</span>';}).join(" ")+'</p>'
   +'<p class="ak-vt-msg" id="akvtmsg"></p>'
-  +'<div class="row" style="justify-content:center"><button class="ak-fbtn" id="akvtgo">🎤 ابدئي القراءة</button></div>'
+  +'<div class="row" style="justify-content:center"><button class="ak-fbtn" id="akvtgo">🎤 ابدأ القراءة</button></div>'
   +'<p class="ak-vt-note">يقارن التطبيق صوتك بالنص مقارنة لفظية ميسّرة ليعينك على التدريب، وليس حكمًا شرعيًا على قراءتك.</p>'
   +'</div>';
  document.body.appendChild(ov);
@@ -631,7 +631,7 @@ function openVT(it){
  function say(t,c){msg.textContent=t;msg.className="ak-vt-msg"+(c?" "+c:"");}
  $("#akvtx").onclick=function(){stopVT();ov.remove();};
  if(!SR){
-  say("متصفحك لا يدعم التدريب الصوتي حاليًا. جرّبي متصفح كروم على أندرويد أو الكمبيوتر، ويمكنك قراءة الذكر من النص أعلاه.","warn");
+  say("متصفحك لا يدعم التدريب الصوتي حاليًا. جرّب متصفح كروم على أندرويد أو الكمبيوتر، ويمكنك قراءة الذكر من النص أعلاه.","warn");
   go.disabled=true;go.style.opacity=.5;return;}
  var rec=null,ptr=0,heard=[],okN=0,missN=0,live=false;
  function mark(i,st){var sp=ov.querySelector('span[data-w="'+i+'"]');if(sp)sp.className=st;}
@@ -645,9 +645,9 @@ function openVT(it){
   mark(j,"ok");okN++;ptr=j+1;cur();
   var sp=ov.querySelector('span[data-w="'+(ptr-1)+'"]');if(sp&&sp.scrollIntoView)sp.scrollIntoView({block:"center",behavior:"smooth"});}
  function stopVT(){if(rec){try{rec.onresult=null;rec.onend=null;rec.onerror=null;rec.stop();}catch(e){}rec=null;}}
- function finish(){if(!live)return;live=false;go.textContent="🎤 ابدئي القراءة";
-  if(okN+missN>0){say("انتهت الجلسة: تطابقت "+n(okN)+" من "+n(ew.length)+" كلمة."+(missN?" راجعي الكلمات المعلّمة بالخط المتموج.":""),"done");}
-  else say("توقف الاستماع. اضغطي الزر للبدء من جديد.","");}
+ function finish(){if(!live)return;live=false;go.textContent="🎤 ابدأ القراءة";
+  if(okN+missN>0){say("انتهت الجلسة: تطابقت "+n(okN)+" من "+n(ew.length)+" كلمة."+(missN?" راجع الكلمات المعلّمة بالخط المتموج.":""),"done");}
+  else say("توقف الاستماع. اضغط الزر للبدء من جديد.","");}
  function startReal(){
   rec=new SR();rec.lang="ar-SA";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
   ptr=0;okN=0;missN=0;heard=[];
@@ -658,20 +658,20 @@ function openVT(it){
     var alt=e.results[i][0];if(!alt)continue;
     norm(alt.transcript).split(" ").forEach(function(w){if(w)feed(w);});}};
   rec.onerror=function(e2){
-   live=false;go.textContent="🎤 ابدئي القراءة";
+   live=false;go.textContent="🎤 ابدأ القراءة";
    var er=e2&&e2.error;
-   if(er==="not-allowed"||er==="service-not-allowed")say("الميكروفون غير مسموح به. اسمحي بالوصول إليه من إعدادات المتصفح ثم أعيدي المحاولة.","warn");
-   else if(er==="audio-capture")say("لم يُعثر على ميكروفون يعمل. تأكدي من توصيله وأعيدي المحاولة.","warn");
+   if(er==="not-allowed"||er==="service-not-allowed")say("الميكروفون غير مسموح به. اسمح بالوصول إليه من إعدادات المتصفح ثم أعد المحاولة.","warn");
+   else if(er==="audio-capture")say("لم يُعثر على ميكروفون يعمل. تأكد من توصيله وأعد المحاولة.","warn");
    else if(er==="network")say("التعرّف الصوتي في المتصفح يحتاج اتصالًا بالإنترنت.","warn");
-   else if(er!=="aborted")say("تعذر بدء التعرّف الصوتي، أعيدي المحاولة.","warn");};
+   else if(er!=="aborted")say("تعذر بدء التعرّف الصوتي، أعد المحاولة.","warn");};
   rec.onend=function(){rec=null;finish();};
-  try{rec.start();live=true;go.textContent="⏹ إيقاف";say("أستمع إليك… اقرئي الذكر بصوت واضح.","live");}
-  catch(e){say("تعذر بدء الميكروفون، أعيدي المحاولة.","warn");}}
+  try{rec.start();live=true;go.textContent="⏹ إيقاف";say("أستمع إليك… اقرأ الذكر بصوت واضح.","live");}
+  catch(e){say("تعذر بدء الميكروفون، أعد المحاولة.","warn");}}
  go.onclick=function(){
   if(live){finish();stopVT();return;}
   var a=AK();
   if(!a.vnote){
-   var m=modal('<h3>قبل أن نبدأ</h3><p class="muted" style="line-height:2">يعمل التدريب الصوتي بتقنية التعرّف على الكلام المدمجة في متصفحك. في متصفح كروم تُرسل عينات الصوت إلى خدمة التعرّف الخاصة بالمتصفح (Google) لتتحول إلى نص لحظيًا، ولا يصل صوتك إلى خوادمنا ولا نسجّله ولا نحتفظ به في أي مكان.</p><div class="row"><button class="btn" id="akvtok" style="flex:1">فهمت، ابدئي</button><button class="btn ghost" id="akvtno">إلغاء</button></div>');
+   var m=modal('<h3>قبل أن نبدأ</h3><p class="muted" style="line-height:2">يعمل التدريب الصوتي بتقنية التعرّف على الكلام المدمجة في متصفحك. في متصفح كروم تُرسل عينات الصوت إلى خدمة التعرّف الخاصة بالمتصفح (Google) لتتحول إلى نص لحظيًا، ولا يصل صوتك إلى خوادمنا ولا نسجّله ولا نحتفظ به في أي مكان.</p><div class="row"><button class="btn" id="akvtok" style="flex:1">فهمت، ابدأ</button><button class="btn ghost" id="akvtno">إلغاء</button></div>');
    m.style.zIndex="80";
    $("#akvtno",m).onclick=function(){m.close();};
    $("#akvtok",m).onclick=function(){a.vnote=1;save();m.close();startReal();};
@@ -694,11 +694,11 @@ function pageGrp(tries){AK();
   $("#akback").onclick=function(){location.hash="#/adhkar";};
   setTimeout(function(){if(location.hash==="#/adhkar/grp")pageGrp((tries||0)+1);},400);return;}
  if(!fb||!fb.user()){
-  html+='<div class="card"><h2 style="margin:0 0 6px">يلزم تسجيل الدخول</h2><p class="muted">الذكر الجماعي يجمعك مع من تحبين على ذكر واحد وهدف واحد، وتتزامن العدّادات بين الأجهزة لحظة بلحظة، لذلك يحتاج إلى حساب.</p><div class="row"><button class="btn soft sm" id="akgsi">تسجيل الدخول</button></div></div>';
+  html+='<div class="card"><h2 style="margin:0 0 6px">يلزم تسجيل الدخول</h2><p class="muted">الذكر الجماعي يجمعك مع من تحب على ذكر واحد وهدف واحد، وتتزامن العدّادات بين الأجهزة لحظة بلحظة، لذلك يحتاج إلى حساب.</p><div class="row"><button class="btn soft sm" id="akgsi">تسجيل الدخول</button></div></div>';
   view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};
   $("#akgsi").onclick=function(){window.__wirdFB.signin();};return;}
  var g=GRP();
- html+='<div class="card"><p class="muted" style="margin:0">اجتمعي مع من تحبين على ذكر واحد: أنشئي مجموعة وشاركي رمزها، أو انضمي برمز مجموعة قائمة. يظهر مجموع الجميع وعدّاد كل واحدة فورًا، ولا يرى الرمز إلا من تشاركينه معه.</p></div>';
+ html+='<div class="card"><p class="muted" style="margin:0">اجتمع مع من تحب على ذكر واحد: أنشئ مجموعة وشارك رمزها، أو انضم برمز مجموعة قائمة. يظهر مجموع الجميع وعدّاد كل واحدة فورًا، ولا يرى الرمز إلا من تشاركه معه.</p></div>';
  g.grps.forEach(function(x){html+='<a class="ak-cat" style="display:block;margin-bottom:10px" href="#/adhkar/grp/'+x.id+'"><h3>'+esc(x.name)+'</h3><p class="d">'+esc(x.dhikr.length>70?x.dhikr.slice(0,70)+'…':x.dhikr)+'</p><span class="pill">الرمز: '+x.id+'</span></a>';});
  var opts='<option value="__custom">ذكر مخصص (أكتبيه بنفسك)</option>';
  D.cats.forEach(function(c){opts+='<optgroup label="'+esc(c.n)+'">';(D.items[c.k]||[]).forEach(function(it){var t=it.t.replace(/\s+/g," ");opts+='<option value="'+it.id+'">'+esc(t.length>60?t.slice(0,60)+'…':t)+'</option>';});opts+='</optgroup>';});
@@ -722,7 +722,7 @@ function pageGrp(tries){AK();
   var name=$("#akgnm").value.trim()||"مجموعة ذكر";
   var did=$("#akgdk").value;
   var dk=did==="__custom"?$("#akgcustom").value.trim():(IDX[did]?IDX[did].t:"");
-  if(!dk){toast("اختاري الذكر أو اكتبيه");return;}
+  if(!dk){toast("اختر الذكر أو اكتبه");return;}
   var nm=$("#akgme").value.trim()||"عضوة";
   var tg=Math.max(1,parseInt($("#akgtg").value,10)||10000);
   var code=newCode(),b=$("#akgcreate");b.disabled=true;b.textContent="جاري الإنشاء…";
@@ -733,7 +733,7 @@ function pageGrp(tries){AK();
    .catch(function(){b.disabled=false;b.textContent="إنشاء المجموعة";toast("تعذر الإنشاء، تحققي من الاتصال");});};
  $("#akgjoin").onclick=function(){
   var code=$("#akgjc").value.trim().toUpperCase();
-  if(code.length<6){toast("اكتبي رمز المجموعة كاملًا");return;}
+  if(code.length<6){toast("اكتب رمز المجموعة كاملًا");return;}
   var nm=$("#akgjn").value.trim()||"عضوة",b=$("#akgjoin");b.disabled=true;b.textContent="جاري الانضمام…";
   var gref=fb.doc(fb.db(),"akgroups",code);
   Promise.resolve()
@@ -762,7 +762,7 @@ function pageGrpOne(id,tries){AK();
   var me=GRP().grpn[id]||0;
   grpCur={id:id,d:snap.data(),mine:me,members:[]};
   renderGrpOne();grpListen();})
- .catch(function(){var c=document.createElement("div");c.className="card";c.innerHTML='<p class="muted">تعذر التحميل، تحققي من الاتصال ثم أعيدي فتح المجموعة.</p>';view.appendChild(c);});}
+ .catch(function(){var c=document.createElement("div");c.className="card";c.innerHTML='<p class="muted">تعذر التحميل، تحقق من الاتصال ثم أعد فتح المجموعة.</p>';view.appendChild(c);});}
 function grpListen(){var fb=FB();if(!fb||!grpCur)return;grpStopListen();
  grpUnsub=fb.onSnapshot(fb.collection(fb.db(),"akgroups",grpCur.id,"members"),function(qs){
   var arr=[];qs.forEach(function(ds){var m=ds.data()||{};arr.push({uid:ds.id,name:m.name||"عضوة",count:m.count||0});});
@@ -774,7 +774,7 @@ function grpListen(){var fb=FB();if(!fb||!grpCur)return;grpStopListen();
 function renderGrpOne(){if(!grpCur)return;var d=grpCur.d;
  var html='<button class="ak-back" id="akback">← الذكر الجماعي</button><h1>'+esc(d.name)+'</h1>'
  +'<div class="card"><div class="row sp"><h2 style="margin:0">رمز الدعوة</h2><span class="pill">'+grpCur.id+'</span></div>'
- +'<p class="muted" style="margin:6px 0 8px">شاركي هذا الرمز مع من تريدين انضمامها، فلا يدخل إلا من يملك الرمز.</p>'
+ +'<p class="muted" style="margin:6px 0 8px">شارك هذا الرمز مع من تريد انضمامه، فلا يدخل إلا من يملك الرمز.</p>'
  +'<div class="row"><button class="ak-chip" id="akgcp">نسخ الرمز</button></div></div>'
  +'<div class="card"><div class="ak-page-txt" style="text-align:center">'+esc(d.dhikr)+'</div></div>'
  +'<div class="card"><div class="row sp"><h2 style="margin:0">تقدّم المجموعة</h2><span class="pill gold" id="akgtot">0 / '+n(d.target)+'</span></div>'
@@ -799,7 +799,7 @@ function renderGrpOne(){if(!grpCur)return;var d=grpCur.d;
  var ops=$("#akgops");
  var lv=document.createElement("button");lv.className="ak-chip";lv.textContent=isOwner?"حذف المجموعة":"مغادرة المجموعة";ops.appendChild(lv);
  lv.onclick=function(){
-  if(!confirm(isOwner?"سيتم حذف المجموعة للجميع. متأكدة؟":"مغادرة المجموعة؟ يبقى عدّادك الخاص محفوظًا على جهازك."))return;
+  if(!confirm(isOwner?"سيتم حذف المجموعة للجميع. متأكد؟":"مغادرة المجموعة؟ يبقى عدّادك الخاص محفوظًا على جهازك."))return;
   var p;
   if(isOwner){p=fb.getDocs(fb.collection(fb.db(),"akgroups",grpCur.id,"members")).then(function(qs){var ps=[];qs.forEach(function(ds){ps.push(fb.deleteDoc(ds.ref));});return Promise.all(ps);}).then(function(){return fb.deleteDoc(fb.doc(fb.db(),"akgroups",grpCur.id));});}
   else{p=fb.deleteDoc(fb.doc(fb.db(),"akgroups",grpCur.id,"members",fb.user().uid));}
@@ -821,7 +821,7 @@ function renderGrpState(){if(!grpCur)return;
  var fb=FB(),myid=fb&&fb.user()?fb.user().uid:"";
  box.innerHTML=grpCur.members.length?grpCur.members.map(function(m){
   var cnt=(hide&&m.uid!==myid)?'<span class="muted" style="font-size:12px">مشارِكة</span>':'<b>'+n(m.count)+'</b>';
-  return '<div class="row sp" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(m.name)+(m.uid===myid?' <span class="pill">أنتِ</span>':'')+'</span>'+cnt+'</div>';}).join(""):'<p class="muted">لا مشاركات بعد.</p>';}
+  return '<div class="row sp" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(m.name)+(m.uid===myid?' <span class="pill">أنتَ</span>':'')+'</span>'+cnt+'</div>';}).join(""):'<p class="muted">لا مشاركات بعد.</p>';}
 function grpBump(k){var fb=FB();if(!fb||!grpCur)return;
  var nv=Math.max(0,grpCur.mine+k);grpCur.mine=nv;
  var g=GRP();g.grpn[grpCur.id]=nv;save();

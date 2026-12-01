@@ -17,8 +17,8 @@ const LV={b:{name:"مبتدئ",nw:.45,rv:.045,listen:15},m:{name:"متوسط",nw
 const UNITS=[["ayat","آيات"],["half","نصف صفحة"],["page","صفحة"],["pages2","صفحتان"],["juz","جزء"],["pagesx","مقدار مخصص"]];
 const MODELS={
  sab:{n:"الجديد والقريب والبعيد (السبق والسبقي والمنزل)",s:"حفظ جديد يوميًا، مراجعة قريبة يومية لآخر أسبوع، ثم دورة ثابتة للمحفوظ القديم.",rev:-1},
- srs:{n:"المراجعة المتباعدة التكيفية",s:"كل مقطع يعود إليك على فترات تتباعد كلما أتقنتِه وتقصر إذا أخطأتِ.",rev:-1},
- cum:{n:"المراجعة التراكمية مع يوم مراجعة أسبوعي",s:"مراجعة تراكمية للسورة التي تحفظينها كل يوم، ويوم كامل في الأسبوع للمراجعة فقط.",rev:5}
+ srs:{n:"المراجعة المتباعدة التكيفية",s:"كل مقطع يعود إليك على فترات تتباعد كلما أتقنتَه وتقصر إذا أخطأتَ.",rev:-1},
+ cum:{n:"المراجعة التراكمية مع يوم مراجعة أسبوعي",s:"مراجعة تراكمية للسورة التي تحفظها كل يوم، ويوم كامل في الأسبوع للمراجعة فقط.",rev:5}
 };
 const METHODS_MEM={seq:"التسلسلي (آية بآية مع الربط)",jam:"التجميعي",mq:"المقسَّم (مقاطع بالمعنى)",trad:"التقليدي (الورد كاملًا)"};
 const REVIEW_NAMES={near:"المراجعة القريبة",mid:"المراجعة المتوسطة",far:"المراجعة البعيدة",weak:"آيات تحتاج تثبيتًا",cum:"المراجعة التراكمية للسورة",new:"الحفظ الجديد",new2:"تثبيت الجديد قبل النوم"};
@@ -88,7 +88,7 @@ function computeMode(p,date,o){
   let scale=1,reason="",mode="study";
   const sc=recentScores(p,date,7);const avg=sc.length>=3?sc.reduce((a,b)=>a+b,0)/sc.length:null;
   let np=nextPortion(p,1);
-  if(!np)return{mode:"revonly",reason:"أتممتِ كل ما في خطتك، والآن يبقى تثبيت المحفوظ بالمراجعة.",scale:1,newR:null};
+  if(!np)return{mode:"revonly",reason:"أتممتَ كل ما في خطتك، والآن يبقى تثبيت المحفوظ بالمراجعة.",scale:1,newR:null};
   if(!(c.days||[]).includes(wd))return{mode:"revonly",reason:"ليس من أيام الحفظ الجديد في جدولك. اليوم للمراجعة.",scale:1,newR:null};
   if(c.revDay>=0&&c.revDay===wd)return{mode:"revonly",reason:"يوم المراجعة الأسبوعي، بدون حفظ جديد.",scale:1,newR:null};
   const due=dueUnits(p,date);let dw=0;due.forEach(u=>{dw+=wordsOf(u.a,u.b);});
@@ -379,10 +379,10 @@ function pgDash(){
   if(day.reason)h+='<div class="card pl-warn"><p style="margin:0">'+esc(day.reason)+'</p></div>';
   const sug=suggest(p,day);if(sug)h+=sug.html;
   h+='<div class="card"><h2>مهام اليوم</h2>';
-  if(!day.tasks.length&&!day.done.length)h+='<p class="muted">لا توجد مهام مستحقة اليوم. بارك الله فيكِ، يمكنك مراجعة ما تشائين من المصحف.</p>';
+  if(!day.tasks.length&&!day.done.length)h+='<p class="muted">لا توجد مهام مستحقة اليوم. بارك الله فيكَ، يمكنك مراجعة ما تشاء من المصحف.</p>';
   day.tasks.forEach(t=>{h+=taskCard(t,false);});
   day.done.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(t=>{h+=taskCard(t,true);});
-  if(day.dueLeft>0)h+='<p class="pl-note">بقي '+n(day.dueLeft)+' مقطعًا مستحقًّا لم يدخل جدول اليوم لضيق الوقت، وسيتقدّم غدًا. إن أنجزتِ ما سبق ولديك وقت فاستمري من التقويم.</p>';
+  if(day.dueLeft>0)h+='<p class="pl-note">بقي '+n(day.dueLeft)+' مقطعًا مستحقًّا لم يدخل جدول اليوم لضيق الوقت، وسيتقدّم غدًا. إن أنجزتَ ما سبق ولديك وقت فاستمر من التقويم.</p>';
   h+='</div>';
   h+='<div class="card"><h2>تقدّمك في الخطة</h2><div class="grid2" style="gap:12px"><div class="pl-stat" style="grid-template-columns:1fr 1fr;margin:0;grid-column:1/-1"><div><b>'+n(S.ay)+'</b><span>إجمالي المحفوظ (آية)</span></div><div><b>'+n(S.revs)+'</b><span>إجمالي المراجعات المسجّلة</span></div><div><b>'+n(S.remAy)+'</b><span>المتبقي من الخطة (آية)</span></div><div><b>'+n(S.mastery)+'٪</b><span>إتقان المحفوظ</span></div></div></div>'
    +'<div class="pl-bar" style="margin-top:12px"><i style="width:'+Math.min(100,Math.round(S.ay/TOTAL*100))+'%"></i></div><p class="pl-note" style="margin:6px 0 0">'+n(Math.round(S.ay/TOTAL*1000)/10)+'٪ من القرآن'+(fin.days>0?' · المتوقع إتمام الحفظ: '+fmtDate(fin.date):'')+'</p>'
@@ -459,18 +459,18 @@ function pgTask(key){
   const t=f.t,done=f.done,lv=LV[c.level],rn=REVIEW_NAMES[t.type];
   const R0=t.r[0],f0=fromGi(R0[0]),f1=fromGi(R0[1]);
   let how="";
-  if(t.type==="new")how='<ol style="margin:0;padding-inline-start:20px"><li>استمعي إلى المقطع من القارئ المحدّد نحو <b>'+n(lv.listen)+'</b> مرات متابِعةً النص.</li><li>اتّبعي طريقة الحفظ التي اخترتِها ('+METHODS_MEM[c.method]+') بالضغط على «احفظ معي».</li><li>قراءة المقطع من المصحف ثم تسميعه غيبًا.</li><li>سمّعيه بالميكروفون ليُسجَّل إنجازك وتُحدَّد المواضع التي تحتاج إعادة.</li></ol>';
-  else if(t.type==="new2")how='<p style="margin:0">سمّعي ما حفظتِه اليوم قبل النوم من غير نظر، فهذه مراجعة اليوم نفسه التي تثبّت الحفظ.</p>';
-  else if(t.type==="weak")how='<p style="margin:0">هذه الآيات تكرّر فيها الخطأ في تسميعاتك الأخيرة. استمعي إليها ٣ مرات ثم سمّعيها. ستخرج من القائمة بعد ٣ مراجعات صحيحة متتالية.</p>';
-  else how='<p style="margin:0">اقرئي المقطع من حفظك دون نظر، ثم سمّعيه ليُسجَّل إنجازك. الأخطاء تقصّر موعد المراجعة القادمة، والإتقان يطيله.</p>';
+  if(t.type==="new")how='<ol style="margin:0;padding-inline-start:20px"><li>استمع إلى المقطع من القارئ المحدّد نحو <b>'+n(lv.listen)+'</b> مرات متابِعةً النص.</li><li>اتّبعي طريقة الحفظ التي اخترتِها ('+METHODS_MEM[c.method]+') بالضغط على «احفظ معي».</li><li>قراءة المقطع من المصحف ثم تسميعه غيبًا.</li><li>سمّعيه بالميكروفون ليُسجَّل إنجازك وتُحدَّد المواضع التي تحتاج إعادة.</li></ol>';
+  else if(t.type==="new2")how='<p style="margin:0">سمّع ما حفظتَه اليوم قبل النوم من غير نظر، فهذه مراجعة اليوم نفسه التي تثبّت الحفظ.</p>';
+  else if(t.type==="weak")how='<p style="margin:0">هذه الآيات تكرّر فيها الخطأ في تسميعاتك الأخيرة. استمع إليها ٣ مرات ثم سمّعها. ستخرج من القائمة بعد ٣ مراجعات صحيحة متتالية.</p>';
+  else how='<p style="margin:0">اقرأ المقطع من حفظك دون نظر، ثم سمّعه ليُسجَّل إنجازك. الأخطاء تقصّر موعد المراجعة القادمة، والإتقان يطيله.</p>';
   let h='<div class="row sp"><a href="#/plan" class="btn soft sm" style="text-decoration:none">‹ الخطة</a><span class="pl-lv '+t.type+'">'+rn+'</span></div><div style="height:10px"></div>';
   h+='<div class="card"><h2 style="margin-bottom:4px">'+esc(labR(t.r))+'</h2><div class="pl-note">'+n(ayCnt(t.r))+' آية · '+pgTxt(t.w)+' · نحو '+n(Math.round(t.min))+' دقيقة</div></div>';
   if(done){
     h+='<div class="card" style="border-color:var(--g5)"><div class="row sp"><h2 style="margin:0">تم تسجيل الإنجاز ✓</h2><span class="pill gold">'+(n(t.score)+'٪'+(t.unv?' · '+n(t.unv)+' غير مؤكدة':''))+'</span></div><p class="muted" style="margin:6px 0 0">'+srcLabel(t.src)+(t.bad?' · '+n(t.bad)+' موضعًا للتصحيح':'')+'</p></div>';
   }else{
-    h+='<div class="card"><h2>ماذا تفعلين؟</h2>'+how+'</div>';
-    h+='<div class="card"><div class="row"><button class="btn" id="tkListen">استمعي'+(t.type==="new"?' ×'+n(lv.listen):'')+'</button>'+(t.type==="new"||t.type==="weak"?'<a class="btn soft" style="text-decoration:none" href="#/plan/mem/'+R0[0]+'/'+R0[1]+'/'+encodeURIComponent(t.key)+'">احفظ معي</a>':'')+'<a class="btn soft" style="text-decoration:none" href="#/quran/r/'+R0[0]+'/'+R0[1]+'/'+encodeURIComponent(t.key)+'">المصحف</a></div>'
-     +'<div class="row" style="margin-top:10px"><button class="btn gold" id="tkTasmee">سمّعي بالميكروفون</button><button class="btn ghost" id="tkSelf">سجّلي بتقييم ذاتي</button></div><p class="pl-note" style="margin:8px 0 0">لا تُحسب المهمة منجزة بمجرد فتحها. تُسجَّل بعد التسميع أو التقييم الذاتي.</p></div>';
+    h+='<div class="card"><h2>ماذا تفعل؟</h2>'+how+'</div>';
+    h+='<div class="card"><div class="row"><button class="btn" id="tkListen">استمع'+(t.type==="new"?' ×'+n(lv.listen):'')+'</button>'+(t.type==="new"||t.type==="weak"?'<a class="btn soft" style="text-decoration:none" href="#/plan/mem/'+R0[0]+'/'+R0[1]+'/'+encodeURIComponent(t.key)+'">احفظ معي</a>':'')+'<a class="btn soft" style="text-decoration:none" href="#/quran/r/'+R0[0]+'/'+R0[1]+'/'+encodeURIComponent(t.key)+'">المصحف</a></div>'
+     +'<div class="row" style="margin-top:10px"><button class="btn gold" id="tkTasmee">سمّع بالميكروفون</button><button class="btn ghost" id="tkSelf">سجّل بتقييم ذاتي</button></div><p class="pl-note" style="margin:8px 0 0">لا تُحسب المهمة منجزة بمجرد فتحها. تُسجَّل بعد التسميع أو التقييم الذاتي.</p></div>';
     h+='<div class="card"><div class="row sp"><h2 style="margin:0">النص</h2><button class="btn soft sm" id="tkHide">إخفاء للتسميع الذاتي</button></div><div style="height:6px"></div>'+textBlock(t.r,false)+'</div>';
   }
   if(t.r.length>1)h+='<div class="card"><h2>المقاطع</h2>'+t.r.map(x=>'<a class="pl-task" href="#/quran/r/'+x[0]+'/'+x[1]+'/'+encodeURIComponent(t.key)+'">'+esc(labG(x[0],x[1]))+'</a>').join("")+'</div>';
@@ -565,7 +565,7 @@ window.planOffer=function(entry,T){
     const card=document.createElement("div");card.className="card";card.style.borderColor="var(--g5)";card.id="plOffer";
     let h='<h2>احتساب هذا التسميع في خطتك؟</h2><p class="muted" style="margin-top:-4px">تُحتسب الآيات التي اكتملت فعلًا فقط، ولا يتغير شيء في الخطة قبل موافقتك.</p>';
     if(plan.length||legRuns.length){h+='<div class="pl-task"><span class="pl-lv near">مراجعة</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(revRuns.concat(legRuns).sort((a,b)=>a[0]-b[0]).map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">محفوظ عندك'+(legRuns.length?' (ومنه ما في خطة الحفظ السابقة)':' في خطتك')+'، فيُحتسب مراجعةً ويُحدَّد موعد مراجعته القادم.'+(partN?' ما لم تسمّعيه من وحدة المراجعة يبقى بموعده كما هو ولا يُحتسب.':'')+'</div><button class="btn gold" id="plOfRev">احتسبيها في المراجعة</button></div>';}
-    if(newRuns.length){h+='<div class="pl-task" style="margin-top:8px"><span class="pl-lv new">ليست في وحداتك</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(newRuns.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">لا توجد في وحدات خطتك. اختاري: حفظ جديد، أو محفوظة من قبل فتدخل المراجعة.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn gold" id="plOfNew">حفظ جديد: أضيفيها للحفظ</button><button class="btn soft" id="plOfOld">محفوظة من قبل: أضيفيها للمراجعة</button></div></div>';}
+    if(newRuns.length){h+='<div class="pl-task" style="margin-top:8px"><span class="pl-lv new">ليست في وحداتك</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(newRuns.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">لا توجد في وحدات خطتك. اختر: حفظ جديد، أو محفوظة من قبل فتدخل المراجعة.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn gold" id="plOfNew">حفظ جديد: أضفها للحفظ</button><button class="btn soft" id="plOfOld">محفوظة من قبل: أضفها للمراجعة</button></div></div>';}
     const notes=[];
     if(exclG.size)notes.push('ما كان منها قبل نقطة بداية خطتك (مستثنى) لا يتغير إلا باختيارك أحد الزرّين.');
     if(dirty.length)notes.push(runs(dirty).map(r=>labG(r[0],r[1])).join(" · ")+': اكتملت لكن فيها أخطاء، فلا تُضاف كحفظ.');
@@ -638,8 +638,8 @@ function selfRate(t){
   const ay=[];t.r.forEach(x=>{for(let g=x[0];g<=x[1];g++)ay.push(g);});
   const isNew=t.type==="new";
   const opts=isNew?[["96","حفظته جيدًا"],["78","حفظته مع تعثّر في مواضع"],["40","لم أحفظه بعد"]]:[["96","ممتاز بلا أخطاء"],["78","جيد مع أخطاء قليلة"],["45","ضعيف وأحتاج إعادة"]];
-  const m=modal('<h3>سجّلي نتيجتك</h3><p class="muted">'+esc(labR(t.r))+'</p>'+opts.map((o,i)=>'<label class="pl-opt'+(i===0?" on":"")+'"><input type="radio" name="sr" value="'+o[0]+'"'+(i===0?" checked":"")+' style="display:none"><b>'+o[1]+'</b></label>').join("")
-   +(ay.length<=60?'<label class="f">الآيات التي أخطأتِ فيها (اختياري)</label><div class="pl-chips" id="srM">'+ay.map(g=>{const f=fromGi(g);return '<button type="button" class="pl-chip" data-g="'+g+'">'+n(f.a)+(f.s!==fromGi(ay[0]).s?" ("+SN[f.s-1]+")":"")+'</button>';}).join("")+'</div>':'')
+  const m=modal('<h3>سجّل نتيجتك</h3><p class="muted">'+esc(labR(t.r))+'</p>'+opts.map((o,i)=>'<label class="pl-opt'+(i===0?" on":"")+'"><input type="radio" name="sr" value="'+o[0]+'"'+(i===0?" checked":"")+' style="display:none"><b>'+o[1]+'</b></label>').join("")
+   +(ay.length<=60?'<label class="f">الآيات التي أخطأتَ فيها (اختياري)</label><div class="pl-chips" id="srM">'+ay.map(g=>{const f=fromGi(g);return '<button type="button" class="pl-chip" data-g="'+g+'">'+n(f.a)+(f.s!==fromGi(ay[0]).s?" ("+SN[f.s-1]+")":"")+'</button>';}).join("")+'</div>':'')
    +'<div class="row" style="margin-top:14px"><button class="btn gold" id="srOk">تسجيل</button><button class="btn ghost" id="srNo">إلغاء</button></div>');
   $$(".pl-opt",m).forEach(l=>l.onclick=()=>{$$(".pl-opt",m).forEach(x=>x.classList.remove("on"));l.classList.add("on");l.querySelector("input").checked=true;});
   $$("#srM .pl-chip",m).forEach(b=>b.onclick=()=>b.classList.toggle("on"));
@@ -712,11 +712,11 @@ function pgStats(){
   const p=P.PL();const S=P.statsOf(p),T=tdy();
   let h='<h1>إحصائيات التقدّم</h1>';
   h+='<div class="card"><div class="pl-stat" style="grid-template-columns:repeat(2,1fr)"><div><b>'+n(S.juz)+'</b><span>أجزاء محفوظة كاملة</span></div><div><b>'+n(S.surahs)+'</b><span>سور محفوظة كاملة</span></div><div><b>'+n(S.ay)+'</b><span>آيات محفوظة</span></div><div><b>'+n(S.pages)+'</b><span>صفحات محفوظة كاملة</span></div><div><b>'+n(S.mastery)+'٪</b><span>نسبة إتقان المحفوظ</span></div><div><b>'+n(S.revs)+'</b><span>جلسات المراجعة</span></div></div></div>';
-  h+='<div class="card"><h2>الالتزام</h2><div class="pl-bar"><i style="width:'+S.adherence+'%"></i></div><p class="pl-note" style="margin:6px 0 0">أنجزتِ شيئًا في '+n(S.active)+' من آخر '+n(S.planned)+' يومًا ('+n(S.adherence)+'٪)</p>';
+  h+='<div class="card"><h2>الالتزام</h2><div class="pl-bar"><i style="width:'+S.adherence+'%"></i></div><p class="pl-note" style="margin:6px 0 0">أنجزتَ شيئًا في '+n(S.active)+' من آخر '+n(S.planned)+' يومًا ('+n(S.adherence)+'٪)</p>';
   const days=[];for(let i=13;i>=0;i--){const d=addDays(T,-i);const L=p.log[d];let m=0;if(L&&L.t)Object.keys(L.t).forEach(k=>{m+=L.t[k].min||0;});days.push({d,m});}
   const mx=Math.max(10,...days.map(x=>x.m));
   h+='<div class="pl-chart">'+days.map(x=>'<i class="'+(x.m?"":"z")+'" style="height:'+Math.max(3,Math.round(x.m/mx*100))+'%" title="'+x.d+' : '+Math.round(x.m)+' د"></i>').join("")+'</div><p class="pl-note" style="margin:4px 0 0">دقائق الإنجاز في آخر ١٤ يومًا</p></div>';
-  h+='<div class="card"><h2>سور تحتاج مراجعة</h2>'+(S.need.length?S.need.map(o=>'<a class="pl-task" href="#/quran/'+o.s+'" style="padding:10px 14px"><div class="tt"><b>'+SN[o.s-1]+'</b><span class="pill'+(o.m<70?" bad":"")+'">إتقان '+n(o.m)+'٪'+(o.over?' · متأخرة '+n(o.over)+' يوم':'')+'</span></div></a>').join(""):'<p class="muted">لا يوجد محفوظ مسجَّل بعد.</p>')+'</div>';
+  h+='<div class="card"><h2>سور تحتاج مراجعة</h2>'+(S.need.length?S.need.map(o=>'<a class="pl-task" href="#/quran/'+o.s+'" style="padding:10px 14px"><div class="tt"><b>'+SN[o.s-1]+'</b><span class="pill'+(o.m<70?" bad":"")+'">إتقان '+n(o.m)+'٪'+(o.over?' · متأخر '+n(o.over)+' يوم':'')+'</span></div></a>').join(""):'<p class="muted">لا يوجد محفوظ مسجَّل بعد.</p>')+'</div>';
   h+='<div class="card"><h2>آيات تتكرر فيها الأخطاء</h2>'+(S.errs.length?S.errs.map(e=>{const f=fromGi(e.g);return '<a class="pl-task" href="#/quran/r/'+e.g+'/'+e.g+'" style="padding:10px 14px"><div class="tt"><b>'+SN[f.s-1]+' · آية '+n(f.a)+'</b><span class="pill bad">'+n(e.c)+' مرة</span></div><div class="quran" style="font-size:19px;line-height:2">'+esc(ayahText(f.s,f.a))+'</div></a>';}).join(""):'<p class="muted">لا أخطاء مسجَّلة. ما شاء الله.</p>')+'</div>';
   // سجل شهري
   const months={};Object.keys(p.log).forEach(d=>{const L=p.log[d];const mk=d.slice(0,7);const o=months[mk]||(months[mk]={days:0,ay:0,rev:0});if(L.t&&Object.keys(L.t).length)o.days++;if(L.new&&L.new.done)o.ay+=L.new.r[1]-L.new.r[0]+1;if(L.t)Object.keys(L.t).forEach(k=>{if(L.t[k].type!=="new"&&L.t[k].type!=="new2")o.rev++;});});
@@ -741,12 +741,12 @@ function pgMethods(){
   let h='<h1>طرق الحفظ والمراجعة</h1><div class="card"><p style="margin:0">لم نخترع طريقة. ما يلي طرق معروفة في حلقات التحفيظ ومدارسه، مأخوذة من المصادر المذكورة تحت كل طريقة. الأرقام الافتراضية داخل التطبيق (عدد مرات الاستماع وفترات المراجعة) ضبطٌ للتطبيق مبنيٌّ على هذه الطرق، ولا ننسبه إلى شيخ أو جهة بعينها. كل رقم منها قابل للتعديل من الإعدادات.</p></div>';
   h+='<h2 style="margin:18px 4px 8px">نماذج الخطة</h2>';
   h+='<div class="card"><h3>١. الجديد والقريب والبعيد (السبق والسبقي والمنزل)</h3><p><b>آلية العمل:</b> ثلاثة أجزاء كل يوم: الحفظ الجديد (السبق)، ومراجعة المحفوظ القريب (السبقي)، ومراجعة المحفوظ القديم كله على دورة (المنزل).</p><p><b>التوزيع في التطبيق:</b> المقطع الجديد يُراجع يوميًا في أول أسبوع، ثم يدخل دورة المراجعة البعيدة (٧ إلى ٣٠ يومًا بحسب حجم المحفوظ). إذا قصّرتِ في تسميعه رجع إلى المراجعة القريبة.</p><p><b>المميزات:</b> بسيط وواضح، ويمنع نسيان القديم لأنه يُراجع دوريًا، والجديد يُختبر قبل أن يدخل المنزل.</p><p><b>يناسب:</b> من يريد نظامًا ثابتًا ومعتادًا في الحلقات. وعند ضيق الوقت يُخفَّف الجديد ولا يُترك المنزل.</p>'+srcLinks(["alagme","halaqa","tilawa"])+'</div>';
-  h+='<div class="card"><h3>٢. المراجعة المتباعدة التكيفية</h3><p><b>آلية العمل:</b> كل مقطع محفوظ له موعد مراجعة خاص به. إذا سمّعتِه بإتقان تباعد الموعد (١، ٢، ٤، ٧، ١٤، ٣٠ ثم ٦٠ ثم ٩٠ يومًا)، وإذا أخطأتِ قصر الموعد وعاد المقطع أسرع.</p><p><b>المميزات:</b> تكرار المراجعة يتناسب مع إتقانك لكل مقطع، فلا يأخذ المتقن وقتًا يحتاجه الضعيف.</p><p><b>يناسب:</b> من يحفظ بكميات كبيرة ويريد توفير وقت المراجعة. والمبدأ العام (المراجعة على فترات متباعدة تثبّت المحفوظ) معروف في علم التعلّم باسم التكرار المتباعد، وليس خاصًّا بالقرآن.</p>'+srcLinks(["spaced","leitner","halaqa"])+'</div>';
+  h+='<div class="card"><h3>٢. المراجعة المتباعدة التكيفية</h3><p><b>آلية العمل:</b> كل مقطع محفوظ له موعد مراجعة خاص به. إذا سمّعتَه بإتقان تباعد الموعد (١، ٢، ٤، ٧، ١٤، ٣٠ ثم ٦٠ ثم ٩٠ يومًا)، وإذا أخطأتَ قصر الموعد وعاد المقطع أسرع.</p><p><b>المميزات:</b> تكرار المراجعة يتناسب مع إتقانك لكل مقطع، فلا يأخذ المتقن وقتًا يحتاجه الضعيف.</p><p><b>يناسب:</b> من يحفظ بكميات كبيرة ويريد توفير وقت المراجعة. والمبدأ العام (المراجعة على فترات متباعدة تثبّت المحفوظ) معروف في علم التعلّم باسم التكرار المتباعد، وليس خاصًّا بالقرآن.</p>'+srcLinks(["spaced","leitner","halaqa"])+'</div>';
   h+='<div class="card"><h3>٣. المراجعة التراكمية مع يوم مراجعة أسبوعي</h3><p><b>آلية العمل:</b> يراجع الحافظ كل يوم ما حفظه من السورة الحالية من أولها (بحدّ أقصى عشر صفحات)، ويُخصَّص يوم في الأسبوع للمراجعة فقط بلا حفظ جديد، وتُصفَّى فيه المراجعات المتراكمة.</p><p><b>المميزات:</b> تربط المقاطع المحفوظة ببعضها فتتماسك السورة، ويوم الراحة من الجديد يمنع تراكم المراجعة.</p><p><b>يناسب:</b> كبار السن، ومن يشكو من كثرة النسيان، ومن يحفظ السور الطوال.</p>'+srcLinks(["hefz","halaqa"])+'</div>';
   h+='<h2 style="margin:18px 4px 8px">طرق الحفظ (لوضع «احفظ معي»)</h2>';
-  h+='<div class="card"><h3>الحفظ التسلسلي</h3><p>تحفظين الآية الأولى بتكرارها حتى تثبت، ثم تسمّعينها، ثم الثانية كذلك، ثم تسمّعين الآيتين معًا ثلاث مرات على الأقل، وهكذا حتى نهاية الورد، ثم تقرئينه من المصحف خمس مرات وتسمّعينه خمسًا. يربط الآيات ببعضها، ويراه المصدر من أفضل الطرق.</p>'+srcLinks(["hefz"])+'</div>';
-  h+='<div class="card"><h3>الحفظ التجميعي</h3><p>تحفظين كل آية وحدها دون ربط، ثم بعد الانتهاء تقرئين الورد من المصحف وتسمّعينه. أسرع وأوفر للوقت، لكنه أضعف لأن آية قد تسقط دون أن تنتبهي، ولا يُنصح به للمبتدئ.</p>'+srcLinks(["hefz"])+'</div>';
-  h+='<div class="card"><h3>الحفظ المقسَّم</h3><p>تحددين عدة آيات متقاربة المعنى وتقرئين تفسيرها المختصر، ثم تكررينها وتسمّعينها، وفي اليوم التالي تراجعين من أول السورة قبل الجديد. يناسب كبار السن ومن يشكو كثرة النسيان.</p>'+srcLinks(["hefz"])+'</div>';
+  h+='<div class="card"><h3>الحفظ التسلسلي</h3><p>تحفظ الآية الأولى بتكرارها حتى تثبت، ثم تسمّعها، ثم الثانية كذلك، ثم تسمّع الآيتين معًا ثلاث مرات على الأقل، وهكذا حتى نهاية الورد، ثم تقرئينه من المصحف خمس مرات وتسمّعينه خمسًا. يربط الآيات ببعضها، ويراه المصدر من أفضل الطرق.</p>'+srcLinks(["hefz"])+'</div>';
+  h+='<div class="card"><h3>الحفظ التجميعي</h3><p>تحفظ كل آية وحدها دون ربط، ثم بعد الانتهاء تقرأ الورد من المصحف وتسمّعه. أسرع وأوفر للوقت، لكنه أضعف لأن آية قد تسقط دون أن تنتبهي، ولا يُنصح به للمبتدئ.</p>'+srcLinks(["hefz"])+'</div>';
+  h+='<div class="card"><h3>الحفظ المقسَّم</h3><p>تحدد عدة آيات متقاربة المعنى وتقرأ تفسيرها المختصر، ثم تكررها وتسمّعها، وفي اليوم التالي تراجع من أول السورة قبل الجديد. يناسب كبار السن ومن يشكو كثرة النسيان.</p>'+srcLinks(["hefz"])+'</div>';
   h+='<div class="card"><h3>الحفظ التقليدي</h3><p>تكرار الورد اليومي كاملًا عشرين مرة تقريبًا، ثم قراءته من المصحف خمسًا وتسميعه خمسًا. يناسب الصغار سريعي الحفظ ويحتاج تركيزًا شديدًا.</p>'+srcLinks(["hefz"])+'</div>';
   h+='<div class="card"><h3>أصول عامة</h3><p>سماع الآيات من قارئ متقن ثم الترديد خلفه ثم الاستماع مرة أخرى قبل التسميع، وتحديد مقدار يومي ثابت، والتسميع على معلّم أو بصوتك في التطبيق لاكتشاف الأخطاء مبكرًا.</p>'+srcLinks(["awqaf","hefz"])+'<p class="pl-note" style="margin-bottom:0">التسميع في التطبيق يكشف المواضع الخاطئة لكنه لا يغني عن عرض الحفظ على معلّم متقن.</p></div>';
   view.innerHTML=shell("methods",h);
@@ -763,10 +763,10 @@ function pgSetup(edit){
   let h='<h1>'+(edit?"إعدادات الخطة":"خطتي لحفظ القرآن الكريم")+'</h1>';
   if(!edit)h+='<div class="card"><p style="margin:0">خطة حفظ ومراجعة تُبنى على طرق معروفة عند أهل القرآن، وتتكيف مع أدائك. أجيبي عن الأسئلة التالية وسنحسب لك خطة واقعية.</p></div>';
   if(!edit){
-    h+='<div class="card"><h2>١. من أين تبدئين؟</h2><div class="pl-chips" id="sMode"><button class="pl-chip" data-v="first">من أول المصحف</button><button class="pl-chip" data-v="surah">من سورة معيّنة</button></div>'
+    h+='<div class="card"><h2>١. من أين تبدأ؟</h2><div class="pl-chips" id="sMode"><button class="pl-chip" data-v="first">من أول المصحف</button><button class="pl-chip" data-v="surah">من سورة معيّنة</button></div>'
      +'<div id="sSurahBox" style="display:none"><div class="grid2"><div><label class="f">السورة</label><select id="sS">'+SN.map((x,i)=>'<option value="'+(i+1)+'">'+n(i+1)+'. '+x+'</option>').join("")+'</select></div><div><label class="f">من الآية</label><input type="number" id="sA" min="1" value="1"></div></div></div>'
      +'<label class="f">ترتيب الحفظ</label><select id="sDir"><option value="fwd">من السورة المحددة إلى آخر المصحف</option><option value="back">عكسيًا: من السورة المحددة نزولًا إلى الفاتحة</option></select></div>';
-    h+='<div class="card"><h2>٢. ما الذي حفظتِه من قبل؟</h2><div id="sPrior">'
+    h+='<div class="card"><h2>٢. ما الذي حفظتَه من قبل؟</h2><div id="sPrior">'
      +'<label class="pl-opt" data-v="none"><b>لم أحفظ شيئًا</b></label>'
      +'<label class="pl-opt" data-v="upto"><b>حفظت من بداية خطتي حتى نقطة معيّنة</b></label>'
      +'<label class="pl-opt" data-v="pick"><b>أختار السور والأجزاء المحفوظة</b></label>'
@@ -782,7 +782,7 @@ function pgSetup(edit){
    +'<label class="f">طريقة الحفظ المفضلة (لوضع «احفظ معي»)</label><select id="sMeth">'+Object.keys(METHODS_MEM).map(k=>'<option value="'+k+'">'+METHODS_MEM[k]+'</option>').join("")+'</select>'
    +'<label class="f">القارئ</label><select id="sRec">'+RECITERS.map(r=>'<option value="'+r[0]+'">'+r[1]+'</option>').join("")+'</select></div>';
   h+='<div class="card pl-sum" id="sSum"></div>';
-  h+='<div class="row" style="margin-bottom:14px"><button class="btn gold" id="sGo">'+(edit?"حفظ التعديلات":"ابدئي الخطة")+'</button>'+(edit?'<a class="btn ghost" style="text-decoration:none" href="#/plan/settings">رجوع</a>':'')+'</div>';
+  h+='<div class="row" style="margin-bottom:14px"><button class="btn gold" id="sGo">'+(edit?"حفظ التعديلات":"ابدأ الخطة")+'</button>'+(edit?'<a class="btn ghost" style="text-decoration:none" href="#/plan/settings">رجوع</a>':'')+'</div>';
   if(edit)view.innerHTML=h;else view.innerHTML=h;
   // ربط القيم
   const setOn=(sel,attr,val)=>$$(sel).forEach(b=>b.classList.toggle("on",String(b.dataset[attr||"v"])===String(val)));
@@ -815,7 +815,7 @@ function pgSetup(edit){
   };
   const summary=()=>{
     const el=$("#sSum");
-    if(!W.days.length){el.innerHTML='<b>اختاري يومًا واحدًا على الأقل للحفظ.</b>';return;}
+    if(!W.days.length){el.innerHTML='<b>اختر يومًا واحدًا على الأقل للحفظ.</b>';return;}
     const ww=JSON.parse(JSON.stringify(W));
     let tp;try{tp=edit?(function(){const c=JSON.parse(JSON.stringify(old));c.cfg=ww;c.ver=(c.ver||0)+1;delete c.log[tdy()];return c;})():P.createPlan(ww,imp(),true);}catch(e){el.innerHTML="";return;}
     const np=P.nextPortion(tp,1);
@@ -834,7 +834,7 @@ function pgSetup(edit){
       const warns=[];
       if(totMin>W.mins*1.1)warns.push('الخطة تحتاج وقتًا أكثر من المتاح. سنقدّم الأهم ونؤجّل الباقي تلقائيًا، أو قلّلي مقدار الحفظ الجديد.');
       if(W.target>0){const tdays=Math.round(W.target*30.4),remW=P.remainingWords(tp);const nd=Math.max(1,W.days.filter(d=>d!==W.revDay).length);const need=remW/(tdays*nd/7)/PAGE_W;
-        if(fin.days>tdays*1.03){warns.push('لتختمي حفظًا خلال '+n(W.target)+' شهرًا تحتاجين نحو <b>'+n(Math.ceil(need*4)/4)+'</b> صفحة في كل يوم حفظ. مقدارك الحالي لن يبلغ الهدف.');}
+        if(fin.days>tdays*1.03){warns.push('لتختم حفظًا خلال '+n(W.target)+' شهرًا تحتاج نحو <b>'+n(Math.ceil(need*4)/4)+'</b> صفحة في كل يوم حفظ. مقدارك الحالي لن يبلغ الهدف.');}
         else m+='<p style="margin:0 0 6px;color:var(--ok)"><b>مقدارك الحالي يبلغ هدفك في المدة المحددة.</b></p>';}
       const cap=(W.mins*.5)/(PAGE_W*LV[W.level].nw);
       if(pagesOf(np.w)>cap*1.25)warns.push('مقدار الحفظ الجديد كبير على وقتك المتاح. المناسب لوقتك ومستواك نحو '+n(Math.max(0.25,Math.floor(cap*4)/4))+' صفحة يوميًا.');
@@ -854,7 +854,7 @@ function pgSetup(edit){
     $("#sPJ").onchange=()=>{const v=$("#sPJ").value;if(v==="")return;const j=+v,a=JUZ_GI[j],b=j<29?JUZ_GI[j+1]-1:TOTAL-1;const set=new Set();for(let g=a;g<=b;g++)set.add(fromGi(g).s);
       // نحدد السور التي يغطيها الجزء كاملة فقط، ويُنبَّه المستخدم للسور الجزئية
       let part=0;set.forEach(s=>{const s0=OFF[s-1],s1=s0+SC[s-1]-1;if(s0>=a&&s1<=b){const cb=$("#sPL input[value='"+s+"']");if(cb)cb.checked=true;}else part++;});
-      if(part)toast("السور التي تمتد بين جزأين لم تُحدَّد تلقائيًا، حدّديها بنفسك عند الحاجة.");$("#sPJ").value="";sync();};
+      if(part)toast("السور التي تمتد بين جزأين لم تُحدَّد تلقائيًا، حدّدها بنفسك عند الحاجة.");$("#sPJ").value="";sync();};
     $("#sS").value=W.startS;
   }
   $$("#sAmt .pl-chip").forEach(b=>b.onclick=()=>{const a=amt.find(x=>x[0]===b.dataset.v);if(a[0]==="custom"){W.unit="pagesx";W.val=+$("#sCV").value||1;$("#sCU").value="pagesx";}else{W.unit=a[2];if(a[3])W.val=a[3];}sync();});
@@ -870,7 +870,7 @@ function pgSetup(edit){
   $("#sRec").value=W.reciter;$("#sRec").onchange=()=>{W.reciter=$("#sRec").value;};
   sync();
   $("#sGo").onclick=()=>{
-    if(!W.days.length){toast("اختاري يومًا واحدًا على الأقل");return;}
+    if(!W.days.length){toast("اختر يومًا واحدًا على الأقل");return;}
     if(edit){const p=P.PL();Object.assign(p.cfg,{unit:W.unit,val:W.val,days:W.days,revDay:W.revDay,target:W.target,level:W.level,mins:W.mins,model:W.model,method:W.method,reciter:W.reciter});p.hist.push({d:tdy(),ev:"edit"});clearFrozen(p);P.bump(p);save();toast("تم حفظ التعديلات");location.hash="#/plan";pgDash();return;}
     if(W.startMode==="surah"){W.startS=+$("#sS").value;W.startA=Math.max(1,Math.min(SC[W.startS-1],+$("#sA").value||1));}
     W.prior=prior;
@@ -892,9 +892,9 @@ function pgSettings(){
   const on=(i,f)=>{const e=$(i);e&&(e.onclick=f);};
   on("#stPause",()=>{if(confirm("إيقاف الخطة مؤقتًا؟ تقدّمك محفوظ.")){p.st="paused";p.pausedAt=tdy();p.hist.push({d:tdy(),ev:"pause"});save();pgSettings();}});
   on("#stRes",resumePlan);
-  on("#stRevOnly",()=>{const T=tdy();const L=p.log[T]=p.log[T]||{t:{}};if(L.new&&L.new.done){toast("حفظتِ جديدًا اليوم بالفعل.");return;}L.mode="revonly";L.newR=null;L.reason="جعلتِ اليوم للمراجعة فقط. يبقى الورد الجديد لغد.";save();location.hash="#/plan";pgDash();});
+  on("#stRevOnly",()=>{const T=tdy();const L=p.log[T]=p.log[T]||{t:{}};if(L.new&&L.new.done){toast("حفظتَ جديدًا اليوم بالفعل.");return;}L.mode="revonly";L.newR=null;L.reason="جعلتِ اليوم للمراجعة فقط. يبقى الورد الجديد لغد.";save();location.hash="#/plan";pgDash();});
   $("#stRec").onchange=()=>{c.reciter=$("#stRec").value;save();toast("تم");};
-  on("#stReset",()=>{if(confirm("سيتم حذف الخطة الحالية وتقدّمها. متأكدة؟")){ST.plan=null;save();location.hash="#/plan/setup";pgSetup(false);}});
+  on("#stReset",()=>{if(confirm("سيتم حذف الخطة الحالية وتقدّمها. متأكد؟")){ST.plan=null;save();location.hash="#/plan/setup";pgSetup(false);}});
 }
 function amountLabel(c){switch(c.unit){case"ayat":return n(c.val)+" آيات";case"half":return "نصف صفحة";case"page":return "صفحة";case"pages2":return "صفحتان";case"juz":return "جزء";default:return n(c.val)+" صفحة";}}
 const oldPgPlan=pgPlan;
@@ -904,19 +904,19 @@ window.planAmountLabel=amountLabel;
 window.planHomeCard=function(){
   const p=P.PL();const v=document.getElementById("app");if(!v)return;
   const c=document.createElement("div");
-  if(!p){c.className="card pl-banner";c.innerHTML='<div><b>خطتي لحفظ القرآن الكريم</b><div style="opacity:.85;font-size:14px">خطة حفظ ومراجعة ذكية تتكيف مع أدائك</div></div><a class="btn" style="text-decoration:none" href="#/plan">ابدئي الآن</a>';}
-  else{const d=P.buildDay(p,tdy());c.className="card pl-banner";c.innerHTML='<div><b>خطتي لحفظ القرآن الكريم</b><div style="opacity:.85;font-size:14px">'+(d.paused?"الخطة متوقفة مؤقتًا":'إنجاز اليوم '+n(d.pct)+'٪ · متبقٍ نحو '+n(Math.round(d.remMin||0))+' دقيقة')+'</div></div><a class="btn" style="text-decoration:none" href="#/plan">'+(d.paused?"استئناف":"افتحي خطة اليوم")+'</a>';}
+  if(!p){c.className="card pl-banner";c.innerHTML='<div><b>خطتي لحفظ القرآن الكريم</b><div style="opacity:.85;font-size:14px">خطة حفظ ومراجعة ذكية تتكيف مع أدائك</div></div><a class="btn" style="text-decoration:none" href="#/plan">ابدأ الآن</a>';}
+  else{const d=P.buildDay(p,tdy());c.className="card pl-banner";c.innerHTML='<div><b>خطتي لحفظ القرآن الكريم</b><div style="opacity:.85;font-size:14px">'+(d.paused?"الخطة متوقفة مؤقتًا":'إنجاز اليوم '+n(d.pct)+'٪ · متبقٍ نحو '+n(Math.round(d.remMin||0))+' دقيقة')+'</div></div><a class="btn" style="text-decoration:none" href="#/plan">'+(d.paused?"استئناف":"افتح خطة اليوم")+'</a>';}
   v.insertBefore(c,v.firstChild);
 };
 window.planHifzBanner=function(){
   const v=document.getElementById("app");if(!v)return;const p=P.PL();
   const c=document.createElement("div");c.className="card pl-banner";
-  c.innerHTML='<div><b>خطتي لحفظ القرآن الكريم</b><div style="opacity:.85;font-size:14px">النظام الجديد: خطة مخصصة، مراجعة ذكية، مصحف وتسميع في مكان واحد'+(p?"":" · لم تبدئي بعد")+'</div></div><a class="btn" style="text-decoration:none" href="#/plan">'+(p?"افتحي الخطة":"ابدئي الخطة")+'</a>';
+  c.innerHTML='<div><b>خطتي لحفظ القرآن الكريم</b><div style="opacity:.85;font-size:14px">النظام الجديد: خطة مخصصة، مراجعة ذكية، مصحف وتسميع في مكان واحد'+(p?"":" · لم تبدأ بعد")+'</div></div><a class="btn" style="text-decoration:none" href="#/plan">'+(p?"افتح الخطة":"ابدأ الخطة")+'</a>';
   v.insertBefore(c,v.firstChild);
 };
 window.planMoreCard=function(){
   const v=document.getElementById("app");if(!v)return;
-  const c=document.createElement("div");c.className="card row sp";c.innerHTML='<div><b>خطتي لحفظ القرآن الكريم</b><div class="muted">خطة حفظ ومراجعة ذكية</div></div><a class="btn sm" style="text-decoration:none" href="#/plan">افتحي</a>';
+  const c=document.createElement("div");c.className="card row sp";c.innerHTML='<div><b>خطتي لحفظ القرآن الكريم</b><div class="muted">خطة حفظ ومراجعة ذكية</div></div><a class="btn sm" style="text-decoration:none" href="#/plan">افتح</a>';
   const h1=v.querySelector("h1");if(h1&&h1.nextSibling)v.insertBefore(c,h1.nextSibling);else v.appendChild(c);
 };
 })();
@@ -933,33 +933,33 @@ function buildSteps(g0,g1,method,lv){
   const RD=(a,b,reps,t)=>steps.push({k:"read",a,b,reps,t});
   if(method==="seq"){
     ay.forEach((g,i)=>{
-      L(g,g,R,"استمعي إلى هذه الآية متابِعةً النص");
-      RD(g,g,3,"اقرئيها مع القارئ بصوتك");
-      C(g,g,3,"أخفي النص وسمّعيها من حفظك");
-      if(i>0)C(ay[0],g,3,"اربطي: سمّعي من أول المقطع حتى هذه الآية");
+      L(g,g,R,"استمع إلى هذه الآية متابِعةً النص");
+      RD(g,g,3,"اقرأها مع القارئ بصوتك");
+      C(g,g,3,"أخفي النص وسمّعها من حفظك");
+      if(i>0)C(ay[0],g,3,"اربط: سمّع من أول المقطع حتى هذه الآية");
     });
-    RD(g0,g1,5,"اقرئي الورد كاملًا من المصحف");
-    C(g0,g1,5,"سمّعي الورد كاملًا من غير نظر");
+    RD(g0,g1,5,"اقرأ الورد كاملًا من المصحف");
+    C(g0,g1,5,"سمّع الورد كاملًا من غير نظر");
   }else if(method==="jam"){
-    ay.forEach(g=>{L(g,g,R,"استمعي إلى الآية");C(g,g,3,"سمّعي الآية من حفظك");});
-    RD(g0,g1,5,"اقرئي الورد كاملًا من المصحف");
-    C(g0,g1,5,"سمّعي الورد كاملًا");
+    ay.forEach(g=>{L(g,g,R,"استمع إلى الآية");C(g,g,3,"سمّع الآية من حفظك");});
+    RD(g0,g1,5,"اقرأ الورد كاملًا من المصحف");
+    C(g0,g1,5,"سمّع الورد كاملًا");
   }else if(method==="mq"){
     for(let i=0;i<ay.length;i+=5){const a=ay[i],b=ay[Math.min(ay.length-1,i+4)];
-      steps.push({k:"tafsir",a,b,reps:1,t:"اقرئي تفسير هذا المقطع المختصر لتفهمي معناه"});
-      L(a,b,R,"استمعي إلى المقطع");C(a,b,3,"سمّعي المقطع من حفظك");}
-    C(g0,g1,3,"سمّعي الورد كاملًا");
+      steps.push({k:"tafsir",a,b,reps:1,t:"اقرأ تفسير هذا المقطع المختصر لتفهم معناه"});
+      L(a,b,R,"استمع إلى المقطع");C(a,b,3,"سمّع المقطع من حفظك");}
+    C(g0,g1,3,"سمّع الورد كاملًا");
   }else{
-    L(g0,g1,Math.max(R,10)*2>40?40:Math.max(R,10)*2,"كرّري الورد كاملًا بالاستماع");
-    RD(g0,g1,5,"اقرئيه من المصحف خمس مرات");
-    C(g0,g1,5,"سمّعيه من غير نظر خمس مرات");
+    L(g0,g1,Math.max(R,10)*2>40?40:Math.max(R,10)*2,"كرّر الورد كاملًا بالاستماع");
+    RD(g0,g1,5,"اقرأه من المصحف خمس مرات");
+    C(g0,g1,5,"سمّعه من غير نظر خمس مرات");
   }
   return steps;
 }
 function txt(a,b,hide){let h='<div class="quran pl-q'+(hide?" hide":"")+'" id="mTxt">';for(let g=a;g<=b;g++){const f=fromGi(g);h+='<span class="t">'+esc(ayahText(f.s,f.a))+'</span> <span class="an">﴿'+n(f.a)+'﴾</span> ';}return h+'</div>';}
 function free(){
   const p=P.PL();
-  view.innerHTML='<div class="row sp"><a class="btn soft sm" style="text-decoration:none" href="#/plan">‹ الخطة</a></div><h1>احفظ معي</h1><div class="card"><p class="muted" style="margin-top:0">اختاري الآيات التي تريدين حفظها، وسنقودك خطوة بخطوة: استماع، قراءة، إخفاء، تسميع، ثم ربط الآيات.</p><div class="grid2"><div><label class="f">السورة</label><select id="mS">'+SN.map((x,i)=>'<option value="'+(i+1)+'">'+n(i+1)+'. '+x+'</option>').join("")+'</select></div><div></div><div><label class="f">من آية</label><input type="number" id="mA" min="1" value="1"></div><div><label class="f">إلى آية</label><input type="number" id="mB" min="1" value="5"></div></div><label class="f">طريقة الحفظ</label><select id="mM">'+Object.keys(METHODS_MEM).map(k=>'<option value="'+k+'"'+(p&&p.cfg.method===k?" selected":"")+'>'+METHODS_MEM[k]+'</option>').join("")+'</select><label class="f">القارئ</label><select id="mR">'+RECITERS.map(r=>'<option value="'+r[0]+'"'+(p&&p.cfg.reciter===r[0]?" selected":"")+'>'+r[1]+'</option>').join("")+'</select><div style="height:12px"></div><button class="btn gold" id="mGo">ابدئي</button></div>';
+  view.innerHTML='<div class="row sp"><a class="btn soft sm" style="text-decoration:none" href="#/plan">‹ الخطة</a></div><h1>احفظ معي</h1><div class="card"><p class="muted" style="margin-top:0">اختر الآيات التي تريد حفظها، وسنقودك خطوة بخطوة: استماع، قراءة، إخفاء، تسميع، ثم ربط الآيات.</p><div class="grid2"><div><label class="f">السورة</label><select id="mS">'+SN.map((x,i)=>'<option value="'+(i+1)+'">'+n(i+1)+'. '+x+'</option>').join("")+'</select></div><div></div><div><label class="f">من آية</label><input type="number" id="mA" min="1" value="1"></div><div><label class="f">إلى آية</label><input type="number" id="mB" min="1" value="5"></div></div><label class="f">طريقة الحفظ</label><select id="mM">'+Object.keys(METHODS_MEM).map(k=>'<option value="'+k+'"'+(p&&p.cfg.method===k?" selected":"")+'>'+METHODS_MEM[k]+'</option>').join("")+'</select><label class="f">القارئ</label><select id="mR">'+RECITERS.map(r=>'<option value="'+r[0]+'"'+(p&&p.cfg.reciter===r[0]?" selected":"")+'>'+r[1]+'</option>').join("")+'</select><div style="height:12px"></div><button class="btn gold" id="mGo">ابدأ</button></div>';
   const fix=()=>{const s=+$("#mS").value;$("#mA").max=SC[s-1];$("#mB").max=SC[s-1];};
   $("#mS").onchange=()=>{fix();$("#mA").value=1;$("#mB").value=Math.min(5,SC[+$("#mS").value-1]);};fix();
   $("#mGo").onclick=()=>{const s=+$("#mS").value;let a=Math.max(1,Math.min(SC[s-1],+$("#mA").value||1)),b=Math.max(1,Math.min(SC[s-1],+$("#mB").value||a));if(b<a){const t=a;a=b;b=t;}
@@ -979,7 +979,7 @@ function render(){
   let h='<div class="row sp"><button class="btn soft sm" id="mExit">خروج</button><span class="pill">خطوة '+n(M.i+1)+' من '+n(M.steps.length)+'</span></div><div style="height:8px"></div>';
   h+='<div class="pl-bar"><i style="width:'+Math.round(M.i/M.steps.length*100)+'%"></i></div><div style="height:12px"></div>';
   h+='<div class="pl-mem-step"><div class="row sp"><b style="color:var(--g8)">'+name+'</b><span class="pill gold">'+n(done)+' / '+n(s.reps)+'</span></div><p style="margin:6px 0;font-weight:600">'+s.t+'</p><div class="pl-note">'+esc(labG(s.a,s.b))+'</div>';
-  h+=(s.k==="recite"&&hide?'<div class="quran pl-q" style="text-align:center;color:var(--mute);font-size:18px">النص مخفي. سمّعي من حفظك ثم اكشفي للتحقق.</div>':txt(s.a,s.b,false));
+  h+=(s.k==="recite"&&hide?'<div class="quran pl-q" style="text-align:center;color:var(--mute);font-size:18px">النص مخفي. سمّع من حفظك ثم اكشف للتحقق.</div>':txt(s.a,s.b,false));
   h+='<div class="row" style="margin-top:12px">';
   if(s.k==="listen"||s.k==="read")h+='<button class="btn" id="mPlay">'+(s.k==="listen"?"تشغيل ×"+n(s.reps):"تشغيل للقراءة معه")+'</button><button class="btn soft" id="mStop">إيقاف</button>';
   if(s.k==="tafsir")h+='<button class="btn" id="mTaf">عرض التفسير</button>';
@@ -1005,7 +1005,7 @@ function render(){
 function finish(){
   pStop();
   const key=M.key,g0=M.g0,g1=M.g1;
-  view.innerHTML='<div class="card" style="border-color:var(--g5)"><h2>أتممتِ خطوات الحفظ ✓</h2><p>'+esc(labG(g0,g1))+'</p><p class="muted">الآن سمّعي المقطع كاملًا ليُسجَّل إنجازك ويُحدَّد ما يحتاج إعادة.</p><div class="row"><button class="btn gold" id="fT">سمّعي بالميكروفون</button><button class="btn soft" id="fR">أعيدي المقطع كاملًا</button>'+(key?'<a class="btn ghost" style="text-decoration:none" href="#/plan/task/'+encodeURIComponent(key)+'">العودة للمهمة</a>':'<a class="btn ghost" style="text-decoration:none" href="#/plan">الخطة</a>')+'</div></div>';
+  view.innerHTML='<div class="card" style="border-color:var(--g5)"><h2>أتممتَ خطوات الحفظ ✓</h2><p>'+esc(labG(g0,g1))+'</p><p class="muted">الآن سمّع المقطع كاملًا ليُسجَّل إنجازك ويُحدَّد ما يحتاج إعادة.</p><div class="row"><button class="btn gold" id="fT">سمّع بالميكروفون</button><button class="btn soft" id="fR">أعيدي المقطع كاملًا</button>'+(key?'<a class="btn ghost" style="text-decoration:none" href="#/plan/task/'+encodeURIComponent(key)+'">العودة للمهمة</a>':'<a class="btn ghost" style="text-decoration:none" href="#/plan">الخطة</a>')+'</div></div>';
   $("#fR").onclick=()=>start(g0,g1,key,M.method,M.reciter);
   $("#fT").onclick=()=>{
     const p=P.PL();

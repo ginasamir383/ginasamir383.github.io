@@ -30,7 +30,7 @@
       }
       if(ak&&ak.on){
         const defs=[["morning","أذكار الصباح","حان وقت ورد الصباح"],["evening","أذكار المساء","حان وقت ورد المساء"],["sleep","أذكار النوم","قبل أن تنامي: أذكار النوم"]];
-        if(ak.leftoverOn)defs.push(["leftover","ورد اليوم","جولة هادئة على أوراد اليوم: أكملتِ أم بقي شيء؟"]);
+        if(ak.leftoverOn)defs.push(["leftover","ورد اليوم","جولة هادئة على أوراد اليوم: أكملتَ أم بقي شيء؟"]);
         for(const df of defs){
           const tv=ak[df[0]];if(!tv)continue;
           const hm2=String(tv).split(":");const hh=+hm2[0],mm=+hm2[1];
