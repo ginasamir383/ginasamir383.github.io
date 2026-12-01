@@ -154,6 +154,7 @@ function pageHome(q){AK();
  +'<a class="ak-cat" href="#/adhkar/gen"><h3>🧭 مولّد الورد الذكي</h3><p class="d">كوّني وردك اليومي حسب وقتك</p></a>'
  +'<a class="ak-cat" href="#/adhkar/occ"><h3>🌿 أذكار حسب المناسبة</h3><p class="d">ذكر مناسب لكل موقف</p></a>'
  +'<a class="ak-cat" href="#/adhkar/rem"><h3>⏰ التذكيرات</h3><p class="d">مواعيد أورادك اليومية</p></a>'
+ +'<a class="ak-cat" href="#/adhkar/grp"><h3>🤲 الذكر الجماعي</h3><p class="d">ذكر واحد وهدف واحد مع من تحبين</p></a>'
  +'</div>'
  +'<div class="ak-grid">'+D.cats.map(function(c){var arr=D.items[c.k]||[],d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
    var p2=arr.length?Math.round(d2/arr.length*100):0;
@@ -496,9 +497,145 @@ setInterval(function(){try{
   else toast(df[1]+": "+df[2]);});
 }catch(e){}},30000);
 
+/* ====== الذكر الجماعي ===== */
+function FB(){return (window.__wirdFB&&window.__wirdFB.ok())?window.__wirdFB:null;}
+function GRP(){var a=AK();if(!a.grps)a.grps=[];if(!a.grpn)a.grpn={};return a;}
+var grpUnsub=null,grpCur=null,grpW=null;
+function grpStopListen(){if(grpUnsub){try{grpUnsub();}catch(e){}grpUnsub=null;}}
+function newCode(){var abc="ABCDEFGHJKMNPQRSTUVWXYZ23456789",out="",rnd=crypto.getRandomValues(new Uint8Array(8));for(var i=0;i<8;i++)out+=abc[rnd[i]%abc.length];return out;}
+function pageGrp(){AK();
+ var fb=FB();
+ var html='<button class="ak-back" id="akback">← الأذكار</button><h1>الذكر الجماعي</h1>';
+ if(!fb||!fb.user()){
+  html+='<div class="card"><h2 style="margin:0 0 6px">يلزم تسجيل الدخول</h2><p class="muted">الذكر الجماعي يجمعك مع من تحبين على ذكر واحد وهدف واحد، وتتزامن العدّادات بين الأجهزة لحظة بلحظة، لذلك يحتاج إلى حساب.</p><div class="row"><button class="btn soft sm" id="akgsi">تسجيل الدخول</button></div></div>';
+  view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};
+  $("#akgsi").onclick=function(){window.__wirdFB.signin();};return;}
+ var g=GRP();
+ html+='<div class="card"><p class="muted" style="margin:0">اجتمعي مع من تحبين على ذكر واحد: أنشئي مجموعة وشاركي رمزها، أو انضمي برمز مجموعة قائمة. يظهر مجموع الجميع وعدّاد كل واحدة فورًا، ولا يرى الرمز إلا من تشاركينه معه.</p></div>';
+ g.grps.forEach(function(x){html+='<a class="ak-cat" style="display:block;margin-bottom:10px" href="#/adhkar/grp/'+x.id+'"><h3>'+esc(x.name)+'</h3><p class="d">'+esc(x.dhikr.length>70?x.dhikr.slice(0,70)+'…':x.dhikr)+'</p><span class="pill">الرمز: '+x.id+'</span></a>';});
+ var opts='<option value="__custom">ذكر مخصص (أكتبيه بنفسك)</option>';
+ D.cats.forEach(function(c){opts+='<optgroup label="'+esc(c.n)+'">';(D.items[c.k]||[]).forEach(function(it){var t=it.t.replace(/\s+/g," ");opts+='<option value="'+it.id+'">'+esc(t.length>60?t.slice(0,60)+'…':t)+'</option>';});opts+='</optgroup>';});
+ html+='<div class="card"><h2 style="margin:0 0 8px">إنشاء مجموعة جديدة</h2><div style="display:flex;flex-direction:column;gap:8px">'
+ +'<input type="text" id="akgnm" placeholder="اسم المجموعة (مثال: استغفار العائلة)">'
+ +'<select id="akgdk">'+opts+'</select>'
+ +'<input type="text" id="akgcustom" placeholder="نص الذكر المخصص">'
+ +'<input type="text" id="akgme" placeholder="اسمك الظاهر للمجموعة">'
+ +'<input type="number" id="akgtg" min="1" placeholder="الهدف الجماعي (مثال: 10000)">'
+ +'<button class="ak-chip main" id="akgcreate">إنشاء المجموعة</button></div></div>'
+ +'<div class="card"><h2 style="margin:0 0 8px">الانضمام إلى مجموعة</h2><div style="display:flex;flex-direction:column;gap:8px">'
+ +'<input type="text" id="akgjc" placeholder="رمز المجموعة (٨ أحرف)" style="text-transform:uppercase">'
+ +'<input type="text" id="akgjn" placeholder="اسمك الظاهر للمجموعة">'
+ +'<button class="ak-chip main" id="akgjoin">انضمام</button></div></div>';
+ view.innerHTML=html;
+ $("#akback").onclick=function(){location.hash="#/adhkar";};
+ $("#akgcustom").style.display="none";
+ $("#akgdk").onchange=function(e){$("#akgcustom").style.display=e.target.value==="__custom"?"":"none";};
+ $("#akgcreate").onclick=function(){
+  var name=$("#akgnm").value.trim()||"مجموعة ذكر";
+  var did=$("#akgdk").value;
+  var dk=did==="__custom"?$("#akgcustom").value.trim():(IDX[did]?IDX[did].t:"");
+  if(!dk){toast("اختاري الذكر أو اكتبيه");return;}
+  var nm=$("#akgme").value.trim()||"عضوة";
+  var tg=Math.max(1,parseInt($("#akgtg").value,10)||10000);
+  var code=newCode(),b=$("#akgcreate");b.disabled=true;b.textContent="جاري الإنشاء…";
+  Promise.resolve()
+   .then(function(){return fb.setDoc(fb.doc(fb.db(),"akgroups",code),{name:name,dhikr:dk,target:tg,owner:fb.user().uid,createdAt:Date.now()});})
+   .then(function(){return fb.setDoc(fb.doc(fb.db(),"akgroups",code,"members",fb.user().uid),{name:nm,count:0,updatedAt:Date.now()});})
+   .then(function(){var g2=GRP();g2.grps.push({id:code,name:name,dhikr:dk,target:tg});save();toast("أُنشئت المجموعة ✓");location.hash="#/adhkar/grp/"+code;})
+   .catch(function(){b.disabled=false;b.textContent="إنشاء المجموعة";toast("تعذر الإنشاء، تحققي من الاتصال");});};
+ $("#akgjoin").onclick=function(){
+  var code=$("#akgjc").value.trim().toUpperCase();
+  if(code.length<6){toast("اكتبي رمز المجموعة كاملًا");return;}
+  var nm=$("#akgjn").value.trim()||"عضوة",b=$("#akgjoin");b.disabled=true;b.textContent="جاري الانضمام…";
+  var gref=fb.doc(fb.db(),"akgroups",code);
+  Promise.resolve()
+   .then(function(){return fb.getDoc(gref);})
+   .then(function(snap){
+    if(!snap.exists()){b.disabled=false;b.textContent="انضمام";toast("لم نجد مجموعة بهذا الرمز");return Promise.reject("stop");}
+    var d=snap.data(),mref=fb.doc(fb.db(),"akgroups",code,"members",fb.user().uid);
+    return fb.getDoc(mref).then(function(ms){
+     var p=ms.exists()?Promise.resolve():fb.setDoc(mref,{name:nm,count:0,updatedAt:Date.now()});
+     return p.then(function(){
+      var g2=GRP();
+      if(!g2.grps.some(function(x){return x.id===code;})){g2.grps.push({id:code,name:d.name,dhikr:d.dhikr,target:d.target});save();}
+      location.hash="#/adhkar/grp/"+code;});});})
+   .catch(function(e){if(e==="stop")return;b.disabled=false;b.textContent="انضمام";toast("تعذر الانضمام، تحققي من الاتصال");});};}
+function pageGrpOne(id){AK();
+ var fb=FB();
+ if(!fb||!fb.user())return pageGrp();
+ view.innerHTML='<button class="ak-back" id="akback">← الذكر الجماعي</button><h1>المجموعة</h1><div class="card"><p class="muted">جاري التحميل…</p></div>';
+ $("#akback").onclick=function(){grpStopListen();location.hash="#/adhkar/grp";};
+ fb.getDoc(fb.doc(fb.db(),"akgroups",id)).then(function(snap){
+  if(!snap.exists()){toast("لم تعد هذه المجموعة موجودة");var g=GRP();g.grps=g.grps.filter(function(x){return x.id!==id;});save();location.hash="#/adhkar/grp";return;}
+  var me=GRP().grpn[id]||0;
+  grpCur={id:id,d:snap.data(),mine:me,members:[]};
+  renderGrpOne();grpListen();})
+ .catch(function(){var c=document.createElement("div");c.className="card";c.innerHTML='<p class="muted">تعذر التحميل، تحققي من الاتصال ثم أعيدي فتح المجموعة.</p>';view.appendChild(c);});}
+function grpListen(){var fb=FB();if(!fb||!grpCur)return;grpStopListen();
+ grpUnsub=fb.onSnapshot(fb.collection(fb.db(),"akgroups",grpCur.id,"members"),function(qs){
+  var arr=[];qs.forEach(function(ds){var m=ds.data()||{};arr.push({uid:ds.id,name:m.name||"عضوة",count:m.count||0});});
+  arr.sort(function(x,y){return y.count-x.count;});
+  grpCur.members=arr;
+  var me=null;arr.forEach(function(x){if(x.uid===fb.user().uid)me=x;});
+  if(me&&me.count>grpCur.mine)grpCur.mine=me.count;
+  renderGrpState();},function(){});}
+function renderGrpOne(){if(!grpCur)return;var d=grpCur.d;
+ var html='<button class="ak-back" id="akback">← الذكر الجماعي</button><h1>'+esc(d.name)+'</h1>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">رمز الدعوة</h2><span class="pill">'+grpCur.id+'</span></div>'
+ +'<p class="muted" style="margin:6px 0 8px">شاركي هذا الرمز مع من تريدين انضمامها، فلا يدخل إلا من يملك الرمز.</p>'
+ +'<div class="row"><button class="ak-chip" id="akgcp">نسخ الرمز</button></div></div>'
+ +'<div class="card"><div class="ak-page-txt" style="text-align:center">'+esc(d.dhikr)+'</div></div>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">تقدّم المجموعة</h2><span class="pill gold" id="akgtot">0 / '+n(d.target)+'</span></div>'
+ +'<div class="bar" style="margin-top:10px"><i id="akgbar" style="width:0%"></i></div></div>'
+ +'<div class="card" style="text-align:center"><h2 style="margin:0 0 4px">عدّادي</h2>'
+ +'<div class="cnt" id="akgmine">'+n(grpCur.mine)+'</div>'
+ +'<div class="row" style="justify-content:center;gap:8px"><button class="ak-chip" id="akgm10">−١٠</button><button class="ak-chip" id="akgm1">−١</button>'
+ +'<button class="ak-chip main" id="akgp1" style="min-width:84px">+١</button><button class="ak-chip main" id="akgp10">+١٠</button></div></div>'
+ +'<div class="card"><h2 style="margin:0 0 8px">المشاركات</h2><div id="akgmem"></div></div>'
+ +'<div class="card"><div class="row" id="akgops"></div></div>';
+ view.innerHTML=html;
+ $("#akback").onclick=function(){grpStopListen();location.hash="#/adhkar/grp";};
+ $("#akgcp").onclick=function(){var t=grpCur.id;function ok(){toast("نُسخ الرمز");}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){});else ok();};
+ $("#akgp1").onclick=function(){grpBump(1);};
+ $("#akgp10").onclick=function(){grpBump(10);};
+ $("#akgm1").onclick=function(){grpBump(-1);};
+ $("#akgm10").onclick=function(){grpBump(-10);};
+ var fb=FB(),isOwner=fb&&fb.user()&&grpCur.d.owner===fb.user().uid;
+ var ops=$("#akgops");
+ var lv=document.createElement("button");lv.className="ak-chip";lv.textContent=isOwner?"حذف المجموعة":"مغادرة المجموعة";ops.appendChild(lv);
+ lv.onclick=function(){
+  if(!confirm(isOwner?"سيتم حذف المجموعة للجميع. متأكدة؟":"مغادرة المجموعة؟ يبقى عدّادك الخاص محفوظًا على جهازك."))return;
+  var p;
+  if(isOwner){p=fb.getDocs(fb.collection(fb.db(),"akgroups",grpCur.id,"members")).then(function(qs){var ps=[];qs.forEach(function(ds){ps.push(fb.deleteDoc(ds.ref));});return Promise.all(ps);}).then(function(){return fb.deleteDoc(fb.doc(fb.db(),"akgroups",grpCur.id));});}
+  else{p=fb.deleteDoc(fb.doc(fb.db(),"akgroups",grpCur.id,"members",fb.user().uid));}
+  p.then(function(){var g=GRP();g.grps=g.grps.filter(function(x){return x.id!==grpCur.id;});save();grpStopListen();grpCur=null;toast(isOwner?"حُذفت المجموعة":"غادرتِ المجموعة");location.hash="#/adhkar/grp";})
+   .catch(function(){toast("تعذر التنفيذ، تحققي من الاتصال");});};
+ renderGrpState();}
+function renderGrpState(){if(!grpCur)return;
+ var tot=0;grpCur.members.forEach(function(m){tot+=m.count;});
+ var d=grpCur.d,tgt=d.target||1,pct=Math.min(100,Math.round(tot/tgt*100));
+ var tt=$("#akgtot");if(tt)tt.textContent=n(tot)+" / "+n(d.target);
+ var bb=$("#akgbar");if(bb)bb.style.width=pct+"%";
+ var mm=$("#akgmine");if(mm)mm.textContent=n(grpCur.mine);
+ var box=$("#akgmem");if(!box)return;
+ var fb=FB(),myid=fb&&fb.user()?fb.user().uid:"";
+ box.innerHTML=grpCur.members.length?grpCur.members.map(function(m){
+  return '<div class="row sp" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(m.name)+(m.uid===myid?' <span class="pill">أنتِ</span>':'')+'</span><b>'+n(m.count)+'</b></div>';}).join(""):'<p class="muted">لا مشاركات بعد.</p>';}
+function grpBump(k){var fb=FB();if(!fb||!grpCur)return;
+ var nv=Math.max(0,grpCur.mine+k);grpCur.mine=nv;
+ var g=GRP();g.grpn[grpCur.id]=nv;save();
+ var mm=$("#akgmine");if(mm)mm.textContent=n(nv);
+ try{navigator.vibrate&&navigator.vibrate(10);}catch(e){}
+ clearTimeout(grpW);grpW=setTimeout(function(){
+  fb.setDoc(fb.doc(fb.db(),"akgroups",grpCur.id,"members",fb.user().uid),{count:nv,updatedAt:Date.now()},{merge:true}).catch(function(){toast("تعذر حفظ العدد الآن، يُعاد إرساله مع أول تغيير");});
+ },700);}
+
 /* ====== التوجيه ====== */
-window.pgAdhkar=function(p){p=p||[];AK();endSeq();var r=p[0]||"";
+window.pgAdhkar=function(p){p=p||[];AK();endSeq();grpStopListen();var r=p[0]||"";
  if(r==="cal")return pageCal();
+ if(r==="grp"&&p[1])return pageGrpOne(p[1]);
+ if(r==="grp")return pageGrp();
  if(r==="dash")return pageDash();
  if(r==="rem")return pageRem();
  if(r==="occ"&&p[1]!==undefined)return pageOccList(+p[1]);
