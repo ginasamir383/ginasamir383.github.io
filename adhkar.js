@@ -563,6 +563,7 @@ function openVT(it){
   var a=AK();
   if(!a.vnote){
    var m=modal('<h3>قبل أن نبدأ</h3><p class="muted" style="line-height:2">يعمل التدريب الصوتي بتقنية التعرّف على الكلام المدمجة في متصفحك. في متصفح كروم تُرسل عينات الصوت إلى خدمة التعرّف الخاصة بالمتصفح (Google) لتتحول إلى نص لحظيًا، ولا يصل صوتك إلى خوادمنا ولا نسجّله ولا نحتفظ به في أي مكان.</p><div class="row"><button class="btn" id="akvtok" style="flex:1">فهمت، ابدئي</button><button class="btn ghost" id="akvtno">إلغاء</button></div>');
+   m.style.zIndex="80";
    $("#akvtno",m).onclick=function(){m.close();};
    $("#akvtok",m).onclick=function(){a.vnote=1;save();m.close();startReal();};
    return;}
