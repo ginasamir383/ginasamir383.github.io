@@ -788,7 +788,7 @@ function grpListen(){var fb=FB();if(!fb||!grpCur)return;grpStopListen();
 function renderGrpOne(){if(!grpCur)return;var d=grpCur.d;
  var html='<button class="ak-back" id="akback">← الذكر الجماعي</button><h1>'+esc(d.name)+'</h1>'
  +'<div class="card"><div class="row sp"><h2 style="margin:0">رمز الدعوة</h2><span class="pill">'+grpCur.id+'</span></div>'
- +'<p class="muted" style="margin:6px 0 8px">شارك هذا الرمز مع من تريد انضمامه، فلا يدخل إلا من يملك الرمز.</p>'
+ +'<p class="muted" style="margin:6px 0 8px">'+(d.mode==="open"?"مجموعة عامة: تظهر في قائمة المجموعات العامة ويمكن لأي أحد الانضمام إليها، ويمكنك أيضًا مشاركة الرمز مباشرة.":"شارك هذا الرمز مع من تريد انضمامه، فلا يدخل إلا من يملك الرمز.")+'</p>'
  +'<div class="row"><button class="ak-chip" id="akgcp">نسخ الرمز</button><span class="pill" id="akgmodepill">'+(d.mode==="open"?"مجموعة عامة":"مجموعة خاصة")+'</span></div></div>'
  +'<div class="card"><div class="ak-page-txt" style="text-align:center">'+esc(d.dhikr)+'</div></div>'
  +'<div class="card"><div class="row sp"><h2 style="margin:0">تقدّم المجموعة</h2><span class="pill gold" id="akgtot">0 / '+n(d.target)+'</span></div>'
