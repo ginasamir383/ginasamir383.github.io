@@ -15,7 +15,15 @@ function AK(){if(!ST.ak||typeof ST.ak!=="object")ST.ak={};var a=ST.ak;
 function tgt(it){var t=AK().tgt[it.id];return(t&&t>0)?t:it.c;}
 function cnt(it){return aDay().c[it.id]||0;}
 function isDone(it){return cnt(it)>=tgt(it);}
-function bump(it,k){var L=aDay(),v=(L.c[it.id]||0)+k;v=Math.max(0,Math.min(tgt(it),v));L.c[it.id]=v;save();return v;}
+function bump(it,k){var L=aDay(),v=(L.c[it.id]||0)+k;v=Math.max(0,Math.min(tgt(it),v));L.c[it.id]=v;
+ var a=AK(),lg=a.log||(a.log={}),td=todayKey(),e=lg[td]||(lg[td]={c:0,d:0});
+ save();
+ if(k>0)e.c+=k; e.d=0; for(var i=0;i<ALL.length;i++)if(isDone(ALL[i]))e.d++;
+ var ks=Object.keys(lg); if(ks.length>400)ks.sort().slice(0,ks.length-400).forEach(function(x){delete lg[x];});
+ save();return v;}
+function dayKeyOff(off){var d=new Date();d.setDate(d.getDate()+off);return todayKey(d);}
+function akStreak(){var lg=AK().log||{},k=0,off=0;var has=function(x){var e=lg[x];return e&&e.d>0;};
+ if(!has(dayKeyOff(0)))off=-1; while(has(dayKeyOff(off))){k++;off--;} return k;}
 function norm(s){return String(s||"").replace(/[ً-ْٰـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/[^\u0600-\u06FF ]/g," ").replace(/\s+/g," ").trim();}
 function vib(ms){try{if(AK().set.vib&&navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 var AC=null;
@@ -94,6 +102,7 @@ function pageHome(q){AK();
  +'<p class="muted" style="margin:8px 0 0">العدّادات تتصفّر تلقائيًا مع بداية كل يوم جديد.</p></div>'
  +'<div class="ak-search"><input id="akq" type="search" placeholder="ابحث في الأذكار والأدعية..." value="'+esc(q||"")+'"></div>'
  +'<div id="akres"></div>'
+ +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/dash"><div class="row sp"><h2 style="margin:0">🕌 لوحة عباداتي اليومية</h2><span class="pill">'+(akStreak()>0?'سلسلة: '+n(akStreak())+' يوم':'ابدئي')+' ←</span></div><p class="muted" style="margin:6px 0 0">كل أوراد اليوم في مكان واحد، وتتحدث فور إنجاز أي ذكر.</p></a>'
  +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/'+wirdKey+'"><div class="row sp"><h2 style="margin:0">وردك الآن: '+catName(wirdKey)+'</h2><span class="pill">ابدئي ←</span></div></a>'
  +'<div class="ak-grid">'+D.cats.map(function(c){var arr=D.items[c.k]||[],d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
    var p2=arr.length?Math.round(d2/arr.length*100):0;
@@ -188,6 +197,38 @@ function pageItem(it){AK();var c=Math.min(cnt(it),tgt(it)),done=isDone(it);
   $("#akla").onclick=function(){var nm3=$("#akln").value.trim();if(!nm3)return;var a3=AK();if(!a3.lists[nm3])a3.lists[nm3]=[];if(a3.lists[nm3].indexOf(it.id)<0)a3.lists[nm3].push(it.id);save();$("#aklists").click();$("#aklists").click();};
  };}
 
+/* ====== لوحة عباداتي اليومية + السلسلة ====== */
+function catProg(k){var arr=D.items[k]||[],d2=0;arr.forEach(function(it){if(isDone(it))d2++;});return{d:d2,t:arr.length};}
+function dashRow(title,k,extra,link){var st=catProg(k),pct=st.t?Math.round(st.d/st.t*100):0;
+ return '<a class="ak-cat" href="'+link+'" style="min-width:100%"><div class="row sp"><h3 style="margin:0">'+title+'</h3><span class="pill'+(st.d===st.t&&st.t?' gold':'')+'">'+n(st.d)+' / '+n(st.t)+'</span></div>'
+ +(extra?'<p class="d">'+extra+'</p>':'')+'<div class="bar" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></a>';}
+function pageDash(){AK();
+ var lg=AK().log||{},streak=akStreak();
+ var days='';for(var i=-6;i<=0;i++){var k=dayKeyOff(i),e=lg[k];days+='<div style="flex:1;text-align:center"><div style="height:34px;border-radius:8px;background:'+(e&&e.d>0?'var(--gold,#d9b45f)':'var(--g1)')+';display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:'+(e&&e.d>0?'#102b27':'var(--g8)')+'">'+(e?n(e.d):'٠')+'</div></div>';}
+ var quranWird='',H=ST.hifz;
+ if(H&&H.segs){var Lg=(H.log||{})[todayKey()]||{};var np=window.__wird&&__wird.nextPortion?__wird.nextPortion(H):null;
+  var due=H.segs.filter(function(g){return g.next<=todayKey();}).length;
+  var revDone=Lg.rev?Object.keys(Lg.rev).length:0;
+  quranWird='<a class="ak-cat" href="#/hifz" style="min-width:100%"><div class="row sp"><h3 style="margin:0">ورد القرآن: الحفظ والمراجعة</h3>'+(Lg.newDone?'<span class="pill gold">حفظ اليوم ✓</span>':'')+'</div>'
+  +(np?'<p class="d">الجديد: سورة '+esc((window.SN&&SN[np.s-1])||(''+np.s))+' '+n(np.a)+'-'+n(np.b)+'</p>':'<p class="d">لا جديد متبقٍ في الخطة الحالية</p>')
+  +'<p class="d">مراجعة مستحقة اليوم: '+n(due)+' مقطعًا'+(revDone?' — أُنجز منها '+n(revDone):'')+'</p></a>';}
+ else quranWird='<a class="ak-cat" href="#/plan" style="min-width:100%"><h3 style="margin:0">ورد القرآن: الحفظ والمراجعة</h3><p class="d">لا خطة حفظ نشطة — أنشئي خطة من قسم الخطة</p></a>';
+ var lists=Object.keys(AK().lists);
+ var html='<button class="ak-back" id="akback">← الأذكار</button><h1>لوحة عباداتي اليومية</h1>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">سلسلة المحافظة</h2><span class="pill gold">'+n(streak)+(streak===1?' يوم':streak===2?' يومان':streak<=10?' أيام':' يومًا')+'</span></div>'
+ +'<div class="row" style="gap:4px;margin-top:10px">'+days+'</div><p class="muted" style="margin:8px 0 0">آخر ٧ أيام — الرقم: أذكار مكتملة العدد في ذلك اليوم.</p></div>'
+ +'<div style="display:grid;gap:10px">'
+ +dashRow('أذكار الصباح','morning','تُقال من الفجر إلى الضحى','#/adhkar/morning')
+ +dashRow('أذكار المساء','evening','تُقال من العصر إلى المغرب','#/adhkar/evening')
+ +dashRow('أذكار بعد الصلاة','after_prayer','','#/adhkar/after_prayer')
+ +quranWird
+ +dashRow('التسبيح والاستغفار','istighfar','','#/adhkar/istighfar')
+ +dashRow('الصلاة على النبي ﷺ','salawat','','#/adhkar/salawat')
+ +lists.map(function(nm){var ids=AK().lists[nm],d2=0;ids.forEach(function(id){var it=IDX[id];if(it&&isDone(it))d2++;});var pct=ids.length?Math.round(d2/ids.length*100):0;
+   return '<a class="ak-cat" href="#/adhkar/list/'+encodeURIComponent(nm)+'" style="min-width:100%"><div class="row sp"><h3 style="margin:0">▤ '+esc(nm)+'</h3><span class="pill">'+n(d2)+' / '+n(ids.length)+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+pct+'%"></i></div></a>';}).join('')
+ +'</div><p class="muted" style="margin-top:10px">تُحتسب الإنجازات من عدّادات الأقسام نفسها وتتحدث فور إتمام أي ذكر.</p>';
+ view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};}
+
 /* ====== المفضلة والقوائم ====== */
 function pageFav(){AK();var arr=AK().fav.map(function(id){return IDX[id];}).filter(Boolean);
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>المفضلة</h1>'
@@ -238,6 +279,7 @@ function closeFocus(){foc=null;stopAudio();var ov=$("#akfocus");if(ov)ov.remove(
 
 /* ====== التوجيه ====== */
 window.pgAdhkar=function(p){p=p||[];AK();stopAudio();var r=p[0]||"";
+ if(r==="dash")return pageDash();
  if(r==="i"&&p[1]&&IDX[p[1]])return pageItem(IDX[p[1]]);
  if(r==="fav")return pageFav();
  if(r==="list"&&p[1])return pageList(decodeURIComponent(p[1]));
