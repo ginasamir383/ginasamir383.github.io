@@ -260,7 +260,7 @@ function renderReadCard(k,idx,anim){var deck=akDeck(k);if(!deck.length)return;
  box.innerHTML=h;
  var card=box.firstChild;
  card.querySelector(".rtxt").onclick=function(){location.hash="#/adhkar/i/"+it.id;};
- bindFav(box);
+ bindFav("#akreadbox");
  var pv=$("#akprev");if(pv)pv.onclick=function(){if(idx>0)renderReadCard(k,idx-1,true);};
  var nx=$("#aknext");if(nx)nx.onclick=function(){if(idx<deck.length-1)renderReadCard(k,idx+1,true);};
  var ct=$("#akcont");if(ct)ct.onclick=function(){renderReadCard(k,idx+1,true);};
