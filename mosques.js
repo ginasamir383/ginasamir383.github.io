@@ -1,7 +1,7 @@
 /* ===== المساجد القريبة مني — بيانات OpenStreetMap عبر Overpass، خريطة Leaflet ===== */
 (function(){
 "use strict";
-var OVP=[["https://overpass-api.de/api/interpreter","POST"],["https://overpass.kumi.systems/api/interpreter","POST"],["https://overpass.private.coffee/api/interpreter","POST"],["https://overpass.osm.ch/api/interpreter","GET"],["https://overpass.openstreetmap.ru/api/interpreter","GET"]];
+var OVP=[["https://maps.mail.ru/osm/tools/overpass/api/interpreter","POST"],["https://overpass-api.de/api/interpreter","POST"],["https://overpass.kumi.systems/api/interpreter","POST"],["https://overpass.private.coffee/api/interpreter","POST"],["https://overpass.osm.ch/api/interpreter","GET"],["https://overpass.openstreetmap.ru/api/interpreter","GET"]];
 var NOM="https://nominatim.openstreetmap.org/search";
 var TILE_URL="https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 var TILE_ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>';
