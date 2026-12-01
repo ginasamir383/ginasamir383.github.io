@@ -2532,7 +2532,7 @@ fab.onclick=open;document.getElementById("fwFabLbl").onclick=open;
    if(r2.width){r={left:Math.min(r.left,r2.left),right:Math.max(r.right,r2.right),top:Math.min(r.top,r2.top),bottom:Math.max(r.bottom,r2.bottom),width:1,height:1};}}
   return r;}
  function overlaps(){var r=union();if(!r.width)return false;
-  var els=document.querySelectorAll("#app button,#app input,#app select,#app textarea,#app a");
+  var els=document.querySelectorAll("#app button,#app input,#app select,#app textarea,#app a,#app .rtxt,#app .dk-txt");
   for(var i=0;i<els.length;i++){var b=els[i].getBoundingClientRect();
    if(!b.width||!b.height)continue;
    if(!(b.right<=r.left||b.left>=r.right||b.bottom<=r.top||b.top>=r.bottom))return true;}
