@@ -1,7 +1,12 @@
 /* ===== المساجد القريبة مني — بيانات OpenStreetMap عبر Overpass، خريطة Leaflet ===== */
 (function(){
 "use strict";
-var OVP=[["https://maps.mail.ru/osm/tools/overpass/api/interpreter","POST"],["https://overpass-api.de/api/interpreter","POST"],["https://overpass.kumi.systems/api/interpreter","POST"],["https://overpass.private.coffee/api/interpreter","POST"],["https://overpass.osm.ch/api/interpreter","GET"],["https://overpass.openstreetmap.ru/api/interpreter","GET"]];
+/* خوادم Overpass العالمية، تُجرّب تباعًا لا سباقًا حتى لا تتزاحم الطلبات على الشبكات الضعيفة */
+var OVP_GLOBAL=["https://maps.vk.com/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass-api.de/api/interpreter"];
+/* خوادم إقليمية يومية التحديث: تُجرّب أولًا عندما يقع مركز المنطقة داخل تغطيتها */
+var OVP_REGIONAL=[{s:-35,n:37.5,w:-18,e:34.5,url:"https://ovp.dresel.systems/api-af/interpreter"},{s:5,n:78,w:34.5,e:180,url:"https://ovp.dresel.systems/api-as/interpreter"}];
+/* نطاق لقطة مصر المحفوظة مع الموقع (شبكة أمان عند تعذّر كل الخوادم) */
+var EG_BOX={s:22,n:31.8,w:24.7,e:36.9};
 var NOM="https://nominatim.openstreetmap.org/search";
 var TILE_URL="https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 var TILE_ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>';
@@ -35,24 +40,56 @@ async function ovpFetch(lat,lng,rKm){
  var cached=cacheGet(key);
  if(cached&&cached.cov>=need)return {els:cached.els,fromCache:true};
  var q=ovpQuery(g[0],g[1],need);
- /* سباق بين الخوادم: الخادم الأصح أولًا، ثم تتبعه البقية بعد ٣ ثوانٍ حتى لا تتزاحم الطلبات على الشبكات البطيئة */
- var j=await new Promise(function(resolve,reject){
-  var pending=OVP.length,fails=[];
-  OVP.forEach(function(ep,idx){
-   setTimeout(function(){
-    var u=ep[0],m=ep[1];
-    var ctl=new AbortController();
-    var to=setTimeout(function(){ctl.abort();},35000);
-    fetch(m==="GET"?u+"?data="+encodeURIComponent(q):u,m==="GET"?{signal:ctl.signal}:{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ctl.signal})
-    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
-    .then(function(jj){clearTimeout(to);if(!jj||!jj.elements)throw new Error("bad");var ts=jj.osm3s&&jj.osm3s.timestamp_osm_base,ok=typeof ts==="string"&&/^20\d\d-\d\d-\d\dT\d\d:\d\d/.test(ts),dt=ok?Date.parse(ts):NaN;if(!ok||!(dt>0)||Math.abs(Date.now()-dt)>7*864e5)throw new Error("stale");resolve(jj);})
-    .catch(function(e){clearTimeout(to);fails.push(e);if(--pending===0)reject(fails[0]||new Error("overpass"));});
-   }, idx===0?0:3000);
-  });
+ try{
+  var j=await ovpLive(g[0],g[1],q);
+  var els=(j.elements||[]).map(normEl).filter(Boolean);
+  cacheSet(key,{cov:need,els:els},els.length?0:600000);
+  return {els:els,fromCache:false};
+ }catch(e){
+  /* كل الخوادم تعذّرت: اللقطة المحفوظة مسبقًا تغطي مصر كشبكة أمان */
+  if(lat>=EG_BOX.s&&lat<=EG_BOX.n&&lng>=EG_BOX.w&&lng<=EG_BOX.e){
+   var els2=await egyptSnapshot(g,need);
+   cacheSet(key,{cov:need,els:els2},els2.length?0:600000);
+   return {els:els2,snapshot:true};
+  }
+  throw e;
+ }
+}
+function ovpEndpoints(lat,lng){
+ var list=OVP_GLOBAL.slice();
+ OVP_REGIONAL.forEach(function(r){if(lat>=r.s&&lat<=r.n&&lng>=r.w&&lng<=r.e)list.unshift(r.url);});
+ return list;
+}
+function ovpTry(url,q){
+ return new Promise(function(resolve,reject){
+  var ctl=new AbortController();
+  var to=setTimeout(function(){ctl.abort();},25000);
+  fetch(url,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ctl.signal})
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+  .then(function(jj){clearTimeout(to);if(!jj||!jj.elements)throw new Error("bad");var ts=jj.osm3s&&jj.osm3s.timestamp_osm_base,ok=typeof ts==="string"&&/^20\d\d-\d\d-\d\dT\d\d:\d\d/.test(ts),dt=ok?Date.parse(ts):NaN;if(!ok||!(dt>0)||Math.abs(Date.now()-dt)>7*864e5)throw new Error("stale");resolve(jj);})
+  .catch(function(e){clearTimeout(to);reject(e);});
  });
- var els=(j.elements||[]).map(normEl).filter(Boolean);
- cacheSet(key,{cov:need,els:els},els.length?0:600000);
- return {els:els,fromCache:false};
+}
+async function ovpLive(gLat,gLng,q){
+ var eps=ovpEndpoints(gLat,gLng),err=null;
+ for(var i=0;i<eps.length;i++){
+  try{return await ovpTry(eps[i],q);}catch(e){err=e;}
+ }
+ throw err||new Error("overpass");
+}
+/* لقطة OpenStreetMap لمساجد مصر، مخزنة على جهاز المستخدم بعد أول تحميل */
+async function egyptSnapshot(g,need){
+ if(!MQ._egP){
+  MQ._egP=new Promise(function(resolve,reject){
+   var c=cacheGet("egsnap-v1");
+   if(c){resolve(c);return;}
+   fetch("mosques-eg.json").then(function(r){if(!r.ok)throw new Error("snap");return r.json();})
+   .then(function(j){cacheSet("egsnap-v1",j,30*864e5);resolve(j);}).catch(reject);
+  });
+  MQ._egP.catch(function(){MQ._egP=null;});
+ }
+ var j=await MQ._egP;
+ return (j.elements||[]).map(normEl).filter(Boolean).filter(function(el){return hav(g[0],g[1],el.lat,el.lng)<=need+2;});
 }
 function normEl(el){
  var lat=el.lat!=null?el.lat:(el.center&&el.center.lat),lng=el.lon!=null?el.lon:(el.center&&el.center.lon);
@@ -131,7 +168,8 @@ async function loadMosques(){
   MQ.list=out.els.map(function(el){el.d=hav(MQ.lat,MQ.lng,el.lat,el.lng);return el;})
    .filter(function(el){return el.d<=MQ.radius+0.05;})
    .sort(function(a,b){return a.d-b.d;});
-  MQ.err=MQ.list.length?"":"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.";
+  if(out.snapshot)MQ.note="تعذّر الوصول لخوادم الخرائط الآن — تُعرض بيانات OpenStreetMap المحفوظة مسبقًا لمصر (آخر تحديث ٣٠ نوفمبر ٢٠٢٦)، وقد لا تشمل كل المساجد.";
+  MQ.err=MQ.list.length?"":(out.snapshot?"لا توجد مساجد في البيانات المحفوظة مسبقًا ضمن هذا النطاق. جرّب نطاقًا أوسع، أو أعد المحاولة لاحقًا.":"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.");
  }catch(e){
   var g2=gridOf(MQ.lat,MQ.lng),st=cacheGet(g2[0]+","+g2[1],true);
   if(st&&st.els&&st.els.length){
