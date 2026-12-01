@@ -12,10 +12,13 @@
   let lastSig="",busy=false,chDone={};
   const chFor=()=>{const k=ST.alarm&&ST.alarm.adhan;return SND[k]?"adhan_"+k:"adhan_beep";};
   function wanted(){
-    const out=[];if(!ST.alarm||!ST.alarm.on)return out;
+    const out=[];
     const L=curLoc();
+    const ak=ST.ak&&ST.ak.rem;
     for(let d=0;d<DAYS;d++){
-      const parts=localParts(Date.now()+d*864e5,L.tz),tm=dayTimes(parts);
+      const parts=localParts(Date.now()+d*864e5,L.tz);
+      if(ST.alarm&&ST.alarm.on){
+      const tm=dayTimes(parts);
       for(const k of FIVE){
         if(!ST.alarm.per[k]||isNaN(tm[k]))continue;
         const at=tm[k];
@@ -24,6 +27,19 @@
       }
       const h=ST.hifz;
       if(h&&h.remind&&h.remind.on&&tm[h.remind.after]){const at=tm[h.remind.after]+h.remind.min*6e4;if(at>Date.now()+5e3)out.push({at:at,title:"وقت الحفظ",body:"جلسة الحفظ والمراجعة اليوم",key:"hifz"});}
+      }
+      if(ak&&ak.on){
+        const defs=[["morning","أذكار الصباح","حان وقت ورد الصباح"],["evening","أذكار المساء","حان وقت ورد المساء"],["sleep","أذكار النوم","قبل أن تنامي: أذكار النوم"]];
+        if(ak.leftoverOn)defs.push(["leftover","ورد اليوم","جولة هادئة على أوراد اليوم: أكملتِ أم بقي شيء؟"]);
+        for(const df of defs){
+          const tv=ak[df[0]];if(!tv)continue;
+          const hm2=String(tv).split(":");const hh=+hm2[0],mm=+hm2[1];
+          if(isNaN(hh)||isNaN(mm))continue;
+          const off=tzOffset(L.tz,parts.year,parts.month,parts.day);
+          const at=Date.UTC(parts.year,parts.month-1,parts.day)+(hh+mm/60-off)*36e5;
+          if(at>Date.now()+5e3)out.push({at:at,title:df[1],body:df[2],key:"ak_"+df[0],plain:1});
+        }
+      }
     }
     out.sort((a,b)=>a.at-b.at);
     const res=out.slice(0,MAXN-1);

@@ -108,6 +108,7 @@ function pageHome(q){AK();
  +'<div class="ak-grid">'
  +'<a class="ak-cat" href="#/adhkar/gen"><h3>🧭 مولّد الورد الذكي</h3><p class="d">كوّني وردك اليومي حسب وقتك</p></a>'
  +'<a class="ak-cat" href="#/adhkar/occ"><h3>🌿 أذكار حسب المناسبة</h3><p class="d">ذكر مناسب لكل موقف</p></a>'
+ +'<a class="ak-cat" href="#/adhkar/rem"><h3>⏰ التذكيرات</h3><p class="d">مواعيد أورادك اليومية</p></a>'
  +'</div>'
  +'<div class="ak-grid">'+D.cats.map(function(c){var arr=D.items[c.k]||[],d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
    var p2=arr.length?Math.round(d2/arr.length*100):0;
@@ -411,10 +412,46 @@ function pageGen(){AK();if(!GEN.sel)genBuild();
   GEN.sel.forEach(function(e){if(e.c!==(e.it.c||1))a.tgt[e.it.id]=e.c;});
   save();toast("حُفظ «"+nm2+"» في قوائمك");location.hash="#/adhkar/list/"+encodeURIComponent(nm2);};}
 
+/* ====== التذكيرات الذكية ====== */
+function REM(){var a=AK();if(!a.rem||typeof a.rem!=="object")a.rem={on:false,morning:"06:00",evening:"16:30",sleep:"22:00",leftoverOn:false,leftover:"21:00"};return a.rem;}
+function pageRem(){var r=REM();
+ function rowTime(lbl,key){return '<div class="row sp" style="padding:8px 0"><span>'+lbl+'</span><input type="time" id="akrt_'+key+'" value="'+esc(r[key]||"")+'" style="font-family:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)"></div>';}
+ var html='<button class="ak-back" id="akback">← الأذكار</button><h1>تذكيرات الأذكار</h1>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">تفعيل التذكيرات</h2><label class="sw"><input type="checkbox" id="akron"'+(r.on?" checked":"")+'><i></i></label></div>'
+ +'<p class="muted" style="margin:8px 0 0">في التطبيق تصلك التذكيرات كإشعارات نظام في وقتها ولو كان التطبيق مغلقًا. في المتصفح تصل وأنتِ داخل الموقع.</p></div>'
+ +'<div class="card"><h2 style="margin:0 0 6px">مواعيد الأوراد</h2>'
+ +rowTime('أذكار الصباح','morning')+rowTime('أذكار المساء','evening')+rowTime('أذكار النوم','sleep')+'</div>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">تذكير بما لم يكتمل</h2><label class="sw"><input type="checkbox" id="akrlo"'+(r.leftoverOn?" checked":"")+'><i></i></label></div>'
+ +'<p class="muted" style="margin:6px 0 6px">رسالة لطيفة آخر اليوم تجولين فيها على أورادك.</p>'
+ +'<div class="row sp" style="padding:8px 0"><span>وقت التذكير</span><input type="time" id="akrt_leftover" value="'+esc(r.leftover||"")+'" style="font-family:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)"></div></div>';
+ view.innerHTML=html;
+ $("#akback").onclick=function(){location.hash="#/adhkar";};
+ $("#akron").onchange=function(e){var rr=REM();rr.on=e.target.checked;save();
+  if(rr.on&&"Notification"in window&&Notification.permission==="default"){try{Notification.requestPermission();}catch(_){}}
+  if(rr.on&&window.__appBridge&&window.__appBridge.sync)window.__appBridge.sync(true);
+  toast(rr.on?"فعّلنا التذكيرات":"أوقفنا التذكيرات");};
+ $("#akrlo").onchange=function(e){REM().leftoverOn=e.target.checked;save();};
+ ['morning','evening','sleep','leftover'].forEach(function(k){var el=$("#akrt_"+k);if(el)el.onchange=function(){REM()[k]=el.value;save();if(window.__appBridge&&window.__appBridge.sync)window.__appBridge.sync(true);toast("حُفظ الوقت");};});}
+/* منبّه المتصفح: يعمل والموقع مفتوح */
+var remFired={};
+setInterval(function(){try{
+ var r=ST.ak&&ST.ak.rem;if(!r||!r.on)return;
+ if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())return;
+ var nw=new Date(),hm2=String(nw.getHours()).padStart(2,'0')+":"+String(nw.getMinutes()).padStart(2,'0'),td=todayKey();
+ var defs=[["morning","أذكار الصباح","حان وقت ورد الصباح"],["evening","أذكار المساء","حان وقت ورد المساء"],["sleep","أذكار النوم","قبل أن تنامي: أذكار النوم"]];
+ if(r.leftoverOn)defs.push(["leftover","ورد اليوم","جولة هادئة على أوراد اليوم: أكملتِ أم بقي شيء؟"]);
+ defs.forEach(function(df){
+  if(r[df[0]]!==hm2||remFired[df[0]+td])return;
+  remFired[df[0]+td]=1;
+  if("Notification"in window&&Notification.permission==="granted"){try{notify(df[1],df[2]);}catch(e){toast(df[2]);}}
+  else toast(df[1]+": "+df[2]);});
+}catch(e){}},30000);
+
 /* ====== التوجيه ====== */
 window.pgAdhkar=function(p){p=p||[];AK();stopAudio();var r=p[0]||"";
  if(r==="cal")return pageCal();
  if(r==="dash")return pageDash();
+ if(r==="rem")return pageRem();
  if(r==="occ"&&p[1]!==undefined)return pageOccList(+p[1]);
  if(r==="occ")return pageOcc();
  if(r==="gen")return pageGen();
