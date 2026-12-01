@@ -36,7 +36,7 @@ var curAudio=null,curAudioBtn=null;
 function stopAudio(){if(curAudio){try{curAudio.pause();}catch(e){}curAudio=null;if(curAudioBtn)curAudioBtn.textContent="▶ استماع";curAudioBtn=null;}}
 function playAudio(url,btn){if(curAudio&&curAudio.src===url){stopAudio();return;}stopAudio();var a=new Audio(url);curAudio=a;curAudioBtn=btn;btn.textContent="⏸ إيقاف";a.onended=function(){stopAudio();};a.onerror=function(){stopAudio();toast("تعذر تشغيل الصوت الآن");};a.play().catch(function(){stopAudio();toast("تعذر تشغيل الصوت الآن");});}
 /* صوت الأدعية القرآنية من قارئ المستخدم المفضل */
-function normQ(s){return String(s||"").replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/\s+/g," ").trim();}
+function normQ(s){return String(s||"").replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/\s+/g," ").trim();}
 function quranAud(it){if(it._cat!=="quran")return null;
  var m2=String(it.r||"").match(/سُورَةُ\s+(.+?)\s+(\d+)(?:-(\d+))?\s*$/);if(!m2)return null;
  var nm2=normQ(m2[1]),si=-1;
