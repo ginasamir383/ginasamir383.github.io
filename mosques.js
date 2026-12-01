@@ -142,7 +142,7 @@ function mosqueCard(el){
  return '<div class="card mq-item" data-id="'+esc(el.id)+'">'
  +'<div class="row sp"><b>'+(el.name?esc(el.name):'مسجد <span class="muted" style="font-weight:400">(بدون اسم موثق)</span>')+'</b><span class="pill">'+fmtD(el.d)+'</span></div>'
  +(addr?'<p class="muted" style="margin:4px 0 0">'+esc(addr)+'</p>':'')
- +'<div class="row" style="margin-top:8px;gap:6px"><button class="btn soft sm" data-mqdet="'+esc(el.id)+'">التفاصيل</button></div></div>';
+ +'<div class="row" style="margin-top:8px;gap:6px"><button class="btn soft sm" data-mqdet="'+esc(el.id)+'">التفاصيل</button><button class="btn soft sm" data-mqfav="'+esc(el.id)+'" title="حفظ في المفضلة">'+(favIs(el.id)?"★":"☆")+'</button></div></div>';
 }
 function radiusChips(){
  return RADII.map(function(r){return '<button class="ak-chip'+(MQ.radius===r[0]?" main":"")+'" data-r="'+r[0]+'">'+r[1]+'</button>';}).join("");
@@ -157,11 +157,12 @@ function render(){
   +'</div>';
  if(MQ.lat!=null){
   h+='<div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">'+radiusChips()+'</div>';
-  h+='<div class="tabs" style="display:flex;gap:6px;margin-bottom:10px"><button data-md="list" class="'+(MQ.mode==="list"?"on":"")+'">القائمة</button><button data-md="map" class="'+(MQ.mode==="map"?"on":"")+'">الخريطة</button></div>';
+  h+='<div class="tabs" style="display:flex;gap:6px;margin-bottom:10px"><button data-md="list" class="'+(MQ.mode==="list"?"on":"")+'">القائمة</button><button data-md="map" class="'+(MQ.mode==="map"?"on":"")+'">الخريطة</button><button data-md="fav" class="'+(MQ.mode==="fav"?"on":"")+'">المفضلة</button></div>';
   if(MQ.loading){h+='<div class="card"><p class="muted" style="margin:0">جارٍ البحث عن المساجد القريبة…</p></div>';}
+  else if(MQ.mode==="fav"){h+=favView();}
   else if(MQ.err){h+='<div class="card"><p class="muted" style="margin:0">'+esc(MQ.err)+'</p></div>';}
   else if(MQ.mode==="map"){h+='<div id="mqmap" style="height:60vh;border-radius:18px;border:1px solid var(--line);overflow:hidden"></div><div id="mqmapnote"></div>';}
-  else{h+=MQ.list.map(mosqueCard).join("");}
+  else{h+=MQ.list.map(mosqueCard).join("");h+='<div class="card" style="text-align:center"><div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap"><button class="btn soft sm" id="mqassist">اسأل مساعد المساجد</button><button class="btn soft sm" id="mqsuggest">الإبلاغ أو اقتراح مسجد</button></div></div>';}
  }
  view.innerHTML=h;
  qs("#mqback").onclick=function(){location.hash="#/more";};
@@ -171,6 +172,11 @@ function render(){
  qsa("[data-r]",view).forEach(function(b){b.onclick=function(){MQ.radius=+b.dataset.r;if(MQ.lat!=null)loadMosques();else render();};});
  qsa("[data-md]",view).forEach(function(b){b.onclick=function(){MQ.mode=b.dataset.md;render();};});
  qsa("[data-mqdet]",view).forEach(function(b){b.onclick=function(){showDetail(b.dataset.mqdet);};});
+ qsa("[data-mqfav]",view).forEach(function(b){b.onclick=function(){favToggle(b.dataset.mqfav);};});
+ qsa("[data-mqopen]",view).forEach(function(b){b.onclick=function(){openSaved(b.dataset.mqopen);};});
+ var cr=qs("#mqclearrec");if(cr)cr.onclick=function(){try{localStorage.removeItem("wird.mq.recent");}catch(e){}render();};
+ var as=qs("#mqassist");if(as)as.onclick=assistantModal;
+ var sg=qs("#mqsuggest");if(sg)sg.onclick=function(){reportModal(null);};
  if(MQ.mode==="map"&&MQ.lat!=null&&!MQ.loading&&!MQ.err)renderMap();
 }
 
@@ -198,11 +204,15 @@ async function renderMap(){
 
 /* ---------- التفاصيل ---------- */
 function showDetail(id){
- var m=MQ.list.find(function(x){return x.id===id;});if(!m)return;
- var t=m.tags,rows=[];
+ var m=MQ.list.find(function(x){return x.id===id;})||favGet().find(function(x){return x.id===id;})||recGet().find(function(x){return x.id===id;});
+ if(m)showDetailObj(m);
+}
+function showDetailObj(m){
+ recPush(m);
+ var t=m.tags||{},rows=[];
  function row(k,v){if(v)rows.push('<div class="row sp" style="border-bottom:1px solid var(--line);padding:6px 0"><span class="muted">'+k+'</span><b style="text-align:end">'+v+'</b></div>');}
  row("الاسم",m.name?esc(m.name):"غير موثق");
- row("المسافة",fmtD(m.d));
+ if(m.d!=null)row("المسافة",fmtD(m.d));
  row("العنوان",t["addr:full"]||[t["addr:street"],t["addr:district"],t["addr:city"]].filter(Boolean).map(esc).join("، ")||null);
  row("الهاتف",t.phone?esc(t.phone):null);
  row("الموقع الإلكتروني",t.website?'<a href="'+esc(t.website)+'" target="_blank" rel="noopener">رابط</a>':null);
@@ -210,8 +220,215 @@ function showDetail(id){
  row("مصلى للنساء",t.female==="yes"?"موثق في الخريطة":t.female==="no"?"لا يوجد حسب الخريطة":null);
  row("دورات مياه",t.toilets==="yes"?"موثق في الخريطة":null);
  row("دخول كراسي متحركة",t.wheelchair==="yes"?"موثق في الخريطة":null);
- if(!rows.length)rows.push('<p class="muted">لا تفاصيل موثقة لهذا المسجد في OpenStreetMap بعد.</p>');
- modal('<h3>'+(m.name?esc(m.name):"مسجد")+'</h3>'+rows.join("")+'<p class="muted" style="font-size:12px;margin-top:8px">المصدر: OpenStreetMap — تُعرض المرافق فقط عند توثيقها.</p>');
+ var acts='<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">'
+ +'<button class="btn sm" id="mqRoute">الاتجاهات</button>'
+ +'<button class="btn soft sm" id="mqFav">'+(favIs(m.id)?"★ في المفضلة":"☆ حفظ")+'</button>'
+ +'<button class="btn soft sm" id="mqShare">مشاركة</button>'
+ +'<button class="btn soft sm" id="mqCopy">نسخ الموقع</button>'
+ +'<button class="btn soft sm" id="mqRep">الإبلاغ عن خطأ</button></div>';
+ var md=modal('<h3>'+(m.name?esc(m.name):"مسجد")+'</h3>'+rows.join("")+acts+'<p class="muted" style="font-size:12px;margin-top:8px">المصدر: OpenStreetMap — تُعرض المرافق فقط عند توثيقها.</p>');
+ qs("#mqRoute",md).onclick=function(){md.close();routeModal(m);};
+ qs("#mqFav",md).onclick=function(){md.close();favToggle(m.id,m);};
+ qs("#mqShare",md).onclick=function(){shareMosque(m);};
+ qs("#mqCopy",md).onclick=function(){copyMosque(m);};
+ qs("#mqRep",md).onclick=function(){md.close();reportModal(m);};
+}
+
+/* ---------- المفضلة والأخيرة (محليًا على الجهاز فقط) ---------- */
+function favGet(){try{return JSON.parse(localStorage.getItem("wird.mq.fav")||"[]");}catch(e){return [];}}
+function favSet(a){try{localStorage.setItem("wird.mq.fav",JSON.stringify(a.slice(0,50)));}catch(e){}}
+function favIs(id){return favGet().some(function(x){return x.id===id;});}
+function favToggle(id,obj){var a=favGet(),i=a.findIndex(function(x){return x.id===id;});
+ if(i>=0){a.splice(i,1);toast("أُزيل من المفضلة.");}
+ else{var m=obj||MQ.list.find(function(x){return x.id===id;})||recGet().find(function(x){return x.id===id;});
+  if(!m)return;a.unshift({id:m.id,name:m.name,lat:m.lat,lng:m.lng,tags:m.tags,at:Date.now()});toast("حُفظ في المفضلة.");}
+ favSet(a);render();}
+function recGet(){try{return JSON.parse(localStorage.getItem("wird.mq.recent")||"[]");}catch(e){return [];}}
+function recPush(m){try{var a=recGet().filter(function(x){return x.id!==m.id;});a.unshift({id:m.id,name:m.name,lat:m.lat,lng:m.lng,tags:m.tags,at:Date.now()});localStorage.setItem("wird.mq.recent",JSON.stringify(a.slice(0,8)));}catch(e){}}
+function openSaved(id){var m=favGet().find(function(x){return x.id===id;})||recGet().find(function(x){return x.id===id;});if(m)showDetailObj(m);}
+function savedCard(m){
+ var d=(MQ.lat!=null)?hav(MQ.lat,MQ.lng,m.lat,m.lng):null;
+ return '<div class="card mq-item"><div class="row sp"><b>'+(m.name?esc(m.name):'مسجد <span class="muted" style="font-weight:400">(بدون اسم موثق)</span>')+'</b>'+(d!=null?'<span class="pill">'+fmtD(d)+'</span>':'')+'</div>'
+ +'<div class="row" style="margin-top:8px;gap:6px"><button class="btn soft sm" data-mqopen="'+esc(m.id)+'">التفاصيل</button><button class="btn soft sm" data-mqfav="'+esc(m.id)+'">'+(favIs(m.id)?"★":"☆")+'</button></div></div>';
+}
+function favView(){
+ var favs=favGet(),recs=recGet(),h="";
+ if(!favs.length&&!recs.length)return '<div class="card"><p class="muted" style="margin:0">لا مساجد محفوظة بعد. اضغط ☆ بجانب أي مسجد لحفظه هنا.</p></div>';
+ if(favs.length)h+='<h3 style="margin:6px 0">المفضلة</h3>'+favs.map(savedCard).join("");
+ if(recs.length)h+='<div class="row sp" style="margin-top:10px"><h3 style="margin:6px 0">شوهدت مؤخرًا</h3><button class="btn soft sm" id="mqclearrec">محو</button></div>'+recs.map(savedCard).join("");
+ return h;
+}
+
+/* ---------- مشاركة ونسخ ---------- */
+function mqPinUrl(m){return "https://www.openstreetmap.org/?mlat="+m.lat+"&mlon="+m.lng+"#map=18/"+m.lat+"/"+m.lng;}
+function copyText(txt,ok){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(ok);},function(){toast("تعذّر النسخ.");});}
+ else{var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(ok);}catch(e){toast("تعذّر النسخ.");}ta.remove();}
+}
+function shareMosque(m){
+ var url=mqPinUrl(m),txt=(m.name||"مسجد")+" — "+url;
+ if(navigator.share){navigator.share({title:m.name||"مسجد",text:txt,url:url}).catch(function(){});}
+ else copyText(txt,"نُسخ رابط المسجد.");
+}
+function copyMosque(m){
+ var t=m.tags||{},addr=t["addr:full"]||[t["addr:street"],t["addr:district"],t["addr:city"]].filter(Boolean).join("، ");
+ copyText((m.name||"مسجد")+(addr?" — "+addr:"")+"\n"+mqPinUrl(m),"نُسخ العنوان والموقع.");
+}
+
+/* ---------- الاتجاهات (OSRM عبر خوادم FOSSGIS) ---------- */
+function routeModal(m){
+ if(MQ.lat==null){modal('<h3>الاتجاهات</h3><p class="muted">حدد موقعك أولًا لحساب المسار.</p>');return;}
+ var mm=modal('<h3>الاتجاهات إلى '+(m.name?esc(m.name):"المسجد")+'</h3>'
+ +'<p class="muted" style="line-height:2;font-size:13px">لحساب المسار تُرسل إحداثيات نقطتي البداية والنهاية فقط إلى خدمة توجيه عامة (FOSSGIS/OSRM)، وقد تحتفظ الخدمة بسجلات فنية للطلبات وفق <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">سياستها</a>. لا يغادر موقعك الدقيق جهازك إلا بعد اختيارك وسيلة التنقل. «خرائط Google» يفتح الملاحة على جهازك دون إرسال موقعك من هنا.</p>'
+ +'<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-rt="foot">مشيًا</button><button class="btn sm" data-rt="car">بالسيارة</button><button class="btn sm" data-rt="bike">بالدراجة</button><button class="btn soft sm" id="mqGmaps">فتح في خرائط Google</button></div>'
+ +'<div id="mqRtOut" style="margin-top:10px"></div>');
+ qsa("[data-rt]",mm).forEach(function(b){b.onclick=function(){fetchRoute(m,b.dataset.rt,qs("#mqRtOut",mm));};});
+ qs("#mqGmaps",mm).onclick=function(){window.open("https://www.google.com/maps/dir/?api=1&destination="+m.lat+","+m.lng,"_blank","noopener");};
+}
+function fetchRoute(m,mode,out){
+ out.innerHTML='<p class="muted">جارٍ حساب المسار…</p>';
+ var url="https://routing.openstreetmap.de/routed-"+mode+"/route/v1/driving/"+MQ.lng+","+MQ.lat+";"+m.lng+","+m.lat+"?overview=false&steps=true";
+ fetch(url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){
+  var rt=j&&j.routes&&j.routes[0];if(!rt)throw new Error("no route");
+  var km=rt.distance/1000,min=Math.max(1,Math.round(rt.duration/60));
+  var steps=(rt.legs&&rt.legs[0]&&rt.legs[0].steps)||[];
+  var modeAr=mode==="foot"?"مشيًا":mode==="bike"?"بالدراجة":"بالسيارة";
+  var h='<div class="card" style="margin:0"><div class="row sp"><b>'+fmtD(km)+' '+modeAr+'</b><span class="pill">'+n(min)+' دقيقة تقريبًا</span></div>';
+  var txtSteps=steps.filter(function(s){return (s.maneuver&&s.maneuver.type)!=="arrive";});
+  if(txtSteps.length)h+='<ol style="margin:8px 18px 0;padding:0;line-height:2">'+txtSteps.map(function(s){return '<li>'+esc(stepAr(s))+'</li>';}).join("")+'</ol>';
+  h+='<p class="muted" style="font-size:12px;margin:8px 0 0">مسافة ووقت تقديريان محسوبان من بيانات الطرق الفعلية (OSRM/FOSSGIS) — قد يختلف الواقع.</p></div>';
+  out.innerHTML=h;
+ }).catch(function(e){out.innerHTML='<p class="muted">تعذّر حساب المسار الآن. جرّب «فتح في خرائط Google».</p>';});
+}
+function stepAr(s){
+ var mv=s.maneuver||{},ty=mv.type,mo=mv.modifier||"",nm=s.name||"";
+ var dir={"left":"يسارًا","right":"يمينًا","slight left":"قليلًا إلى اليسار","slight right":"قليلًا إلى اليمين","sharp left":"بشدة إلى اليسار","sharp right":"بشدة إلى اليمين","uturn":"استدر وعد","straight":"مباشرة"}[mo]||"";
+ switch(ty){
+  case "depart":return "ابدأ"+(nm?(" في "+nm):"");
+  case "arrive":return "تصل إلى وجهتك";
+  case "turn":case "end of road":case "fork":return (dir?("اتجه "+dir):"اتبع الطريق")+(nm?(" إلى "+nm):"");
+  case "new name":case "continue":return "تابع"+(dir?(" "+dir):"")+(nm?(" في "+nm):"");
+  case "roundabout":case "rotary":return "ادخل الدوار ثم اخرج"+(nm?(" نحو "+nm):"");
+  case "merge":return "اندمج"+(dir?(" "+dir):"");
+  case "on ramp":case "off ramp":return "اسلك المنحدر"+(dir?(" "+dir):"");
+  default:return (dir?("اتجه "+dir):"تابع")+(nm?(" إلى "+nm):"");
+ }
+}
+
+/* ---------- مساعد المساجد: إجابات من البيانات الموثقة فقط ---------- */
+var MQ_QS=[
+ ["near","ما أقرب مسجد إليّ؟"],
+ ["walk","أقرب مسجد مشيًا، كم يستغرق؟"],
+ ["open","ما أقرب مسجد مفتوح الآن؟"],
+ ["women","مسجد به مصلى للنساء؟"],
+ ["toilets","مسجد به دورات مياه؟"],
+ ["wudu","مسجد به مكان وضوء؟"],
+ ["lessons","مسجد به دروس علم؟"]
+];
+function mBtn(m){return '<button class="btn soft sm" data-ans="'+esc(m.id)+'" style="margin:4px 4px 0 0">'+(m.name?esc(m.name):"مسجد")+' ('+fmtD(m.d)+')</button>';}
+function bindAns(out){qsa("[data-ans]",out).forEach(function(b){b.onclick=function(){showDetail(b.dataset.ans);};});}
+function assistantModal(){
+ if(MQ.lat==null||(!MQ.list.length&&!MQ.err)){modal('<h3>مساعد المساجد</h3><p class="muted">حدد موقعك وانتظر تحميل القائمة أولًا.</p>');return;}
+ var mm=modal('<h3>مساعد المساجد</h3><p class="muted" style="font-size:13px;line-height:2">يجيب فقط من بيانات OpenStreetMap الموثقة لهذه المنطقة، ويوضح حدودها بدل التخمين.</p><div style="display:flex;flex-wrap:wrap;gap:6px">'+MQ_QS.map(function(q){return '<button class="ak-chip" data-q="'+q[0]+'">'+q[1]+'</button>';}).join("")+'</div><div id="mqAns" style="margin-top:10px"></div>');
+ qsa("[data-q]",mm).forEach(function(b){b.onclick=function(){answerQ(b.dataset.q,qs("#mqAns",mm));};});
+}
+function answerQ(k,out){
+ var L=MQ.list,h="";
+ if(k==="near"){
+  if(!L.length)h='<p class="muted">لا مساجد موثقة ضمن النطاق الحالي. وسّع النطاق من الأزرار أعلى الصفحة.</p>';
+  else{var m=L[0];h='<p style="line-height:2">أقرب مسجد إليك حسب البيانات: <b>'+(m.name?esc(m.name):"مسجد غير مسمى موثق")+'</b> على بعد '+fmtD(m.d)+'.</p>'+mBtn(m);}
+ }
+ else if(k==="women"||k==="toilets"){
+  var tag=k==="women"?"female":"toilets",label=k==="women"?"مصلى نساء":"دورات مياه";
+  var a=L.filter(function(m){return (m.tags||{})[tag]==="yes";});
+  h=a.length?('<p style="line-height:2">مساجد موثق في الخريطة أن بها '+label+':</p>'+a.slice(0,5).map(mBtn).join(" "))
+   :'<p class="muted" style="line-height:2">لا يوجد في القائمة مسجد موثق في OpenStreetMap أن به '+label+'. هذا لا ينفي وجوده — البيانات التطوعية غير مكتملة.</p>';
+ }
+ else if(k==="wudu"||k==="lessons"){
+  var what=k==="wudu"?"أماكن الوضوء":"دروس العلم";
+  h='<p class="muted" style="line-height:2">بيانات OpenStreetMap لا توثق '+what+' لهذه المنطقة، فلا أستطيع الجزم.</p>';
+  if(L.length)h+='<p style="line-height:2">أقرب مسجد إليك يمكنك سؤال أهله:</p>'+mBtn(L[0]);
+ }
+ else if(k==="open"){
+  var a=L.filter(function(m){var oh=(m.tags||{}).opening_hours;return oh&&ohOpen(oh);});
+  var unk=L.filter(function(m){return !(m.tags||{}).opening_hours;}).length;
+  h=a.length?('<p style="line-height:2">مساجد موثق في بياناتها أنها مفتوحة الآن:</p>'+a.slice(0,5).map(mBtn).join(" "))
+   :'<p class="muted" style="line-height:2">لا يوجد في القائمة مسجد موثق بمواعيد عمل تؤكد أنه مفتوح الآن.</p>';
+  if(unk)h+='<p class="muted" style="font-size:12px;line-height:2">'+n(unk)+' من '+n(L.length)+' مسجدًا في القائمة بلا مواعيد عمل موثقة، فلا يمكن الجزم بحالتها.</p>';
+ }
+ else if(k==="walk"){
+  if(!L.length){out.innerHTML='<p class="muted">لا مساجد موثقة ضمن النطاق الحالي.</p>';return;}
+  var m=L[0];
+  out.innerHTML='<p class="muted">جارٍ حساب زمن المشي الفعلي…</p>';
+  fetch("https://routing.openstreetmap.de/routed-foot/route/v1/driving/"+MQ.lng+","+MQ.lat+";"+m.lng+","+m.lat+"?overview=false")
+   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+   .then(function(j){
+    var rt=j&&j.routes&&j.routes[0];if(!rt)throw new Error("no route");
+    out.innerHTML='<p style="line-height:2">أقرب مسجد مشيًا: <b>'+(m.name?esc(m.name):"مسجد غير مسمى موثق")+'</b> — '+fmtD(rt.distance/1000)+' سيرًا، نحو '+n(Math.max(1,Math.round(rt.duration/60)))+' دقيقة <span class="muted">(تقديري من بيانات الطرق الفعلية)</span>.</p>'+mBtn(m);
+    bindAns(out);
+   })
+   .catch(function(e){out.innerHTML='<p class="muted">تعذّر حساب زمن المشي الآن. أقرب مسجد خطًا مستقيمًا: '+(m.name?esc(m.name):"مسجد")+' ('+fmtD(m.d)+').</p>';bindAns(out);});
+  return;
+ }
+ out.innerHTML=h;bindAns(out);
+}
+/* قراءة محافظة لمواعيد OSM: 24/7 أو نطاق يومي بسيط مع أيام اختيارية */
+var OH_DAYS=["Su","Mo","Tu","We","Th","Fr","Sa"];
+function ohOpen(oh){
+ oh=String(oh).trim();
+ if(/24\s*\/\s*7/.test(oh))return true;
+ var m=oh.match(/^(?:([A-Za-z,\-]+)\s+)?(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
+ if(!m)return false;
+ if(m[1]){
+  var today=OH_DAYS[new Date().getDay()],toks=m[1].split(","),ok=false;
+  for(var i=0;i<toks.length;i++){
+   var tk=toks[i];
+   if(tk.indexOf("-")>=0){var ab=tk.split("-"),a=OH_DAYS.indexOf(ab[0]),b=OH_DAYS.indexOf(ab[1]),t=OH_DAYS.indexOf(today);
+    if(a>=0&&b>=0&&((a<=b&&t>=a&&t<=b)||(a>b&&(t>=a||t<=b))))ok=true;}
+   else if(tk===today)ok=true;
+  }
+  if(!ok)return false;
+ }
+ var now=new Date(),mins=now.getHours()*60+now.getMinutes();
+ var from=(+m[2])*60+(+m[3]),to=(+m[4])*60+(+m[5]);
+ return from<=to?(mins>=from&&mins<to):(mins>=from||mins<to);
+}
+
+/* ---------- الإبلاغ وتحديث البيانات (مراجعة يدوية قبل الاعتماد) ---------- */
+var MQ_REP_TYPES=[["wrong","موقع خاطئ"],["closed","مغلق أو غير موجود"],["new","اقتراح مسجد جديد"],["fac","تحديث مرافق"],["contact","تصحيح هاتف أو عنوان"]];
+function reportModal(m){
+ var mm=modal('<h3>الإبلاغ وتحديث البيانات</h3>'
+ +'<p class="muted" style="font-size:13px;line-height:2">تُراجع البلاغات يدويًا قبل أي اعتماد ولا يُنشر شيء تلقائيًا. البيانات الأصلية مصدرها OpenStreetMap، ويمكنك تحسينها هناك مباشرة أيضًا.</p>'
+ +(m?'<p style="margin:4px 0"><b>'+(m.name?esc(m.name):"مسجد")+'</b></p>':'')
+ +'<div style="display:flex;flex-wrap:wrap;gap:6px">'+MQ_REP_TYPES.map(function(t,i){return '<button class="ak-chip'+(i===0?" main":"")+'" data-rt2="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div>'
+ +'<textarea id="mqRepTxt" rows="3" style="width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="اكتب التفاصيل هنا…"></textarea>'
+ +'<div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" id="mqRepSend" style="flex:1">إرسال للمراجعة</button></div>'
+ +'<div id="mqRepOut" style="margin-top:8px"></div>');
+ var kind=MQ_REP_TYPES[0][0];
+ qsa("[data-rt2]",mm).forEach(function(b){b.onclick=function(){kind=b.dataset.rt2;qsa("[data-rt2]",mm).forEach(function(x){x.classList.remove("main");});b.classList.add("main");};});
+ qs("#mqRepSend",mm).onclick=function(){
+  var txt=qs("#mqRepTxt",mm).value.trim(),out=qs("#mqRepOut",mm);
+  if(!txt){out.innerHTML='<p class="muted">اكتب التفاصيل أولًا.</p>';return;}
+  var rec={kind:kind,text:txt,mosqueId:m?m.id:null,mosqueName:m?(m.name||null):null,lat:m?m.lat:(MQ.lat||null),lng:m?m.lng:(MQ.lng||null),area:MQ.label||null,at:Date.now(),status:"pending"};
+  submitReport(rec,out);
+ };
+}
+function submitReport(rec,out){
+ var FB=window.__wirdFB,u=FB&&FB.ok&&FB.ok()?FB.user():null;
+ if(!u){
+  out.innerHTML='<p class="muted" style="line-height:2">الإرسال يحتاج تسجيل الدخول حتى يمكن التحقق من البلاغ ومتابعته.</p><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" id="mqRepSignin">تسجيل الدخول</button><button class="btn soft sm" id="mqRepCopy">نسخ نص البلاغ</button></div>';
+  var si=qs("#mqRepSignin",out);if(si)si.onclick=function(){try{FB.signin();}catch(e){}};
+  var cp=qs("#mqRepCopy",out);if(cp)cp.onclick=function(){copyText("["+rec.kind+"] "+(rec.mosqueName||"مسجد جديد")+" ("+(rec.lat||"")+","+(rec.lng||"")+")\n"+rec.text,"نُسخ نص البلاغ.");};
+  return;
+ }
+ out.innerHTML='<p class="muted">جارٍ الإرسال…</p>';
+ rec.uid=u.uid;
+ var id="mq"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ FB.setDoc(FB.doc(FB.db(),"mqreports",id),rec).then(function(){
+  out.innerHTML='<p style="line-height:2">أُرسل بلاغك للمراجعة. شكرًا لك.</p>';
+ }).catch(function(e){
+  out.innerHTML='<p class="muted" style="line-height:2">تعذّر الإرسال الآن. جرّب بعد قليل.</p>';
+ });
 }
 
 /* ---------- نقطة الدخول ---------- */
