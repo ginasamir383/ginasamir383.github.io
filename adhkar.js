@@ -122,7 +122,7 @@ function dkCard(it,opts){opts=opts||{};var c=Math.min(cnt(it),tgt(it)),done=isDo
    +(tgt(it)>3?'<button class="ak-chip" data-bump="'+it.id+'" data-k="10">+١٠</button>':""))
  +(c>0?'<button class="ak-chip" data-undo="'+it.id+'" title="تراجع">−</button>':"")
  +'<button class="ak-chip" data-focus="'+it.id+'" title="وضع التركيز">⛶</button>'
- +'<button class="ak-chip" data-vt="'+it.id+'" title="تدريب الصوت">🎤</button>'
+ +'<button class="ak-chip" data-vt="'+it.id+'" title="قولها بصوتك">🎤</button>'
  +'</div></div>';
  return h;}
 function bindCards(root){$$(root+" [data-open]").forEach(function(el){el.onclick=function(){location.hash="#/adhkar/i/"+el.dataset.open;};});
@@ -255,7 +255,7 @@ function renderReadCard(k,idx,anim){var deck=akDeck(k);if(!deck.length)return;
  +(lastSlide&&c>0?'<button class="ak-chip" id="akrundo">− تراجع</button>':"")
  +(lastSlide&&tgt(it)>3&&!done?'<button class="ak-chip" id="akr10">+١٠</button>':"")
  +'<button class="ak-chip" id="akrfoc" title="وضع التركيز">⛶ تركيز</button>'
- +'<button class="ak-chip" id="akrvt" title="تدريب الصوت">🎤 تدريب</button>'
+ +'<button class="ak-chip" id="akrvt" title="قول الذكر بصوتك">🎤 قولها بصوتك</button>'
  +'</div></div>';
  box.innerHTML=h;
  var card=box.firstChild;
@@ -334,7 +334,7 @@ function pageItem(it){AK();var c=Math.min(cnt(it),tgt(it)),done=isDone(it);
  +'<button class="ak-chip" id="akt-">−</button><b>'+n(tgt(it))+'</b><button class="ak-chip" id="akt+">+</button></div>'
  +'<div class="ak-actions">'
  +(itemAudUrls(it).length?'<button class="ak-icbtn" id="akaud">▶ استماع</button>':"")
- +'<button class="ak-icbtn" id="akvt">🎤 تدريب الصوت</button>'
+ +'<button class="ak-icbtn" id="akvt">🎤 قولها بصوتك</button>'
  +'<button class="ak-icbtn" id="akcopy">⧉ نسخ</button>'
  +'<button class="ak-icbtn" id="akshare">↗ مشاركة</button>'
  +'<button class="ak-icbtn" id="akimg">▦ مشاركة كصورة</button>'
@@ -471,7 +471,7 @@ function openFocus(it){if(!it)return;stopAudio();var old=document.getElementById
  ov.innerHTML='<div class="hd"><span class="nm">'+esc(catName(it._cat))+'</span><button class="x" id="akx">✕</button></div>'
  +'<div class="mid"><div class="ftxt" id="akft"></div><div class="ring" id="akring"><div class="in"><span class="num" id="aknum"></span><span class="of" id="akof"></span></div></div></div>'
  +'<div class="ft"><button class="ak-fbtn" id="akundo">تراجع</button><button class="ak-fbtn" id="akzero">تصفير</button>'
- +'<button class="ak-fbtn" id="akvib"></button><button class="ak-fbtn" id="aksnd"></button><button class="ak-fbtn" id="akfvt">🎤 تدريب</button><button class="ak-fbtn" id="aknext">تخطي ←</button></div>';
+ +'<button class="ak-fbtn" id="akvib"></button><button class="ak-fbtn" id="aksnd"></button><button class="ak-fbtn" id="akfvt">🎤 قولها بصوتك</button><button class="ak-fbtn" id="aknext">تخطي ←</button></div>';
  document.body.appendChild(ov);document.body.style.overflow="hidden";
  renderFocus();
  $("#akx").onclick=closeFocus;
@@ -513,7 +513,7 @@ var OCC=[
  {t:"الوضوء",d:"ما يقال قبله وبعده",cat:"wudu"},
  {t:"الطعام والشراب",d:"آداب الأكل والشرب",cat:"food"},
  {t:"عند المطر والرعد",d:"أدعية الغيث وسماع الرعد",ids:["g19","g20","g21","g22","g23","g24","g25","g17"]},
- {t:"للمريض وعيادته",d:"الرقية والدعاء بالشفاء",ids:["rq2","rq3","rq7","g6","rq1"]},
+ {t:"للمريض وعيادته",d:"الرقية والدعاء بالشفاء",ids:["rq2","rq3","rq7","rq7b","g6","rq1"]},
  {t:"الرقية الشرعية",d:"الرقى الثابتة كاملة",cat:"ruqyah"},
  {t:"ثوب جديد",d:"دعاء اللباس",ids:["g1","g2","g3","g73","g4"]},
  {t:"للمتزوج",d:"التهنئة ودعاء البركة",ids:["g27","g28","g29"]},
