@@ -572,7 +572,7 @@ function openVT(it){
 
 /* ====== الذكر الجماعي ===== */
 function FB(){return (window.__wirdFB&&window.__wirdFB.ok())?window.__wirdFB:null;}
-function GRP(){var a=AK();if(!a.grps)a.grps=[];if(!a.grpn)a.grpn={};return a;}
+function GRP(){var a=AK();if(!a.grps)a.grps=[];if(!a.grpn)a.grpn={};if(!a.hide)a.hide={};return a;}
 var grpUnsub=null,grpCur=null,grpW=null;
 function grpStopListen(){if(grpUnsub){try{grpUnsub();}catch(e){}grpUnsub=null;}}
 function newCode(){var abc="ABCDEFGHJKMNPQRSTUVWXYZ23456789",out="",rnd=crypto.getRandomValues(new Uint8Array(8));for(var i=0;i<8;i++)out+=abc[rnd[i]%abc.length];return out;}
