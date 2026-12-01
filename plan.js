@@ -303,7 +303,7 @@ const css=`
 .pl-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:9px}
 .pl-chips{display:flex;flex-wrap:wrap;gap:8px}
 .pl-chip{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:8px 14px;font-weight:600;min-height:40px}
-.pl-chip.on{background:var(--g8);color:#fff;border-color:var(--g8)}
+.pl-chip.on{background:var(--sg8);color:#fff;border-color:var(--sg8)}
 .pl-opt{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin:0 0 8px;display:block;cursor:pointer}
 .pl-opt.on{border-color:var(--g5);background:#f2f8f5;box-shadow:0 0 0 3px rgba(47,133,119,.12)}
 .pl-opt b{display:block;color:var(--g8)}
@@ -326,7 +326,7 @@ const css=`
 .pl-chart i.z{background:var(--g1)}
 .pl-note{font-size:13px;color:var(--mute)}
 .pl-src a{display:block;color:var(--g7);font-size:13px;margin-top:4px;word-break:break-all}
-.pl-banner{background:linear-gradient(150deg,var(--g9),var(--g8) 55%,var(--g7));color:#fff;border:0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pl-banner{background:linear-gradient(150deg,var(--sg9),var(--sg8) 55%,var(--sg7));color:#fff;border:0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .pl-banner b{font-size:18px}
 .pl-banner .btn{background:linear-gradient(160deg,var(--gold2),var(--gold))}
 .pl-mem-step{border:1.5px solid var(--g5);border-radius:18px;padding:16px;background:var(--card)}

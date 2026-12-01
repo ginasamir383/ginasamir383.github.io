@@ -21,7 +21,7 @@
 .ak-dk .ctl{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .ak-chip{cursor:pointer;border:1px solid var(--line);background:var(--g1);color:var(--g8);border-radius:12px;padding:7px 13px;font-weight:700;font-size:13.5px;font-family:inherit}
 .ak-chip:active{transform:scale(.96)}
-.ak-chip.main{background:var(--g8);color:#fff;border-color:var(--g8)}
+.ak-chip.main{background:var(--sg8);color:#fff;border-color:var(--sg8)}
 .ak-cnt{font-weight:800;font-size:14px;color:var(--g8);background:var(--g1);padding:7px 12px;border-radius:12px;min-width:56px;text-align:center}
 .ak-page-txt{font-family:"Amiri Quran","Traditional Arabic","Noto Naskh Arabic",serif;line-height:2.3;font-size:1.35em;color:var(--ink);margin:6px 0 0}
 .ak-box{border-radius:14px;padding:12px 14px;margin:10px 0 0;font-size:14px;line-height:1.9}
@@ -35,14 +35,14 @@
 .ak-src a{color:var(--g8)}
 .ak-back{display:inline-flex;align-items:center;gap:4px;background:none;border:none;color:var(--g8);font-weight:700;font-size:13.5px;cursor:pointer;padding:6px 0;margin-bottom:6px;font-family:inherit}
 /* وضع التركيز */
-.ak-focus{position:fixed;inset:0;z-index:60;background:var(--g8);color:#f3ecd8;display:flex;flex-direction:column;overflow:hidden}
+.ak-focus{position:fixed;inset:0;z-index:60;background:var(--sg8);color:#f3ecd8;display:flex;flex-direction:column;overflow:hidden}
 .ak-focus .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:8px}
 .ak-focus .hd .nm{font-weight:800;font-size:14px;opacity:.9}
 .ak-focus .x{background:rgba(255,255,255,.12);border:none;color:#f3ecd8;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer;flex:none}
 .ak-focus .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 22px;text-align:center;gap:18px}
 .ak-focus .ftxt{font-family:"Amiri Quran","Traditional Arabic","Noto Naskh Arabic",serif;font-size:1.3em;line-height:2.2;max-height:38vh;overflow-y:auto}
 .ak-ring{position:relative;width:190px;height:190px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ak-ring .in{position:absolute;inset:14px;border-radius:50%;background:var(--g8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.ak-ring .in{position:absolute;inset:14px;border-radius:50%;background:var(--sg8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
 .ak-ring .num{font-size:52px;font-weight:800;line-height:1}
 .ak-ring .of{font-size:14px;opacity:.85;font-weight:600}
 .ak-focus .ft{display:flex;gap:10px;justify-content:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom));flex-wrap:wrap}
