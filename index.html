@@ -513,6 +513,7 @@ async function citySearch(q){
 }
 /* ===== الصوت والمنبه ===== */
 let adhanAudio=null,wakeLock=null,fired={};
+function IOSWEB(){try{const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return ios&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}catch(e){return false;}}
 /* فتح الصوت بأول لمسة في الصفحة، حتى يعمل الأذان لو كانت الصفحة مفتوحة قبل وقت الصلاة */
 let adhanPrimed=false;
 function primeAdhanAudio(){if(adhanPrimed)return;adhanPrimed=true;
@@ -534,12 +535,12 @@ function alarmNote(t){const e=document.getElementById("alNote");if(e)e.textConte
 function stopAdhan(){if(adhanAudio){adhanAudio.pause();adhanAudio=null;}}
 async function enableAlarm(){
   ST.alarm.on=true;save();wake();
-  let msg="تم تفعيل المنبّه. اتركي الصفحة مفتوحة ليُسمع الأذان في وقته";
+  let msg="تم تفعيل المنبّه. اترك الصفحة مفتوحة ليُسمع الأذان في وقته";
   try{
     if("Notification"in window){
       if(Notification.permission==="default"){const r=await Promise.race([Notification.requestPermission(),new Promise(res=>setTimeout(()=>res("timeout"),8000))]);if(r==="denied")msg="تم تفعيل المنبّه بالصوت، لكن إشعارات المتصفح مرفوضة. فعّلها من إعدادات الموقع إن أردتها";}
       else if(Notification.permission==="denied")msg="تم تفعيل المنبّه بالصوت، لكن إشعارات المتصفح مرفوضة. فعّلها من إعدادات الموقع إن أردتها";
-    }else msg="تم تفعيل المنبّه بالصوت. هذا المتصفح لا يدعم الإشعارات، فاترُكي الصفحة مفتوحة";
+    }else msg="تم تفعيل المنبّه بالصوت. هذا المتصفح لا يدعم الإشعارات، فاترُك الصفحة مفتوحة";
   }catch(e){}
   try{const a=new Audio();a.muted=true;a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";await Promise.race([a.play(),new Promise(res=>setTimeout(res,1500))]);}catch(e){}
   try{toast(msg);}catch(e){}
@@ -1349,6 +1350,7 @@ function pgHome(){
   +'<div class="card"><div class="pt">'+PORDER.map(row).join("")+'</div><div class="row sp" style="margin-top:12px"><span class="muted">طريقة الحساب: '+METHODS[ST.method].n+'</span><button class="btn soft sm" id="bLoc">الموقع والإعدادات</button></div></div>'
   +'<div class="card"><div class="row sp"><h2 style="margin:0">منبّه الأذان</h2><label class="sw"><input type="checkbox" id="aOn"'+(ST.alarm.on?" checked":"")+'><i></i></label></div>'
   +'<p class="muted" style="margin:6px 0 0">'+(ST.alarm.on?'المنبّه يعمل. اترك هذه الصفحة مفتوحة في المتصفح وسيُسمع الأذان في وقت كل صلاة.':'فعّله ليصدر الأذان تلقائيًا في وقت كل صلاة من هذا الموقع.')+'</p>'
+  +(IOSWEB()?'<p class="muted" style="margin:6px 0 0;font-size:13px">على الآيفون يعمل المنبّه من المتصفح ما دامت هذه الصفحة مفتوحة والشاشة مضاءة فقط، لأن iOS يوقف صفحات الويب عند قفل الشاشة أو الانتقال إلى تطبيق آخر. فعّل «إبقاء الشاشة مضاءة» أدناه، ولا تُغلق الصفحة.</p>':'')
   +'<div id="aSet" class="'+(ST.alarm.on?"":"hide")+'"><label class="f">صوت الأذان</label><select id="aSnd">'+ADHANS.map(a=>'<option value="'+a[0]+'"'+(ST.alarm.adhan===a[0]?" selected":"")+'>'+a[1]+'</option>').join("")+'</select>'
   +'<label class="f">الصلوات التي ينبّه لها</label><div class="row">'+FIVE.map(k=>'<label class="pill'+(ST.alarm.per[k]?" gold":"")+'" style="cursor:pointer"><input type="checkbox" data-pk="'+k+'" style="margin-inline-end:4px"'+(ST.alarm.per[k]?" checked":"")+'>'+PN[k]+'</label>').join("")+'</div>'
   +'<label class="f">تذكير قبل الأذان</label><select id="aPre">'+[0,5,10,15,30].map(x=>'<option value="'+x+'"'+(ST.alarm.pre===x?" selected":"")+'>'+(x?"قبل "+n(x)+" دقيقة":"بدون تذكير")+'</option>').join("")+'</select>'
