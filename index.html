@@ -2071,7 +2071,7 @@ window.__wirdGateT=setTimeout(function(){
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,setPersistence,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,GoogleAuthProvider,signInWithCredential,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,getDocs,setDoc,deleteDoc,collection,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,doc,getDoc,getDocs,setDoc,deleteDoc,collection,onSnapshot,query,where,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyDC8Jt4OKg7eDw556MAbL-nR8IAr0OQpg4",authDomain:"wird-a1545.firebaseapp.com",projectId:"wird-a1545",appId:"1:238241990747:web:99b7c87381888f7d6e577e"};
 const gate=document.getElementById("gate"),gateBody=document.getElementById("gateBody");
@@ -2217,7 +2217,7 @@ try{
   const app=initializeApp(firebaseConfig);
   auth=getAuth(app);try{setPersistence(auth,indexedDBLocalPersistence).catch(function(){return setPersistence(auth,browserLocalPersistence);}).catch(function(){});}catch(e){}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}db=getFirestore(app);provider=new GoogleAuthProvider();
   window.__wirdFbOk=true;clearTimeout(window.__wirdGateT);
-  window.__wirdFB={ok:function(){return !!(auth&&db);},user:function(){return user;},db:function(){return db;},doc:doc,getDoc:getDoc,getDocs:getDocs,setDoc:setDoc,deleteDoc:deleteDoc,collection:collection,onSnapshot:onSnapshot,signin:function(){window.__wirdManual=true;authUI("in");}};
+  window.__wirdFB={ok:function(){return !!(auth&&db);},user:function(){return user;},db:function(){return db;},doc:doc,getDoc:getDoc,getDocs:getDocs,setDoc:setDoc,deleteDoc:deleteDoc,collection:collection,onSnapshot:onSnapshot,query:query,where:where,limit:limit,signin:function(){window.__wirdManual=true;authUI("in");}};
 }catch(e){
   gateBody.innerHTML='<p class="muted" style="text-align:center">تعذّر تشغيل خدمة تسجيل الدخول.</p>';
   throw e;
@@ -2577,7 +2577,7 @@ form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.v
 })();
 </script>
 <script src="adhkar-data.js?v=4"></script>
-<script src="adhkar.js?v=25"></script>
+<script src="adhkar.js?v=26"></script>
 <script src="mosques.js?v=15"></script>
 <script src="plan.js?v=19"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=7";document.body.appendChild(s);}}catch(e){}</script>
