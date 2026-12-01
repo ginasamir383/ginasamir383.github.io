@@ -44,7 +44,7 @@ async function ovpFetch(lat,lng,rKm){
    var to=setTimeout(function(){ctl.abort();},25000);
    fetch(m==="GET"?u+"?data="+encodeURIComponent(q):u,m==="GET"?{signal:ctl.signal}:{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ctl.signal})
    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
-   .then(function(jj){clearTimeout(to);if(!jj||!jj.elements)throw new Error("bad");var ts=jj.osm3s&&jj.osm3s.timestamp_osm_base,dt=ts?Date.parse(ts):NaN;if(!(dt>0)||Date.now()-dt>7*864e5)throw new Error("stale");resolve(jj);})
+   .then(function(jj){clearTimeout(to);if(!jj||!jj.elements)throw new Error("bad");var ts=jj.osm3s&&jj.osm3s.timestamp_osm_base,ok=typeof ts==="string"&&/^20\d\d-\d\d-\d\dT\d\d:\d\d/.test(ts),dt=ok?Date.parse(ts):NaN;if(!ok||!(dt>0)||Math.abs(Date.now()-dt)>7*864e5)throw new Error("stale");resolve(jj);})
    .catch(function(e){clearTimeout(to);fails.push(e);if(--pending===0)reject(fails[0]||new Error("overpass"));});
   });
  });
