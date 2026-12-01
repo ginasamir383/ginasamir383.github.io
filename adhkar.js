@@ -109,9 +109,15 @@ function pageHome(q){AK();
  inp.addEventListener("input",function(){clearTimeout(t);t=setTimeout(function(){runSearch(inp.value);},160);});
  if(q)runSearch(q);
 }
+var AK_STOP={"ايه":1,"سوره":1,"دعاء":1,"ذكر":1,"حديث":1,"قول":1};
+var AK_ALIAS={"s7":"سيد الاستغفار","m7":"سيد الاستغفار","s3":"المعوذات المعوذتين سوره الاخلاص قل هو الله","m3":"المعوذات المعوذتين سوره الاخلاص قل هو الله","p9":"المعوذات المعوذتين سوره الاخلاص قل هو الله","n5":"المعوذات المعوذتين سوره الاخلاص قل هو الله","s2":"ايه الكرسي","m2":"ايه الكرسي","p10":"ايه الكرسي","n6":"ايه الكرسي"};
+function akMatch(it,toks){var hay=norm(it.t)+" "+norm(it.m||"")+" "+norm(it.h||"")+" "+norm(catName(it._cat))+" "+norm(AK_ALIAS[it.id]||"");
+ return toks.every(function(t){if(hay.indexOf(t)>=0)return true;if(t.indexOf("ال")===0&&t.length>3&&hay.indexOf(t.slice(2))>=0)return true;return false;});}
 function runSearch(q){var box=$("#akres");if(!box)return;q=norm(q);
  if(!q||q.length<2){box.innerHTML="";return;}
- var res=ALL.filter(function(it){return norm(it.t).indexOf(q)>=0||norm(it.m||"").indexOf(q)>=0||norm(catName(it._cat)).indexOf(q)>=0;}).slice(0,30);
+ var toks=q.split(" ").filter(function(t){return t&&!AK_STOP[t];});
+ if(!toks.length){box.innerHTML="";return;}
+ var res=ALL.filter(function(it){return akMatch(it,toks);}).slice(0,30);
  box.innerHTML='<div class="card ak-sres"><h2 style="margin:0 0 10px">نتائج البحث ('+n(res.length)+')</h2>'
  +(res.length?res.map(function(it){return dkCard(it);}).join(""):'<p class="ak-empty">لا نتائج مطابقة.</p>')+'</div>';
  $$("#akres [data-card]").forEach(function(c){bindCardsOne(c);});}
