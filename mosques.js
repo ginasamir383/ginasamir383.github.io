@@ -210,4 +210,6 @@ window.pgMosques=function(){
  if(MQ.lat==null)useCurLoc();
  if(MQ.lat!=null&&!MQ.searched)loadMosques();else render();
 };
+/* تحميل مباشر على رابط #/mosques: يعمل هذا الملف بعد استدعاء route الأول */
+if(/^#\/?mosques(\/|$)/.test(location.hash))window.pgMosques([]);
 })();
