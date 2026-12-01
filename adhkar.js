@@ -361,7 +361,7 @@ function pageList(nm){AK();var ids=AK().lists[nm]||[];var arr=ids.map(function(i
 
 /* ====== وضع التركيز ====== */
 var foc=null;
-function openFocus(it){if(!it)return;stopAudio();foc={id:it.id};
+function openFocus(it){if(!it)return;stopAudio();var old=document.getElementById("akfov");if(old)old.remove();foc={id:it.id};
  var ov=document.createElement("div");ov.className="ak-focus";ov.id="akfov";
  ov.innerHTML='<div class="hd"><span class="nm">'+esc(catName(it._cat))+'</span><button class="x" id="akx">✕</button></div>'
  +'<div class="mid"><div class="ftxt" id="akft"></div><div class="ring" id="akring"><div class="in"><span class="num" id="aknum"></span><span class="of" id="akof"></span></div></div></div>'
