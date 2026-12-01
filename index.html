@@ -2205,6 +2205,7 @@ try{
 
 setTimeout(()=>{try{if(!user&&!returning()&&gateBody.querySelector(".gate-spin"))authUI("in");}catch(e){}},12000);
 onAuthStateChanged(auth,u=>{
+  window.__wirdAuthDone=true;
   if(u){gateLoading("جاري تحميل بياناتك…");syncDown(u);}
   else{user=null;ready=false;if(returning()){hideGate();if(window.__wirdMore&&location.hash.indexOf("#/more")===0)route();}else authUI("in");}
 });
@@ -2529,7 +2530,7 @@ form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.v
 })();
 </script>
 <script src="adhkar-data.js?v=3"></script>
-<script src="adhkar.js?v=12"></script>
+<script src="adhkar.js?v=13"></script>
 <script src="plan.js?v=18"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=5";document.body.appendChild(s);}}catch(e){}</script>
 <script type="module" src="tasmee3-report.js?v=4"></script>

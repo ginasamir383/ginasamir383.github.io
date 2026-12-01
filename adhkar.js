@@ -503,7 +503,7 @@ function GRP(){var a=AK();if(!a.grps)a.grps=[];if(!a.grpn)a.grpn={};return a;}
 var grpUnsub=null,grpCur=null,grpW=null;
 function grpStopListen(){if(grpUnsub){try{grpUnsub();}catch(e){}grpUnsub=null;}}
 function newCode(){var abc="ABCDEFGHJKMNPQRSTUVWXYZ23456789",out="",rnd=crypto.getRandomValues(new Uint8Array(8));for(var i=0;i<8;i++)out+=abc[rnd[i]%abc.length];return out;}
-function gateUp(){var g=document.getElementById("gate");return g&&!g.classList.contains("hide");}
+function gateUp(){return !window.__wirdAuthDone;}
 function pageGrp(tries){AK();
  var fb=FB();
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>الذكر الجماعي</h1>';
