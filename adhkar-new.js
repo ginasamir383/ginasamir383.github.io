@@ -660,7 +660,7 @@ function openVT(it){
   rec.onerror=function(e2){
    live=false;go.textContent="🎤 ابدأ القراءة";
    var er=e2&&e2.error;
-   if(er==="not-allowed"||er==="service-not-allowed")say("الميكروفون غير مسموح به. اسمحي بالوصول إليه من إعدادات المتصفح ثم أعد المحاولة.","warn");
+   if(er==="not-allowed"||er==="service-not-allowed")say("الميكروفون غير مسموح به. اسمح بالوصول إليه من إعدادات المتصفح ثم أعد المحاولة.","warn");
    else if(er==="audio-capture")say("لم يُعثر على ميكروفون يعمل. تأكد من توصيله وأعد المحاولة.","warn");
    else if(er==="network")say("التعرّف الصوتي في المتصفح يحتاج اتصالًا بالإنترنت.","warn");
    else if(er!=="aborted")say("تعذر بدء التعرّف الصوتي، أعد المحاولة.","warn");};

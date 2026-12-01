@@ -1797,7 +1797,7 @@ function pgMore(){
   +'<div class="card"><h2>مظهر التطبيق</h2><p class="muted" style="margin-top:-6px">فاتح أو داكن، أو تلقائي حسب إعداد جهازك.</p><div class="row" id="mdRow" style="gap:8px">'+[["light","فاتح"],["dark","داكن"],["auto","حسب الجهاز"]].map(x=>'<button type="button" class="btn soft sm'+((ST.mode||"light")===x[0]?' on':'')+'" data-md="'+x[0]+'" aria-pressed="'+((ST.mode||"light")===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>'
   +'<div class="card"><h2>ألوان التطبيق</h2><p class="muted" style="margin-top:-6px">اختر لون الواجهة. الأخضر هو التصميم الأصلي، ويُحفظ اختيارك على هذا الجهاز، ويتزامن مع حسابك عند تسجيل الدخول.</p><div class="row" id="thRow" style="gap:12px">'+THEMES.map(x=>'<button type="button" class="thb'+(ST.theme===x.k?' on':'')+'" data-th="'+x.k+'" aria-label="'+x.n+'" aria-pressed="'+(ST.theme===x.k)+'"><span class="thd" style="background:linear-gradient(135deg,'+x.c[1]+','+x.c[2]+')"></span><span class="thn">'+x.n+'</span></button>').join('')+'</div></div>'
   +'<div class="card"><h2>تطبيق وِرد لأندرويد</h2><p class="muted" style="margin-top:-6px">ملف APK يعمل على أجهزة أندرويد، وكل ما يُحدَّث في الموقع يصل إليه تلقائيًا، أما الإضافات داخل التطبيق نفسه فتحتاج تنزيل نسخة جديدة.</p><div class="row"><a class="btn soft sm" href="app/wird-1.2.apk" download="wird-1.2.apk" style="text-decoration:none">تحميل التطبيق</a></div></div>'
-+'<div class="card"><h2>عن التطبيق</h2><p class="muted">مواقيت الصلاة تُحسب على جهازك دون إرسال موقعك لأي جهة. نص المصحف مضمَّن في الصفحة فيعمل بدون اتصال، أما الصوت فيحتاج إلى الإنترنت. عند تسجيل الدخول تُحفظ بياناتك وخطتك في حسابك بأمان لتفتحيها من أي جهاز، وتبقى نسخة على هذا الجهاز تعمل بدون اتصال.</p><button class="btn bad sm" id="wipe">مسح كل بياناتي</button></div>';
++'<div class="card"><h2>عن التطبيق</h2><p class="muted">مواقيت الصلاة تُحسب على جهازك دون إرسال موقعك لأي جهة. نص المصحف مضمَّن في الصفحة فيعمل بدون اتصال، أما الصوت فيحتاج إلى الإنترنت. عند تسجيل الدخول تُحفظ بياناتك وخطتك في حسابك بأمان لتفتحها من أي جهاز، وتبقى نسخة على هذا الجهاز تعمل بدون اتصال.</p><button class="btn bad sm" id="wipe">مسح كل بياناتي</button></div>';
   window.__wirdMore&&window.__wirdMore();
   $$("#mdRow [data-md]").forEach(b=>b.onclick=()=>{ST.mode=b.dataset.md;save();applyMode();$$("#mdRow [data-md]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});});
   $$("#thRow .thb").forEach(b=>b.onclick=()=>{ST.theme=b.dataset.th;save();applyTheme();applyMode();$$("#thRow .thb").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});});
@@ -2510,7 +2510,7 @@ async function answer(q){
   relCards.forEach(x=>m.appendChild(fatwaCard(x.f)));
  }else{
   m.appendChild(el("span","fw-badge non","✕ لم يتم العثور على مصدر كافٍ"));
-  m.appendChild(el("div","","ملقيتش فتوى مطابقة لسؤالك في المصادر المتاحة، ولن أقدم حكمًا من عندي؛ الأحوط سؤال عالم متخصص. وتقدري تبحثي بنفس سؤالك في المصادر الموثوقة دي، وكل بطاقة تفتح نتائجه على الموقع الرسمي للمصدر:"));
+  m.appendChild(el("div","","ملقيتش فتوى مطابقة لسؤالك في المصادر المتاحة، ولن أقدم حكمًا من عندي؛ الأحوط سؤال عالم متخصص. وتقدر تبحث بنفس سؤالك في المصادر الموثوقة دي، وكل بطاقة تفتح نتائجه على الموقع الرسمي للمصدر:"));
   const all=[{ic:"📜",n:"الشيخ ابن باز رحمه الله",u:q=>"https://binbaz.org.sa/search?text="+encodeURIComponent(q)}].concat(FW_SRC);
   all.forEach(s=>{
    const a=el("a","fw-src");a.href=s.u(q);a.target="_blank";a.rel="noopener";
@@ -2575,7 +2575,7 @@ form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.v
 })();
 </script>
 <script src="adhkar-data.js?v=3"></script>
-<script src="adhkar-new.js?v=25"></script>
+<script src="adhkar-new.js?v=26"></script>
 <script src="plan-new.js?v=20"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="bridge-new.js?v=7";document.body.appendChild(s);}}catch(e){}</script>
 <script type="module" src="tasmee3-report.js?v=4"></script>
