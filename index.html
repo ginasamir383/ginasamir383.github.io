@@ -741,7 +741,7 @@ const TJL=[
 ];
 function pgTajwid(){
   view.innerHTML='<h1>دروس التجويد</h1>'
-  +'<div class="card"><p class="muted">أهم أحكام التلاوة باختصار، والأمثلة ملوّنة بنفس ألوان المصحف عندك. شغّلي «التجويد ملوّن» في المصحف لتري الحكم موضّحًا داخل الآيات.</p></div>'
+  +'<div class="card"><p class="muted">أهم أحكام التلاوة باختصار، والأمثلة ملوّنة بنفس ألوان المصحف عندك. شغّل «التجويد ملوّن» في المصحف لترى الحكم موضّحًا داخل الآيات.</p></div>'
   +TJL.map(function(l){return '<div class="card"><h2>'+l.t+'</h2><p class="muted">'+l.p+'</p><div style="text-align:center;margin-top:6px">'+l.ex.map(function(w){return '<span class="quran tjex">'+(ST.reader.tj?tajColor(w):w)+'</span>'}).join('')+'</div></div>'}).join('')
   +'<div class="card"><h2>مفتاح الألوان</h2>'+TJLEG+'</div>';
 }
@@ -1793,7 +1793,7 @@ function pgMore(){
   const L=curLoc(),qb=Math.round(qibla(L.lat,L.lng));
   view.innerHTML='<h1>المزيد</h1>'
   +'<div class="card"><h2>اتجاه القبلة</h2><p class="muted" style="margin-top:-6px">من '+esc(L.name)+': <b>'+n(qb)+'°</b> من الشمال باتجاه عقارب الساعة.</p><div class="qib"><span class="nn" id="qnl">شمال</span><span class="nsun" id="qsn" style="display:none">☀️</span><div class="nd" id="qn" style="transform:rotate('+qb+'deg)"></div></div><div class="row" style="justify-content:center;gap:6px"><button class="btn soft sm" id="qc">تشغيل البوصلة (للهاتف)</button><button class="btn soft sm" id="qs">☀️ بالشمس</button></div><p class="muted" id="qm" style="text-align:center"></p></div>'
-  +'<div class="card"><h2>المسبحة</h2><div class="cnt" id="tc">'+n(ST.tasbih.count)+'</div><div class="row" style="justify-content:center"><button class="btn" style="min-width:150px;min-height:56px;font-size:20px" id="tp">سبّحي</button><button class="btn ghost" id="tr0">تصفير</button></div><p class="muted" style="text-align:center">الإجمالي: '+n(ST.tasbih.total)+'</p></div>'
+  +'<div class="card"><h2>المسبحة</h2><div class="cnt" id="tc">'+n(ST.tasbih.count)+'</div><div class="row" style="justify-content:center"><button class="btn" style="min-width:150px;min-height:56px;font-size:20px" id="tp">سبّح</button><button class="btn ghost" id="tr0">تصفير</button></div><p class="muted" style="text-align:center">الإجمالي: '+n(ST.tasbih.total)+'</p></div>'
   +'<div class="card"><h2>المساجد القريبة</h2><p class="muted" style="margin-top:-6px">أقرب المساجد إليك بالمسافة الفعلية، على خريطة تفاعلية، مع تفاصيلها الموثقة والطريق إليها.</p><div class="row"><a class="btn soft sm" href="#/mosques" style="text-decoration:none">افتح المساجد</a></div></div>'
   +'<div class="card"><h2>التسميع</h2><p class="muted" style="margin-top:-6px">سمّع وِردك بصوتك: متابعة فورية كلمة كلمة مقابل النص العثماني، مع تقرير بمواضع الخلل وصوت القارئ النموذجي لكل كلمة.</p><div class="row"><a class="btn soft sm" href="#/tasmee3" style="text-decoration:none">افتح التسميع</a></div></div>'+'<div class="card"><h2>دروس التجويد</h2><p class="muted" style="margin-top:-6px">أحكام التلاوة باختصار، بأمثلة ملوّنة بنفس ألوان المصحف.</p><div class="row"><a class="btn soft sm" href="#/tajwid" style="text-decoration:none">افتح الدروس</a></div></div>'
 +'<div class="card"><h2>الأربعون النووية</h2><p class="muted" style="margin-top:-6px">أحاديث الإمام النووي بتخريجها ودرجتها، مع حديث اليوم ووضع للحفظ.</p><div class="row"><a class="btn soft sm" href="#/hadith" style="text-decoration:none">افتح الأربعين</a></div></div>'+'<div class="card"><h2>أسماء الله الحسنى</h2><p class="muted" style="margin-top:-6px">الأسماء التسعة والتسعون بمعانيها والآية التي ورد فيها، مع بطاقات واختبار.</p><div class="row"><a class="btn soft sm" href="#/asma" style="text-decoration:none">افتح الأسماء</a></div></div>'
@@ -1808,18 +1808,18 @@ function pgMore(){
   $("#fwOpen2").onclick=()=>window.openFatwa&&window.openFatwa();
   $("#tp").onclick=()=>{ST.tasbih.count++;ST.tasbih.total++;save();$("#tc").textContent=n(ST.tasbih.count);try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}};
   $("#bkx").onclick=()=>{const m=modal('<h3>نسخة بياناتك</h3><p class="muted">انسخ هذا النص كاملًا واحتفظ به.</p><textarea id="bkt" readonly style="width:100%;height:160px;direction:ltr;border:1.5px solid var(--line);border-radius:12px;padding:8px"></textarea><p><button class="btn" id="bkc">إغلاق</button></p>');$("#bkt",m).value=JSON.stringify(ST);$("#bkt",m).onfocus=e=>e.target.select();$("#bkc",m).onclick=()=>m.close();};
-  $("#bki").onclick=()=>{const m=modal('<h3>استعادة نسخة</h3><p class="muted">الصقي النص المحفوظ هنا. سيستبدل بياناتك الحالية.</p><textarea id="bkt" style="width:100%;height:160px;direction:ltr;border:1.5px solid var(--line);border-radius:12px;padding:8px"></textarea><p class="row"><button class="btn" id="bkok">استعادة</button><button class="btn ghost" id="bkc">إلغاء</button></p>');$("#bkc",m).onclick=()=>m.close();$("#bkok",m).onclick=()=>{try{const o=JSON.parse($("#bkt",m).value);if(!o||typeof o!=="object"||o.v!==1)throw 0;const isO=x=>x&&typeof x==="object"&&!Array.isArray(x);const pl=o.plan;if(pl!=null){if(!isO(pl)||!isO(pl.cfg)||!Array.isArray(pl.units)||!pl.units.every(u=>isO(u)&&Number.isInteger(u.a)&&Number.isInteger(u.b)&&u.a>=0&&u.b>=u.a&&u.b<6236)||(pl.cfg.skip!=null&&!(Array.isArray(pl.cfg.skip)&&pl.cfg.skip.every(r=>Array.isArray(r)&&r.length===2&&Number.isInteger(r[0])&&Number.isInteger(r[1]))))||!isO(pl.cfg)||typeof pl.cfg.model!=="string"||!isO(pl.err||{})||!isO(pl.log||{})||!Array.isArray(pl.hist||[]))throw 0;pl.err=pl.err||{};pl.log=pl.log||{};pl.hist=pl.hist||[];}if(o.hifz!=null&&(!isO(o.hifz)||!Array.isArray(o.hifz.segs)))throw 0;o.meta={u:Date.now()};store.set("wird.v1",JSON.stringify(o));location.reload();}catch(e){toast("النص غير صحيح");}};};
+  $("#bki").onclick=()=>{const m=modal('<h3>استعادة نسخة</h3><p class="muted">الصق النص المحفوظ هنا. سيستبدل بياناتك الحالية.</p><textarea id="bkt" style="width:100%;height:160px;direction:ltr;border:1.5px solid var(--line);border-radius:12px;padding:8px"></textarea><p class="row"><button class="btn" id="bkok">استعادة</button><button class="btn ghost" id="bkc">إلغاء</button></p>');$("#bkc",m).onclick=()=>m.close();$("#bkok",m).onclick=()=>{try{const o=JSON.parse($("#bkt",m).value);if(!o||typeof o!=="object"||o.v!==1)throw 0;const isO=x=>x&&typeof x==="object"&&!Array.isArray(x);const pl=o.plan;if(pl!=null){if(!isO(pl)||!isO(pl.cfg)||!Array.isArray(pl.units)||!pl.units.every(u=>isO(u)&&Number.isInteger(u.a)&&Number.isInteger(u.b)&&u.a>=0&&u.b>=u.a&&u.b<6236)||(pl.cfg.skip!=null&&!(Array.isArray(pl.cfg.skip)&&pl.cfg.skip.every(r=>Array.isArray(r)&&r.length===2&&Number.isInteger(r[0])&&Number.isInteger(r[1]))))||!isO(pl.cfg)||typeof pl.cfg.model!=="string"||!isO(pl.err||{})||!isO(pl.log||{})||!Array.isArray(pl.hist||[]))throw 0;pl.err=pl.err||{};pl.log=pl.log||{};pl.hist=pl.hist||[];}if(o.hifz!=null&&(!isO(o.hifz)||!Array.isArray(o.hifz.segs)))throw 0;o.meta={u:Date.now()};store.set("wird.v1",JSON.stringify(o));location.reload();}catch(e){toast("النص غير صحيح");}};};
   $("#tr0").onclick=()=>{ST.tasbih.count=0;save();$("#tc").textContent=n(0);};
   $("#wipe").onclick=()=>{if(confirm("سيتم مسح كل البيانات المحفوظة على هذا الجهاز وفي حسابك إن وُجد. متأكد؟")){window.__wirdWipe&&window.__wirdWipe();try{localStorage.removeItem("wird.v1");localStorage.removeItem("wird.auth");}catch(e){}delete mem["wird.v1"];location.reload();}};
   let qibSess=null;
   const qibStop=()=>{if(!qibSess)return;if(qibSess.hAbs)window.removeEventListener("deviceorientationabsolute",qibSess.hAbs,true);if(qibSess.hRel)window.removeEventListener("deviceorientation",qibSess.hRel,true);(qibSess.timers||[]).forEach(clearTimeout);if(qibSess.sunTick)clearInterval(qibSess.sunTick);qibSess=null;};
   const sunDial=()=>{
     const r=sunAz(L.lat,L.lng,Date.now()),qm=$("#qm");
-    if(r.alt<-0.833){if(qm)qm.textContent="الشمس مغيبة دلوقتي 🌙 والطريقة دي بتشتغل في النهار بس. استخدمي الزاوية المكتوبة فوق مع أي بوصلة تانية.";return false;}
+    if(r.alt<-0.833){if(qm)qm.textContent="الشمس غائبة الآن 🌙 وهذه الطريقة تعمل في النهار فقط. استخدم الزاوية المكتوبة أعلاه مع أي بوصلة أخرى.";return false;}
     const nl=$("#qnl"),sn=$("#qsn"),nd=$("#qn");
     if(nl)nl.style.display="none";if(sn)sn.style.display="";
     if(nd)nd.style.transform="rotate("+fix(qb-r.az,360)+"deg)";
-    if(qm)qm.textContent="وضع الشمس ☀️ وجّهي أعلى الموبايل ناحية الشمس بالظبط، وساعتها السهم الذهبي بيشاور على القبلة.";
+    if(qm)qm.textContent="وضع الشمس ☀️ وجّه أعلى الجهاز نحو الشمس تمامًا، وعندها يشير السهم الذهبي إلى القبلة.";
     return true;
   };
   $("#qs").onclick=()=>{
@@ -1844,18 +1844,18 @@ function pgMore(){
         const t=qb-hd,d=((t-cur)%360+540)%360-180;
         cur+=d*0.35;
         const nd2=$("#qn");if(nd2)nd2.style.transform="rotate("+cur+"deg)";
-        const qm=$("#qm");if(qm)qm.textContent="وجّهي أعلى الهاتف نحو السهم الذهبي: ده اتجاه القبلة.";
+        const qm=$("#qm");if(qm)qm.textContent="وجّه أعلى الهاتف نحو السهم الذهبي: هذا اتجاه القبلة.";
       };
       const hAbs=e=>{ev++;const hd=head(e);if(hd==null)return;abs=true;show(hd);};
       const hRel=e=>{ev++;if(!abs)show(head(e));};
       window.addEventListener("deviceorientationabsolute",hAbs,true);
       window.addEventListener("deviceorientation",hRel,true);
       sess.hAbs=hAbs;sess.hRel=hRel;
-      sess.timers.push(setTimeout(()=>{if(ev===0){const qm=$("#qm");if(qm)qm.textContent="المتصفح ده مش بيدّي بيانات حساس الاتجاه. افتح الموقع من متصفح Safari أو Chrome مباشرة مش من لينك جوه واتساب، أو استخدمي وضع الشمس ☀️";}},4000));
-      sess.timers.push(setTimeout(()=>{if(ev>0&&evHd===0){const qm=$("#qm");if(qm)qm.textContent="الموبايل بيبعت حركة بس من غير اتجاه بوصلة، يعني الحساس مش متاح للمتصفح. استخدمي وضع الشمس ☀️ أو الزاوية المكتوبة فوق مع أي تطبيق بوصلة.";}},7000));
-      sess.timers.push(setTimeout(()=>{if(evHd>25&&mn!=null&&(mx-mn)<3){const qm=$("#qm");if(qm)qm.textContent="حساس البوصلة ثابت ومش بيلف مع الموبايل. جرب تعايره بتحريكه على شكل رقم ٨ في الهواء، ولو ماظبطش استخدمي وضع الشمس ☀️";}},15000));
+      sess.timers.push(setTimeout(()=>{if(ev===0){const qm=$("#qm");if(qm)qm.textContent="هذا المتصفح لا يعطي بيانات حساس الاتجاه. افتح الموقع من Safari أو Chrome مباشرة وليس من رابط داخل واتساب، أو استخدم وضع الشمس ☀️";}},4000));
+      sess.timers.push(setTimeout(()=>{if(ev>0&&evHd===0){const qm=$("#qm");if(qm)qm.textContent="الجهاز يرسل حركة بلا اتجاه بوصلة، أي أن الحساس غير متاح للمتصفح. استخدم وضع الشمس ☀️ أو الزاوية المكتوبة أعلاه مع أي تطبيق بوصلة.";}},7000));
+      sess.timers.push(setTimeout(()=>{if(evHd>25&&mn!=null&&(mx-mn)<3){const qm=$("#qm");if(qm)qm.textContent="حساس البوصلة ثابت ولا يدور مع الجهاز. جرّب معايرته بتحريكه في الهواء على شكل رقم ٨، فإن لم يضبط فاستخدم وضع الشمس ☀️";}},15000));
     };
-    try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){$("#qm").textContent="لم يُسمح باستخدام البوصلة.";return;}}start();$("#qm").textContent="تم تشغيل البوصلة. لو الاتجاه مش مظبوط، حرّكي هاتفك في الهواء على شكل رقم ٨ لمعايرة حساس البوصلة.";}catch(e){$("#qm").textContent="البوصلة غير متاحة على هذا الجهاز. استخدمي الزاوية المذكورة أو وضع الشمس ☀️.";}
+    try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){$("#qm").textContent="لم يُسمح باستخدام البوصلة.";return;}}start();$("#qm").textContent="تم تشغيل البوصلة. إن لم يكن الاتجاه مضبوطًا فحرّك هاتفك في الهواء على شكل رقم ٨ لمعايرة حساس البوصلة.";}catch(e){$("#qm").textContent="البوصلة غير متاحة على هذا الجهاز. استخدم الزاوية المذكورة أو وضع الشمس ☀️.";}
   };
 }
 /* ===== الأذكار ===== */
@@ -2508,7 +2508,7 @@ async function answer(q){
   }
  }else if(relCards.length){
   m.appendChild(el("span","fw-badge mid","◐ إجابة مدعومة بأدلة — لم نعثر على فتوى مطابقة تمامًا"));
-  m.appendChild(el("div","","ملقيتش فتوى بتطابق سؤالك تمامًا في فتاوى الشيخ ابن باز رحمه الله. دي نتائج قريبة من مكتبة فتاواه، ومش متأكدين إن فيها إجابة سؤالك بالضبط، فراجعها قبل الاعتماد عليها:"));
+  m.appendChild(el("div","","لم أجد فتوى تطابق سؤالك تمامًا في فتاوى الشيخ ابن باز رحمه الله. هذه نتائج قريبة من مكتبة فتاواه، ولسنا متأكدين أن فيها إجابة سؤالك بالضبط، فراجعها قبل الاعتماد عليها:"));
   if(sens)m.appendChild(el("div","fw-caution","⚠️ هذه المسألة مما يتغير حكمه بتغيّر التفاصيل؛ الأحوط عرضها على عالم مؤهل أو جهة إفتاء موثوقة."));
   lastQA={q,hukm:null};
   relCards.forEach(x=>m.appendChild(fatwaCard(x.f)));
