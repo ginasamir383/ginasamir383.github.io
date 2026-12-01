@@ -535,7 +535,10 @@ function openVT(it){
   for(var k=ptr;k<j;k++){mark(k,"miss");missN++;}
   mark(j,"ok");okN++;ptr=j+1;cur();
   var sp=ov.querySelector('span[data-w="'+(ptr-1)+'"]');if(sp&&sp.scrollIntoView)sp.scrollIntoView({block:"center",behavior:"smooth"});}
- function stopVT(){if(rec){live=false;try{rec.onresult=null;rec.onend=null;rec.onerror=null;rec.stop();}catch(e){}}}
+ function stopVT(){if(rec){try{rec.onresult=null;rec.onend=null;rec.onerror=null;rec.stop();}catch(e){}rec=null;}}
+ function finish(){if(!live)return;live=false;go.textContent="🎤 ابدئي القراءة";
+  if(okN+missN>0){say("انتهت الجلسة: تطابقت "+n(okN)+" من "+n(ew.length)+" كلمة."+(missN?" راجعي الكلمات المعلّمة بالخط المتموج.":""),"done");}
+  else say("توقف الاستماع. اضغطي الزر للبدء من جديد.","");}
  function startReal(){
   rec=new SR();rec.lang="ar-SA";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
   ptr=0;okN=0;missN=0;heard=[];
@@ -552,14 +555,11 @@ function openVT(it){
    else if(er==="audio-capture")say("لم يُعثر على ميكروفون يعمل. تأكدي من توصيله وأعيدي المحاولة.","warn");
    else if(er==="network")say("التعرّف الصوتي في المتصفح يحتاج اتصالًا بالإنترنت.","warn");
    else if(er!=="aborted")say("تعذر بدء التعرّف الصوتي، أعيدي المحاولة.","warn");};
-  rec.onend=function(){
-   if(!live)return;live=false;go.textContent="🎤 ابدئي القراءة";
-   if(okN+missN>0){say("انتهت الجلسة: تطابقت "+n(okN)+" من "+n(ew.length)+" كلمة."+(missN?" راجعي الكلمات المعلّمة بالخط المتموج.":""),"done");}
-   else say("توقف الاستماع. اضغطي الزر للبدء من جديد.","");};
+  rec.onend=function(){rec=null;finish();};
   try{rec.start();live=true;go.textContent="⏹ إيقاف";say("أستمع إليك… اقرئي الذكر بصوت واضح.","live");}
   catch(e){say("تعذر بدء الميكروفون، أعيدي المحاولة.","warn");}}
  go.onclick=function(){
-  if(live){stopVT();return;}
+  if(live){finish();stopVT();return;}
   var a=AK();
   if(!a.vnote){
    var m=modal('<h3>قبل أن نبدأ</h3><p class="muted" style="line-height:2">يعمل التدريب الصوتي بتقنية التعرّف على الكلام المدمجة في متصفحك. في متصفح كروم تُرسل عينات الصوت إلى خدمة التعرّف الخاصة بالمتصفح (Google) لتتحول إلى نص لحظيًا، ولا يصل صوتك إلى خوادمنا ولا نسجّله ولا نحتفظ به في أي مكان.</p><div class="row"><button class="btn" id="akvtok" style="flex:1">فهمت، ابدئي</button><button class="btn ghost" id="akvtno">إلغاء</button></div>');
