@@ -46,7 +46,9 @@ function quranAud(it){if(it._cat!=="quran")return null;
  var a1=+m2[2],a2=m2[3]?+m2[3]:a1,urls=[];
  for(var a=a1;a<=a2;a++)urls.push(audURL(rec,si,a));
  return urls;}
-function itemAudUrls(it){if(it.a)return[it.a];var q=quranAud(it);return q||[];}
+var AUDMAP=null;
+function audByText(it){if(!AUDMAP){AUDMAP={};D.cats.forEach(function(c){(D.items[c.k]||[]).forEach(function(x){if(x.a)AUDMAP[normQ(x.t)]=x.a;});});}return AUDMAP[normQ(it.t)]||null;}
+function itemAudUrls(it){if(it.a)return[it.a];var q=quranAud(it);if(q&&q.length)return q;var t=audByText(it);return t?[t]:[];}
 /* تشغيل متتابع + وضع الترديد */
 var SEQ=null;
 function playItemAudio(it,btn){var urls=itemAudUrls(it);if(!urls.length)return;

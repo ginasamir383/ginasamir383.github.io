@@ -2157,7 +2157,7 @@ function authUI(mode,preErr){
   +'<div class="gerr" id="gErr"></div><div class="gok" id="gOk"></div>'
   +'<button class="btn" id="gGo" style="width:100%;padding:12px;border-radius:14px;font-size:16px">'+(mode==="up"?"إنشاء حساب":"تسجيل الدخول")+'</button>'
   +'<div class="gnote">'+(mode==="up"?'لديك حساب بالفعل؟ <a id="gToggle">تسجيل الدخول</a>':'ليس لديك حساب؟ <a id="gToggle">إنشاء حساب جديد</a>')
-  +(mode==="in"?'&nbsp;&nbsp;·&nbsp;&nbsp;<a id="gForgot">نسيتِ كلمة السر؟</a>':"")+'</div>'
+  +(mode==="in"?'&nbsp;&nbsp;·&nbsp;&nbsp;<a id="gForgot">نسيتَ كلمة السر؟</a>':"")+'</div>'
   +'<p class="gnote" style="font-size:12.5px;line-height:1.8">تُحفظ عدّاداتك وخطتك وسلسلة أيامك في حسابك بأمان، فتجدها كما تركتَها من أي جهاز.</p>';
   if(returning()){gateBody.insertAdjacentHTML('beforeend','<p class="gnote"><a id="gSkip">المتابعة بدون تسجيل، بياناتك محفوظة على هذا الجهاز</a></p>');$id('gSkip').onclick=()=>{window.__wirdManual=false;hideGate();};}
   gateBody.insertAdjacentHTML('beforeend','<p class="gnote" style="font-size:12px;line-height:1.8">لبقاء تسجيل دخولك دائمًا: افتح الرابط من متصفح الهاتف (سفاري أو كروم) وأضفه إلى الشاشة الرئيسية، وليس من داخل واتساب.</p>');
@@ -2577,7 +2577,7 @@ form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.v
 })();
 </script>
 <script src="adhkar-data.js?v=4"></script>
-<script src="adhkar.js?v=30"></script>
+<script src="adhkar.js?v=31"></script>
 <script src="mosques.js?v=15"></script>
 <script src="plan.js?v=19"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=7";document.body.appendChild(s);}}catch(e){}</script>
