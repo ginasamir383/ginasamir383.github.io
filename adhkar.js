@@ -656,7 +656,7 @@ function pageGrpOne(id,tries){AK();
 function grpListen(){var fb=FB();if(!fb||!grpCur)return;grpStopListen();
  grpUnsub=fb.onSnapshot(fb.collection(fb.db(),"akgroups",grpCur.id,"members"),function(qs){
   var arr=[];qs.forEach(function(ds){var m=ds.data()||{};arr.push({uid:ds.id,name:m.name||"عضوة",count:m.count||0});});
-  arr.sort(function(x,y){return y.count-x.count;});
+  arr.sort(function(x,y){return String(x.name).localeCompare(String(y.name),"ar");});
   grpCur.members=arr;
   var me=null;arr.forEach(function(x){if(x.uid===fb.user().uid)me=x;});
   if(me&&me.count>grpCur.mine)grpCur.mine=me.count;
@@ -673,7 +673,8 @@ function renderGrpOne(){if(!grpCur)return;var d=grpCur.d;
  +'<div class="cnt" id="akgmine">'+n(grpCur.mine)+'</div>'
  +'<div class="row" style="justify-content:center;gap:8px"><button class="ak-chip" id="akgm10">−١٠</button><button class="ak-chip" id="akgm1">−١</button>'
  +'<button class="ak-chip main" id="akgp1" style="min-width:84px">+١</button><button class="ak-chip main" id="akgp10">+١٠</button></div></div>'
- +'<div class="card"><h2 style="margin:0 0 8px">المشاركات</h2><div id="akgmem"></div></div>'
+ +'<div class="card" id="akgdone" style="display:none;text-align:center;border-color:#d9b45f"><h2 style="margin:0">تقبّل الله منكن جميعًا ✓</h2><p class="muted" style="margin:6px 0 0">اكتمل الهدف الجماعي، ولكل مجتهدة نصيب.</p></div>'
+ +'<div class="card"><div class="row sp" style="margin-bottom:8px"><h2 style="margin:0">المشاركات</h2><button class="ak-chip" id="akghide"></button></div><div id="akgmem"></div></div>'
  +'<div class="card"><div class="row" id="akgops"></div></div>';
  view.innerHTML=html;
  $("#akback").onclick=function(){grpStopListen();location.hash="#/adhkar/grp";};
@@ -684,6 +685,7 @@ function renderGrpOne(){if(!grpCur)return;var d=grpCur.d;
  $("#akgm1").onclick=function(){grpBump(-1);};
  $("#akgm10").onclick=function(){grpBump(-10);};
  var fb=FB(),isOwner=fb&&fb.user()&&grpCur.d.owner===fb.user().uid;
+ $("#akghide").onclick=function(){var g=GRP();g.hide=g.hide||{};g.hide[grpCur.id]=!g.hide[grpCur.id];save();renderGrpState();};
  var ops=$("#akgops");
  var lv=document.createElement("button");lv.className="ak-chip";lv.textContent=isOwner?"حذف المجموعة":"مغادرة المجموعة";ops.appendChild(lv);
  lv.onclick=function(){
@@ -700,10 +702,16 @@ function renderGrpState(){if(!grpCur)return;
  var tt=$("#akgtot");if(tt)tt.textContent=n(tot)+" / "+n(d.target);
  var bb=$("#akgbar");if(bb)bb.style.width=pct+"%";
  var mm=$("#akgmine");if(mm)mm.textContent=n(grpCur.mine);
+ var done=tot>=tgt;
+ var dn=$("#akgdone");if(dn)dn.style.display=done?"":"none";
+ if(done&&!grpCur.doneToasted){grpCur.doneToasted=true;toast("تقبّل الله، اكتمل الهدف الجماعي ✓");}
+ var g=GRP(),hide=g.hide&&g.hide[grpCur.id];
+ var hb=$("#akghide");if(hb)hb.textContent=hide?"إظهار الأرقام":"إخفاء الأرقام";
  var box=$("#akgmem");if(!box)return;
  var fb=FB(),myid=fb&&fb.user()?fb.user().uid:"";
  box.innerHTML=grpCur.members.length?grpCur.members.map(function(m){
-  return '<div class="row sp" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(m.name)+(m.uid===myid?' <span class="pill">أنتِ</span>':'')+'</span><b>'+n(m.count)+'</b></div>';}).join(""):'<p class="muted">لا مشاركات بعد.</p>';}
+  var cnt=(hide&&m.uid!==myid)?'<span class="muted" style="font-size:12px">مشارِكة</span>':'<b>'+n(m.count)+'</b>';
+  return '<div class="row sp" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(m.name)+(m.uid===myid?' <span class="pill">أنتِ</span>':'')+'</span>'+cnt+'</div>';}).join(""):'<p class="muted">لا مشاركات بعد.</p>';}
 function grpBump(k){var fb=FB();if(!fb||!grpCur)return;
  var nv=Math.max(0,grpCur.mine+k);grpCur.mine=nv;
  var g=GRP();g.grpn[grpCur.id]=nv;save();
