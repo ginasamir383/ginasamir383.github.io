@@ -12,7 +12,7 @@ var LFT_JS_SRI="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
 var RADII=[[1,"١ كم"],[3,"٣ كم"],[5,"٥ كم"],[10,"١٠ كم"],[25,"أوسع"]];
 var CACHE_TTL=24*3600*1000;
 
-var MQ={lat:null,lng:null,label:"",radius:5,mode:"list",list:[],loading:false,err:"",map:null,leafletOk:null,searched:false};
+var MQ={lat:null,lng:null,label:"",radius:5,mode:"list",list:[],loading:false,err:"",note:"",map:null,leafletOk:null,searched:false};
 
 /* ---------- أدوات ---------- */
 function hav(a,b,c,d){var R=6371,p=Math.PI/180,dLa=(c-a)*p,dLo=(d-b)*p;
@@ -21,7 +21,7 @@ function hav(a,b,c,d){var R=6371,p=Math.PI/180,dLa=(c-a)*p,dLo=(d-b)*p;
 function fmtD(km){return km<1?n(Math.round(km*1000))+" م":String(n(Math.round(km*10)/10)).replace(".","٫")+" كم";}
 /* شبكة تقريبية ~5.5 كم: يُطلب من Overpass مركز الخلية لا الموقع الدقيق، بتغطية تكفي النطاق من أي طرف */
 function gridOf(lat,lng){return [Math.round(lat*20)/20,Math.round(lng*20)/20];}
-function cacheGet(k){try{var x=JSON.parse(localStorage.getItem("wird.mq."+k)||"null");if(x&&Date.now()-x.at<(x.ttl||CACHE_TTL))return x.v;}catch(e){}return null;}
+function cacheGet(k,stale){try{var x=JSON.parse(localStorage.getItem("wird.mq."+k)||"null");if(x&&(stale||Date.now()-x.at<(x.ttl||CACHE_TTL)))return x.v;}catch(e){}return null;}
 function cacheSet(k,v,ttl){try{localStorage.setItem("wird.mq."+k,JSON.stringify({at:Date.now(),ttl:ttl||0,v:v}));}catch(e){}}
 function qs(s,r){return (r||document).querySelector(s);}
 function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
@@ -41,7 +41,7 @@ async function ovpFetch(lat,lng,rKm){
   OVP.forEach(function(ep){
    var u=ep[0],m=ep[1];
    var ctl=new AbortController();
-   var to=setTimeout(function(){ctl.abort();},25000);
+   var to=setTimeout(function(){ctl.abort();},35000);
    fetch(m==="GET"?u+"?data="+encodeURIComponent(q):u,m==="GET"?{signal:ctl.signal}:{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ctl.signal})
    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
    .then(function(jj){clearTimeout(to);if(!jj||!jj.elements)throw new Error("bad");var ts=jj.osm3s&&jj.osm3s.timestamp_osm_base,ok=typeof ts==="string"&&/^20\d\d-\d\d-\d\dT\d\d:\d\d/.test(ts),dt=ok?Date.parse(ts):NaN;if(!ok||!(dt>0)||Math.abs(Date.now()-dt)>7*864e5)throw new Error("stale");resolve(jj);})
@@ -123,7 +123,7 @@ function manualArea(){
 
 /* ---------- تحميل المساجد ---------- */
 async function loadMosques(){
- MQ.loading=true;MQ.err="";MQ.searched=true;render();
+ MQ.loading=true;MQ.err="";MQ.note="";MQ.searched=true;render();
  try{
   var out=await ovpFetch(MQ.lat,MQ.lng,MQ.radius);
   MQ.list=out.els.map(function(el){el.d=hav(MQ.lat,MQ.lng,el.lat,el.lng);return el;})
@@ -131,7 +131,16 @@ async function loadMosques(){
    .sort(function(a,b){return a.d-b.d;});
   MQ.err=MQ.list.length?"":"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.";
  }catch(e){
-  MQ.list=[];MQ.err="تعذّر جلب بيانات المساجد الآن (ضغط على خوادم الخرائط أو ضعف اتصال). أعد المحاولة بعد قليل.";
+  var g2=gridOf(MQ.lat,MQ.lng),st=cacheGet(g2[0]+","+g2[1],true);
+  if(st&&st.els&&st.els.length){
+   MQ.list=st.els.map(function(el){el.d=hav(MQ.lat,MQ.lng,el.lat,el.lng);return el;})
+    .filter(function(el){return el.d<=MQ.radius+0.05;})
+    .sort(function(a,b){return a.d-b.d;});
+   MQ.err=MQ.list.length?"":"تعذّر جلب بيانات المساجد الآن (ضغط على خوادم الخرائط أو ضعف اتصال). أعد المحاولة بعد قليل.";
+   MQ.note=MQ.list.length?"تعذّر التحديث الآن — تُعرض نتائج سابقة محفوظة على جهازك.":"";
+  }else{
+   MQ.list=[];MQ.err="تعذّر جلب بيانات المساجد الآن (ضغط على خوادم الخرائط أو ضعف اتصال). أعد المحاولة بعد قليل.";MQ.note="";
+  }
  }
  MQ.loading=false;render();
 }
@@ -160,9 +169,9 @@ function render(){
   h+='<div class="tabs" style="display:flex;gap:6px;margin-bottom:10px"><button data-md="list" class="'+(MQ.mode==="list"?"on":"")+'">القائمة</button><button data-md="map" class="'+(MQ.mode==="map"?"on":"")+'">الخريطة</button><button data-md="fav" class="'+(MQ.mode==="fav"?"on":"")+'">المفضلة</button></div>';
   if(MQ.loading){h+='<div class="card"><p class="muted" style="margin:0">جارٍ البحث عن المساجد القريبة…</p></div>';}
   else if(MQ.mode==="fav"){h+=favView();}
-  else if(MQ.err){h+='<div class="card"><p class="muted" style="margin:0">'+esc(MQ.err)+'</p></div>';}
+  else if(MQ.err){h+='<div class="card"><p class="muted" style="margin:0 0 8px">'+esc(MQ.err)+'</p><button class="btn soft sm" id="mqretry">إعادة المحاولة</button></div>';}
   else if(MQ.mode==="map"){h+='<div id="mqmap" style="height:60vh;border-radius:18px;border:1px solid var(--line);overflow:hidden"></div><div id="mqmapnote"></div>';}
-  else{h+=MQ.list.map(mosqueCard).join("");h+='<div class="card" style="text-align:center"><div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap"><button class="btn soft sm" id="mqassist">اسأل مساعد المساجد</button><button class="btn soft sm" id="mqsuggest">الإبلاغ أو اقتراح مسجد</button></div></div>';}
+  else{h+=MQ.note?'<p class="muted" style="font-size:12px">'+esc(MQ.note)+'</p>':'';h+=MQ.list.map(mosqueCard).join("");h+='<div class="card" style="text-align:center"><div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap"><button class="btn soft sm" id="mqassist">اسأل مساعد المساجد</button><button class="btn soft sm" id="mqsuggest">الإبلاغ أو اقتراح مسجد</button></div></div>';}
  }
  view.innerHTML=h;
  qs("#mqback").onclick=function(){location.hash="#/more";};
@@ -175,6 +184,7 @@ function render(){
  qsa("[data-mqfav]",view).forEach(function(b){b.onclick=function(){favToggle(b.dataset.mqfav);};});
  qsa("[data-mqopen]",view).forEach(function(b){b.onclick=function(){openSaved(b.dataset.mqopen);};});
  var cr=qs("#mqclearrec");if(cr)cr.onclick=function(){try{localStorage.removeItem("wird.mq.recent");}catch(e){}render();};
+ var rt2=qs("#mqretry");if(rt2)rt2.onclick=function(){loadMosques();};
  var as=qs("#mqassist");if(as)as.onclick=assistantModal;
  var sg=qs("#mqsuggest");if(sg)sg.onclick=function(){reportModal(null);};
  if(MQ.mode==="map"&&MQ.lat!=null&&!MQ.loading&&!MQ.err)renderMap();
