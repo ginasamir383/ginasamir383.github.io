@@ -40,6 +40,9 @@ async function ovpFetch(lat,lng,rKm){
  var cached=cacheGet(key);
  if(cached&&cached.cov>=need)return {els:cached.els,fromCache:true};
  var q=ovpQuery(g[0],g[1],need);
+ /* الأولوية للبلاطات المحفوظة (نفس موقع التطبيق، فورية وتعمل من أي بلد)، ثم تحديث حي في الخلفية */
+ var tl=null;try{tl=await tilesFor(lat,lng,need);}catch(e){tl=null;}
+ if(tl)return {els:tl.els,tiles:true,date:tl.ts,refresh:function(){return ovpLive(g[0],g[1],q).then(function(j){var e2=(j.elements||[]).map(normEl).filter(Boolean);cacheSet(key,{cov:need,els:e2},e2.length?0:600000);return e2;});}};
  try{
   var j=await ovpLive(g[0],g[1],q);
   var els=(j.elements||[]).map(normEl).filter(Boolean);
@@ -76,6 +79,25 @@ async function ovpLive(gLat,gLng,q){
   try{return await ovpTry(eps[i],q);}catch(e){err=e;}
  }
  throw err||new Error("overpass");
+}
+/* بلاطات مساجد العالم: ملفات ثابتة 1°×1° داخل الموقع، يُحمَّل منها ما يغطي النطاق فقط */
+function tilesFor(lat,lng,need){
+ if(!MQ._cov)MQ._cov=fetch("tiles/cover.json").then(function(r){if(!r.ok)throw new Error("cov");return r.json();}).catch(function(){MQ._cov=null;throw new Error("cov");});
+ return MQ._cov.then(async function(cv){
+  var dLa=need/111,dLo=need/(111*Math.max(0.2,Math.cos(lat*Math.PI/180)));
+  var a=Math.floor(lat-dLa),b=Math.floor(lat+dLa),c=Math.floor(lng-dLo),d=Math.floor(lng+dLo),ks=[];
+  if(a<-90||b>89||c<-180||d>179)return null;
+  if((b-a+1)*(d-c+1)>40)return null;
+  for(var i=a;i<=b;i++)for(var j=c;j<=d;j++){
+   var bk=(Math.floor(i/5)*5)+"_"+(Math.floor(j/5)*5);
+   if(cv.done.indexOf(bk)<0)return null;
+   ks.push(i+"_"+j);
+  }
+  var parts=await Promise.all(ks.map(function(k){return fetch("tiles/"+k+".json").then(function(r){if(r.status===404)return {e:[]};if(!r.ok)throw new Error("tile");return r.json();});}));
+  var els=[];
+  parts.forEach(function(p){(p.e||[]).forEach(function(r){var t=r[5]?Object.assign({},r[5]):{};if(r[4])t.name=r[4];els.push({id:["node","way","relation"][r[0]]+"/"+r[1],name:r[4]||"",lat:r[2],lng:r[3],tags:t});});});
+  return {els:els,ts:cv.ts};
+ });
 }
 /* لقطة OpenStreetMap لمساجد مصر، مخزنة على جهاز المستخدم بعد أول تحميل */
 async function egyptSnapshot(g,need){
@@ -168,8 +190,9 @@ async function loadMosques(){
   MQ.list=out.els.map(function(el){el.d=hav(MQ.lat,MQ.lng,el.lat,el.lng);return el;})
    .filter(function(el){return el.d<=MQ.radius+0.05;})
    .sort(function(a,b){return a.d-b.d;});
+  if(out.tiles)MQ.note="بيانات OpenStreetMap المحفوظة مسبقًا ("+out.date+")، ويجري تحديثها من الخوادم الحية في الخلفية.";
   if(out.snapshot)MQ.note="تعذّر الوصول لخوادم الخرائط الآن — تُعرض بيانات OpenStreetMap المحفوظة مسبقًا لمصر (آخر تحديث ٣٠ نوفمبر ٢٠٢٦)، وقد لا تشمل كل المساجد.";
-  MQ.err=MQ.list.length?"":(out.snapshot?"لا توجد مساجد في البيانات المحفوظة مسبقًا ضمن هذا النطاق. جرّب نطاقًا أوسع، أو أعد المحاولة لاحقًا.":"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.");
+  MQ.err=MQ.list.length?"":(out.tiles?"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.":out.snapshot?"لا توجد مساجد في البيانات المحفوظة مسبقًا ضمن هذا النطاق. جرّب نطاقًا أوسع، أو أعد المحاولة لاحقًا.":"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.");
  }catch(e){
   var g2=gridOf(MQ.lat,MQ.lng),st=cacheGet(g2[0]+","+g2[1],true);
   if(st&&st.els&&st.els.length){
@@ -183,6 +206,14 @@ async function loadMosques(){
   }
  }
  MQ.loading=false;render();
+ if(out&&out.tiles&&out.refresh){
+  var tok=MQ._tok=(MQ._tok||0)+1,la=MQ.lat,ln=MQ.lng,rd=MQ.radius;
+  out.refresh().then(function(e2){
+   if(tok!==MQ._tok||la!==MQ.lat||ln!==MQ.lng||rd!==MQ.radius)return;
+   var l2=e2.map(function(el){el.d=hav(MQ.lat,MQ.lng,el.lat,el.lng);return el;}).filter(function(el){return el.d<=MQ.radius+0.05;}).sort(function(a,b){return a.d-b.d;});
+   MQ.list=l2;MQ.err=l2.length?"":"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.";MQ.note="تم تحديث القائمة من خوادم OpenStreetMap الحية.";render();
+  }).catch(function(){});
+ }
 }
 
 /* ---------- العرض ---------- */
