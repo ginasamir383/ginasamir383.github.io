@@ -187,7 +187,10 @@ function runSearch(q){var box=$("#akres");if(!box)return;q=norm(q);
  $$("#akres [data-card]").forEach(function(c){bindCardsOne(c);});}
 
 /* ====== صفحة قسم ====== */
-function pageCat(k){AK();var arr=D.items[k]||[];var d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
+var catMode={};
+function pageCat(k){AK();var arr=D.items[k]||[];var mode=catMode[k]||"cards";
+ if(mode==="list"){pageCatList(k);return;}
+ var d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
  var pct=arr.length?Math.round(d2/arr.length*100):0;
  var firstUndone=arr.filter(function(it){return !isDone(it);})[0];
  var html='<button class="ak-back" id="akback">← كل الأقسام</button><h1>'+esc(catName(k))+'</h1>'
@@ -197,6 +200,107 @@ function pageCat(k){AK();var arr=D.items[k]||[];var d2=0;arr.forEach(function(it
  +(firstUndone?'<button class="ak-chip main" id="akfocus">⛶ وضع التركيز (إتمام القسم)</button>':"")
  +'<button class="ak-chip" id="akplayall">▶ استماع متتابع</button>'
  +'<button class="ak-chip" id="akplayrep">🔁 استماع وترديد</button>'
+ +'<button class="ak-chip" id="aklist">☰ كل الأذكار</button>'
+ +'<button class="ak-chip" id="akrst">تصفير عدّادات القسم</button></div>'
+ +(d2===arr.length&&arr.length?'<p class="muted" style="margin:10px 0 0">ما شاء الله، أتممتِ '+esc(catName(k))+' اليوم ✓</p>':"")
+ +'</div>'
+ +'<div id="akreadbox"></div>';
+ view.innerHTML=html;
+ $("#akback").onclick=function(){location.hash="#/adhkar";};
+ var fb=$("#akfocus");if(fb)fb.onclick=function(){openFocus(firstUndone);};
+ var pa=$("#akplayall");if(pa)pa.onclick=function(){startSeq(arr.filter(function(it){return itemAudUrls(it).length;}),false);};
+ var pr=$("#akplayrep");if(pr)pr.onclick=function(){startSeq(arr.filter(function(it){return itemAudUrls(it).length;}),true);};
+ $("#aklist").onclick=function(){catMode[k]="list";pageCat(k);};
+ $("#akrst").onclick=function(){var L=aDay();arr.forEach(function(it){delete L.c[it.id];});save();pageCat(k);};
+ var startIdx=0;
+ if(firstUndone){var dk=akDeck(k);for(var j=0;j<dk.length;j++){if(dk[j].it===firstUndone){startIdx=j;break;}}}
+ if(catMode[k+"_i"]!=null)startIdx=catMode[k+"_i"];
+ renderReadCard(k,startIdx,false);}
+
+function akSlides(it){var parts=(it.t||"").split(/\r?\n+/).map(function(x){return x.trim();}).filter(Boolean);
+ if(parts.length<2)return [it.t];
+ var out=[];
+ for(var i=0;i<parts.length;i++){var p=parts[i];
+  if(p.length<60&&/^(بِسْمِ|أَعُوذُ|أعوذ|بسم)/.test(p)&&i+1<parts.length){parts[i+1]=p+"\n"+parts[i+1];continue;}
+  out.push(p);}
+ return out;}
+
+function akDeck(k){var arr=D.items[k]||[];var deck=[];
+ arr.forEach(function(it,ai){var sl=akSlides(it);
+  sl.forEach(function(part,si){deck.push({it:it,ai:ai,part:part,si:si,sn:sl.length});});});
+ return deck;}
+
+function renderReadCard(k,idx,anim){var deck=akDeck(k);if(!deck.length)return;
+ idx=Math.max(0,Math.min(deck.length-1,idx));catMode[k+"_i"]=idx;
+ var sl=deck[idx],it=sl.it,c=Math.min(cnt(it),tgt(it)),done=isDone(it);
+ var pct=tgt(it)?Math.min(100,Math.round(c/tgt(it)*100)):0;
+ var box=$("#akreadbox");if(!box)return;
+ var lastSlide=sl.si===sl.sn-1;
+ var center;
+ if(!lastSlide){center='<button class="ak-chip main" id="akcont" style="padding:14px 26px;font-size:15px">متابعة ‹</button>';}
+ else{center='<button class="ak-big'+(done?" done":"")+'" id="akbig" style="--p:'+pct+'%"><span class="in"><span class="n">'+(done?"✓":n(c))+'</span><span class="t">'+n(c)+' / '+n(tgt(it))+'</span></span></button>';}
+ var h='<div class="ak-read'+(anim?" anim-in":"")+'" style="position:relative">'
+ +'<div class="ak-read-top"><div class="side">'+favBtn(it)+gradeChip(it)+'</div>'
+ +'<div class="side">'+(sl.sn>1?'<span class="pill" style="font-size:11.5px">جزء '+n(sl.si+1)+' من '+n(sl.sn)+'</span>':"")
+ +(it.h?'<span class="muted" style="font-size:12px;margin-inline-start:6px">'+esc(it.h)+'</span>':"")
+ +'</div></div>'
+ +'<div class="rtxt" data-open="'+it.id+'">'+esc(sl.part)+'</div>'
+ +'<div class="rmeta"><a href="#/adhkar/i/'+it.id+'" style="color:var(--g8)">المعنى والمصدر ←</a><span class="muted" style="font-size:12px"> · '+n(idx+1)+' / '+n(deck.length)+'</span></div>'
+ +'<div class="ak-read-ctl">'
+ +'<button class="ak-nav" id="akprev"'+(idx===0?" disabled":"")+'>‹ السابق</button>'
+ +center
+ +'<button class="ak-nav" id="aknext"'+(idx===deck.length-1?" disabled":"")+'>التالي ›</button>'
+ +'</div>'
+ +'<div class="ak-read-sub">'
+ +(lastSlide&&c>0?'<button class="ak-chip" id="akrundo">− تراجع</button>':"")
+ +(lastSlide&&tgt(it)>3&&!done?'<button class="ak-chip" id="akr10">+١٠</button>':"")
+ +'<button class="ak-chip" id="akrfoc" title="وضع التركيز">⛶ تركيز</button>'
+ +'<button class="ak-chip" id="akrvt" title="تدريب الصوت">🎤 تدريب</button>'
+ +'</div></div>';
+ box.innerHTML=h;
+ var card=box.firstChild;
+ card.querySelector(".rtxt").onclick=function(){location.hash="#/adhkar/i/"+it.id;};
+ bindFav("#akreadbox");
+ var pv=$("#akprev");if(pv)pv.onclick=function(){if(idx>0)renderReadCard(k,idx-1,true);};
+ var nx=$("#aknext");if(nx)nx.onclick=function(){if(idx<deck.length-1)renderReadCard(k,idx+1,true);};
+ var ct=$("#akcont");if(ct)ct.onclick=function(){renderReadCard(k,idx+1,true);};
+ var big=$("#akbig");
+ if(big)big.onclick=function(){if(isDone(it))return;
+  var v=bump(it,1);vib(12);beep();
+  if(v>=tgt(it)){
+   var f=document.createElement("div");f.className="ak-done-flash";f.textContent="تقبّل الله ✓";card.appendChild(f);
+   setTimeout(function(){
+    var deck2=akDeck(k);
+    var nxt=-1;for(var j=idx+1;j<deck2.length;j++){if(!isDone(deck2[j].it)){nxt=j;break;}}
+    if(nxt<0){for(var j2=0;j2<idx;j2++){if(!isDone(deck2[j2].it)){nxt=j2;break;}}}
+    if(nxt>=0){card.classList.add("anim-out");setTimeout(function(){
+     if(/^#\/adhkar\//.test(location.hash)){pageCatHeaderRefresh(k);renderReadCard(k,nxt,true);}},220);}
+    else{pageCat(k);}
+   },750);
+  } else {renderReadCard(k,idx,false);pageCatHeaderRefresh(k);}};
+ var ru=$("#akrundo");if(ru)ru.onclick=function(){bump(it,-1);renderReadCard(k,idx,false);pageCatHeaderRefresh(k);};
+ var r10=$("#akr10");if(r10)r10.onclick=function(){var v=bump(it,10);vib(12);beep();if(v>=tgt(it)){if(big)big.click();}else{renderReadCard(k,idx,false);}pageCatHeaderRefresh(k);};
+ var rf=$("#akrfoc");if(rf)rf.onclick=function(){openFocus(it);};
+ var rv=$("#akrvt");if(rv)rv.onclick=function(){openVT(it);};}
+
+function pageCatHeaderRefresh(k){var arr=D.items[k]||[];var d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
+ var pct=arr.length?Math.round(d2/arr.length*100):0;
+ var card=view.querySelector(".card");if(!card)return;
+ var h2=card.querySelector("h2");if(h2)h2.textContent=n(d2)+" / "+n(arr.length);
+ var pill=card.querySelector(".pill");if(pill){pill.textContent=pct+"%";pill.classList.toggle("gold",d2===arr.length&&arr.length>0);}
+ var bar=card.querySelector(".bar i");if(bar)bar.style.width=pct+"%";}
+
+function pageCatList(k){AK();var arr=D.items[k]||[];var d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
+ var pct=arr.length?Math.round(d2/arr.length*100):0;
+ var firstUndone=arr.filter(function(it){return !isDone(it);})[0];
+ var html='<button class="ak-back" id="akback">← كل الأقسام</button><h1>'+esc(catName(k))+'</h1>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">'+n(d2)+' / '+n(arr.length)+'</h2><span class="pill'+(d2===arr.length&&arr.length?" gold":"")+'">'+pct+'%</span></div>'
+ +'<div class="bar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>'
+ +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">'
+ +(firstUndone?'<button class="ak-chip main" id="akfocus">⛶ وضع التركيز (إتمام القسم)</button>':"")
+ +'<button class="ak-chip" id="akplayall">▶ استماع متتابع</button>'
+ +'<button class="ak-chip" id="akplayrep">🔁 استماع وترديد</button>'
+ +'<button class="ak-chip" id="akcards">▦ وضع البطاقات</button>'
  +'<button class="ak-chip" id="akrst">تصفير عدّادات القسم</button></div>'
  +(d2===arr.length&&arr.length?'<p class="muted" style="margin:10px 0 0">ما شاء الله، أتممتِ '+esc(catName(k))+' اليوم ✓</p>':"")
  +'</div>'
@@ -206,6 +310,7 @@ function pageCat(k){AK();var arr=D.items[k]||[];var d2=0;arr.forEach(function(it
  var fb=$("#akfocus");if(fb)fb.onclick=function(){openFocus(firstUndone);};
  var pa=$("#akplayall");if(pa)pa.onclick=function(){startSeq(arr.filter(function(it){return itemAudUrls(it).length;}),false);};
  var pr=$("#akplayrep");if(pr)pr.onclick=function(){startSeq(arr.filter(function(it){return itemAudUrls(it).length;}),true);};
+ $("#akcards").onclick=function(){catMode[k]="cards";pageCat(k);};
  $("#akrst").onclick=function(){var L=aDay();arr.forEach(function(it){delete L.c[it.id];});save();pageCat(k);};
  $$("#app [data-card]").forEach(function(c){bindCardsOne(c);});}
 

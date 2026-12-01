@@ -15,7 +15,7 @@
 .ak-dk{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 10px;box-shadow:0 1px 3px rgba(16,43,39,.04)}
 .ak-dk.done{border-color:var(--ok);background:#f2f9f5}
 .ak-dk .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-.ak-dk .txt{font-family:"Amiri Quran","Traditional Arabic","Noto Naskh Arabic",serif;line-height:2.1;font-size:1.08em;color:var(--ink);cursor:pointer}
+.ak-dk .txt{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif;line-height:2.25;font-size:1.18em;color:var(--ink);cursor:pointer}
 .ak-fav{flex:none;background:none;border:none;cursor:pointer;font-size:19px;color:#c9c2ae;padding:2px;line-height:1}
 .ak-fav.on{color:#d9a821}
 .ak-dk .ctl{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
@@ -23,7 +23,7 @@
 .ak-chip:active{transform:scale(.96)}
 .ak-chip.main{background:var(--sg8);color:#fff;border-color:var(--sg8)}
 .ak-cnt{font-weight:800;font-size:14px;color:var(--g8);background:var(--g1);padding:7px 12px;border-radius:12px;min-width:56px;text-align:center}
-.ak-page-txt{font-family:"Amiri Quran","Traditional Arabic","Noto Naskh Arabic",serif;line-height:2.3;font-size:1.35em;color:var(--ink);margin:6px 0 0}
+.ak-page-txt{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif;line-height:2.35;font-size:1.45em;color:var(--ink);margin:6px 0 0}
 .ak-box{border-radius:14px;padding:12px 14px;margin:10px 0 0;font-size:14px;line-height:1.9}
 .ak-box .t{font-weight:800;font-size:12.5px;margin-bottom:4px}
 .ak-mean{background:var(--g1);color:var(--ink)}
@@ -40,7 +40,7 @@
 .ak-focus .hd .nm{font-weight:800;font-size:14px;opacity:.9}
 .ak-focus .x{background:rgba(255,255,255,.12);border:none;color:#f3ecd8;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer;flex:none}
 .ak-focus .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 22px;text-align:center;gap:18px}
-.ak-focus .ftxt{font-family:"Amiri Quran","Traditional Arabic","Noto Naskh Arabic",serif;font-size:1.3em;line-height:2.2;max-height:38vh;overflow-y:auto}
+.ak-focus .ftxt{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif;font-size:1.5em;line-height:2.3;max-height:38vh;overflow-y:auto}
 .ak-ring{position:relative;width:190px;height:190px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ak-ring .in{position:absolute;inset:14px;border-radius:50%;background:var(--sg8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
 .ak-ring .num{font-size:52px;font-weight:800;line-height:1}
@@ -89,3 +89,26 @@
 .ak-vt-msg.live{color:#8fe3a0}
 .ak-vt-msg.done{color:#e9c46a}
 .ak-vt-note{margin:0;font-size:11.5px;color:#cfc6ab;text-align:center;line-height:1.9;opacity:.85}
+
+/* وضع البطاقات للقراءة */
+.ak-read{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px 18px 18px;margin:4px 0 12px;box-shadow:0 2px 10px rgba(16,43,39,.07);text-align:center}
+.ak-read .ak-read-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.ak-read .ak-read-top .side{display:flex;gap:6px;align-items:center}
+.ak-read .rtxt{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif;font-size:clamp(23px,6.4vw,32px);line-height:2.15;color:var(--ink);cursor:pointer;margin:8px 0 4px;min-height:120px;display:flex;align-items:center;justify-content:center}
+.ak-read .rmeta{font-size:13px;color:var(--g8);margin:4px 0 0}
+.ak-read .ak-read-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.ak-nav{cursor:pointer;border:1px solid var(--line);background:var(--g1);color:var(--g8);border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;font-family:inherit;flex:0 0 auto}
+.ak-nav:disabled{opacity:.35;cursor:default}
+.ak-big{position:relative;width:118px;height:118px;border-radius:50%;border:none;cursor:pointer;background:conic-gradient(#d9b45f var(--p,0%),var(--g1) 0);display:flex;align-items:center;justify-content:center;font-family:inherit;-webkit-tap-highlight-color:transparent;flex:0 0 auto;transition:transform .08s}
+.ak-big:active{transform:scale(.95)}
+.ak-big .in{position:absolute;inset:7px;border-radius:50%;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ak-big .n{font-size:34px;font-weight:800;color:var(--g8);line-height:1.1}
+.ak-big .t{font-size:12.5px;color:var(--g8);font-weight:600}
+.ak-big.done{background:var(--ok)}
+.ak-big.done .n{color:var(--ok);font-size:26px}
+.ak-read .ak-read-sub{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.ak-read.anim-in{animation:akReadIn .32s ease both}
+.ak-read.anim-out{animation:akReadOut .22s ease both}
+@keyframes akReadIn{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes akReadOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(26px)}}
+.ak-done-flash{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:800;padding:6px 16px;border-radius:20px;font-size:13.5px;z-index:2;animation:akReadIn .25s ease both}
