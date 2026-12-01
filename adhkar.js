@@ -686,7 +686,13 @@ var grpUnsub=null,grpCur=null,grpW=null;
 function grpStopListen(){if(grpUnsub){try{grpUnsub();}catch(e){}grpUnsub=null;}}
 function newCode(){var abc="ABCDEFGHJKMNPQRSTUVWXYZ23456789",out="",rnd=crypto.getRandomValues(new Uint8Array(8));for(var i=0;i<8;i++)out+=abc[rnd[i]%abc.length];return out;}
 function gateUp(){return !window.__wirdAuthDone;}
-function pageGrp(tries){AK();
+function grpFail(e,back){try{console.error(e);}catch(x){}
+ view.innerHTML='<button class="ak-back" id="akback">← '+(back||"الأذكار")+'</button><h1>الذكر الجماعي</h1><div class="card"><h2 style="margin:0 0 6px">تعذّر عرض الصفحة</h2><p class="muted">حدث خلل غير متوقع. اضغط إعادة المحاولة، وإن استمر فأعد فتح الموقع.</p><div class="row"><button class="btn soft sm" id="akgretry">إعادة المحاولة</button></div></div>';
+ $("#akback").onclick=function(){location.hash="#/adhkar";};
+ $("#akgretry").onclick=function(){location.reload();};}
+function pageGrp(tries){try{return pageGrpI(tries);}catch(e){grpFail(e);}}
+function pageGrpOne(id,tries){try{return pageGrpOneI(id,tries);}catch(e){grpFail(e,"الذكر الجماعي");}}
+function pageGrpI(tries){AK();
  var fb=FB();
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>الذكر الجماعي</h1>';
  if((!fb||!fb.user())&&gateUp()&&(tries||0)<25){
@@ -699,7 +705,7 @@ function pageGrp(tries){AK();
   $("#akgsi").onclick=function(){window.__wirdFB.signin();};return;}
  var g=GRP();
  html+='<div class="card"><p class="muted" style="margin:0">اجتمع مع من تحب على ذكر واحد: أنشئ مجموعة وشارك رمزها، أو انضم برمز مجموعة قائمة. يظهر مجموع الجميع وعدّاد كل واحدة فورًا، ولا يرى الرمز إلا من تشاركه معه.</p></div>';
- g.grps.forEach(function(x){html+='<a class="ak-cat" style="display:block;margin-bottom:10px" href="#/adhkar/grp/'+x.id+'"><h3>'+esc(x.name)+'</h3><p class="d">'+esc(x.dhikr.length>70?x.dhikr.slice(0,70)+'…':x.dhikr)+'</p><span class="pill">الرمز: '+x.id+'</span></a>';});
+ (g.grps||[]).forEach(function(x){x.dhikr=x.dhikr||'';x.name=x.name||'مجموعة';html+='<a class="ak-cat" style="display:block;margin-bottom:10px" href="#/adhkar/grp/'+x.id+'"><h3>'+esc(x.name)+'</h3><p class="d">'+esc(x.dhikr.length>70?x.dhikr.slice(0,70)+'…':x.dhikr)+'</p><span class="pill">الرمز: '+x.id+'</span></a>';});
  var opts='<option value="__custom">ذكر مخصص (اكتبه بنفسك)</option>';
  D.cats.forEach(function(c){opts+='<optgroup label="'+esc(c.n)+'">';(D.items[c.k]||[]).forEach(function(it){var t=it.t.replace(/\s+/g," ");opts+='<option value="'+it.id+'">'+esc(t.length>60?t.slice(0,60)+'…':t)+'</option>';});opts+='</optgroup>';});
  html+='<div class="card"><h2 style="margin:0 0 8px">إنشاء مجموعة جديدة</h2><div style="display:flex;flex-direction:column;gap:8px">'
@@ -762,7 +768,7 @@ function pageGrp(tries){AK();
       if(!g2.grps.some(function(x){return x.id===code;})){g2.grps.push({id:code,name:d.name,dhikr:d.dhikr,target:d.target});save();}
       location.hash="#/adhkar/grp/"+code;});});})
    .catch(function(e){if(e==="stop")return;b.disabled=false;b.textContent="انضمام";toast("تعذر الانضمام، تحقق من الاتصال");});};}
-function pageGrpOne(id,tries){AK();
+function pageGrpOneI(id,tries){AK();
  var fb=FB();
  if((!fb||!fb.user())&&gateUp()&&(tries||0)<25){
   view.innerHTML='<button class="ak-back" id="akback">← الذكر الجماعي</button><h1>المجموعة</h1><div class="card"><p class="muted">لحظة من فضلك…</p></div>';
@@ -793,10 +799,9 @@ function renderGrpOne(){if(!grpCur)return;var d=grpCur.d;
  +'<div class="card"><div class="ak-page-txt" style="text-align:center">'+esc(d.dhikr)+'</div></div>'
  +'<div class="card"><div class="row sp"><h2 style="margin:0">تقدّم المجموعة</h2><span class="pill gold" id="akgtot">0 / '+n(d.target)+'</span></div>'
  +'<div class="bar" style="margin-top:10px"><i id="akgbar" style="width:0%"></i></div></div>'
- +'<div class="card" style="text-align:center"><h2 style="margin:0 0 4px">عدّادي</h2>'
- +'<div class="cnt" id="akgmine">'+n(grpCur.mine)+'</div>'
- +'<div class="row" style="justify-content:center;gap:8px"><button class="ak-chip" id="akgm10">−١٠</button><button class="ak-chip" id="akgm1">−١</button>'
- +'<button class="ak-chip main" id="akgp1" style="min-width:84px">+١</button><button class="ak-chip main" id="akgp10">+١٠</button></div></div>'
+ +'<div class="card" style="text-align:center"><h2 style="margin:0 0 10px">عدّادي</h2>'
+ +'<button class="ak-big" id="akgp1" style="width:168px;height:168px;margin:0 auto 12px;--p:0%" aria-label="اضغط للتسبيح"><span class="in"><span class="n" id="akgmine" style="font-size:46px">'+n(grpCur.mine)+'</span><span class="t">اضغط للتسبيح</span></span></button>'
+ +'<div class="row" style="justify-content:center;gap:8px"><button class="ak-chip" id="akgm10">−١٠</button><button class="ak-chip" id="akgm1">−١</button><button class="ak-chip" id="akgp10">+١٠</button></div></div>'
  +'<div class="card" id="akgdone" style="display:none;text-align:center;border-color:#d9b45f"><h2 style="margin:0">تقبّل الله من الجميع ✓</h2><p class="muted" style="margin:6px 0 0">اكتمل الهدف الجماعي، ولكل مجتهد نصيب.</p></div>'
  +'<div class="card"><div class="row sp" style="margin-bottom:8px"><h2 style="margin:0">المشاركات</h2><button class="ak-chip" id="akghide"></button></div><div id="akgmem"></div></div>'
  +'<div class="card"><div class="row" id="akgops"></div></div>';
@@ -831,7 +836,7 @@ function renderGrpState(){if(!grpCur)return;
  var tot=0;grpCur.members.forEach(function(m){tot+=m.count;});
  var d=grpCur.d,tgt=d.target||1,pct=Math.min(100,Math.round(tot/tgt*100));
  var tt=$("#akgtot");if(tt)tt.textContent=n(tot)+" / "+n(d.target);
- var bb=$("#akgbar");if(bb)bb.style.width=pct+"%";
+ var bb=$("#akgbar");if(bb)bb.style.width=pct+"%";var rg=$("#akgp1");if(rg)rg.style.setProperty("--p",pct+"%");
  var mm=$("#akgmine");if(mm)mm.textContent=n(grpCur.mine);
  var done=tot>=tgt;
  var dn=$("#akgdone");if(dn)dn.style.display=done?"":"none";
@@ -847,7 +852,7 @@ function grpBump(k){var fb=FB();if(!fb||!grpCur)return;
  var nv=Math.max(0,grpCur.mine+k);grpCur.mine=nv;
  var g=GRP();g.grpn[grpCur.id]=nv;save();
  var mm=$("#akgmine");if(mm)mm.textContent=n(nv);
- try{navigator.vibrate&&navigator.vibrate(10);}catch(e){}
+ if(k>0){vib(12);beep();}else{try{navigator.vibrate&&navigator.vibrate(10);}catch(e){}}
  clearTimeout(grpW);grpW=setTimeout(function(){
   fb.setDoc(fb.doc(fb.db(),"akgroups",grpCur.id,"members",fb.user().uid),{count:nv,updatedAt:Date.now()},{merge:true}).catch(function(){toast("تعذر حفظ العدد الآن، يُعاد إرساله مع أول تغيير");});
  },700);}
