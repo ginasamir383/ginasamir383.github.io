@@ -19,7 +19,8 @@ function hav(a,b,c,d){var R=6371,p=Math.PI/180,dLa=(c-a)*p,dLo=(d-b)*p;
  var h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dLo/2)*Math.sin(dLo/2);
  return 2*R*Math.asin(Math.sqrt(h));}
 function fmtD(km){return km<1?n(Math.round(km*1000))+" م":String(n(Math.round(km*10)/10)).replace(".","٫")+" كم";}
-function cellKey(lat,lng,r){return (Math.round(lat*20)/20)+","+(Math.round(lng*20)/20)+",r"+r;}
+/* شبكة تقريبية ~5.5 كم: يُطلب من Overpass مركز الخلية لا الموقع الدقيق، بتغطية تكفي النطاق من أي طرف */
+function gridOf(lat,lng){return [Math.round(lat*20)/20,Math.round(lng*20)/20];}
 function cacheGet(k){try{var x=JSON.parse(localStorage.getItem("wird.mq."+k)||"null");if(x&&Date.now()-x.at<CACHE_TTL)return x.v;}catch(e){}return null;}
 function cacheSet(k,v){try{localStorage.setItem("wird.mq."+k,JSON.stringify({at:Date.now(),v:v}));}catch(e){}}
 function qs(s,r){return (r||document).querySelector(s);}
@@ -30,9 +31,10 @@ function ovpQuery(lat,lng,rKm){
  return "[out:json][timeout:25];nwr(around:"+(rKm*1000)+","+lat+","+lng+")[amenity=place_of_worship][religion=muslim];out tags center;";
 }
 async function ovpFetch(lat,lng,rKm){
- var key=cellKey(lat,lng,rKm),cached=cacheGet(key);
- if(cached)return {els:cached,fromCache:true};
- var q=ovpQuery(lat,lng,rKm);
+ var g=gridOf(lat,lng),need=rKm+4,key=g[0]+","+g[1];
+ var cached=cacheGet(key);
+ if(cached&&cached.cov>=need)return {els:cached.els,fromCache:true};
+ var q=ovpQuery(g[0],g[1],need);
  /* سباق بين الخوادم: أول رد ناجح يكسب (الخوادم العامة تضغط أحيانًا) */
  var j=await new Promise(function(resolve,reject){
   var pending=OVP.length,fails=[];
@@ -47,7 +49,7 @@ async function ovpFetch(lat,lng,rKm){
   });
  });
  var els=(j.elements||[]).map(normEl).filter(Boolean);
- cacheSet(key,els);
+ cacheSet(key,{cov:need,els:els});
  return {els:els,fromCache:false};
 }
 function normEl(el){
@@ -87,18 +89,21 @@ function useCurLoc(){
  return false;
 }
 function explainThenLocate(){
- var m=modal('<h3>تحديد موقعك</h3><p class="muted" style="line-height:2">نحتاج موقعك لعرض أقرب المساجد إليه مرتبة بالمسافة الفعلية. يُستخدم الموقع على جهازك فقط لهذا الغرض، ولا يُرسل ولا يظهر لأي شخص آخر. يمكنك بدلًا من ذلك كتابة اسم منطقتك يدويًا.</p><div class="row"><button class="btn" id="mqGo" style="flex:1">تحديد موقعي</button><button class="btn soft" id="mqMan" style="flex:1">كتابة المنطقة يدويًا</button></div>');
+ var m=modal('<h3>تحديد موقعك</h3><p class="muted" style="line-height:2">نحتاج موقعك لعرض أقرب المساجد إليك مرتبة بالمسافة الفعلية. موقعك الدقيق يبقى على جهازك ولا يُحفظ ولا يُرسل لأي جهة؛ خوادم خرائط OpenStreetMap العامة تستقبل مركز منطقة تقريبية (نحو ٥ كم) لجلب بيانات المساجد فقط، ولا تستقبل موقعك الدقيق. ولا يُرسل موقعك الدقيق لخدمة خارجية إلا إذا ضغطت «الاتجاهات» صراحة، وسيظهر تنبيه يوضح ذلك قبل الإرسال. يمكنك بدلًا من ذلك كتابة اسم منطقتك يدويًا.</p><div class="row"><button class="btn" id="mqGo" style="flex:1">تحديد موقعي</button><button class="btn soft" id="mqMan" style="flex:1">كتابة المنطقة يدويًا</button></div>');
  qs("#mqGo",m).onclick=function(){m.close();locateLive();};
  qs("#mqMan",m).onclick=function(){m.close();manualArea();};
 }
-function locateLive(){
+async function locateLive(){
  MQ.loading=true;MQ.err="";render();
- locAuto(function(){
-  var L=curLoc();
-  if(L&&L.mode==="auto"&&!L.def){MQ.lat=L.lat;MQ.lng=L.lng;MQ.label=L.name||"موقعك";loadMosques();}
-  else{MQ.loading=false;render();}
- });
- setTimeout(function(){if(MQ.loading&&(!ST.loc||ST.loc.mode!=="auto")){MQ.loading=false;MQ.err="لم يتم تحديد الموقع. يمكنك كتابة منطقتك يدويًا.";render();}},25000);
+ try{
+  var p=await new Promise(function(res,rej){navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:20000,maximumAge:60000});});
+  MQ.lat=p.coords.latitude;MQ.lng=p.coords.longitude;MQ.label="موقعك الحالي";
+  loadMosques();
+ }catch(e){
+  MQ.loading=false;
+  MQ.err=(e&&e.code===1)?"رُفض إذن الموقع. يمكنك السماح من إعدادات المتصفح، أو كتابة منطقتك يدويًا.":"تعذّر تحديد الموقع. يمكنك كتابة منطقتك يدويًا.";
+  render();
+ }
 }
 function manualArea(){
  var m=modal('<h3>ابحث عن منطقتك</h3><p class="muted">اكتب اسم المنطقة أو المدينة (مثال: دمياط الجديدة).</p><input id="mqQ" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="اسم المنطقة أو العنوان"><div id="mqRes" style="margin-top:8px"></div>');
@@ -122,6 +127,7 @@ async function loadMosques(){
  try{
   var out=await ovpFetch(MQ.lat,MQ.lng,MQ.radius);
   MQ.list=out.els.map(function(el){el.d=hav(MQ.lat,MQ.lng,el.lat,el.lng);return el;})
+   .filter(function(el){return el.d<=MQ.radius+0.05;})
    .sort(function(a,b){return a.d-b.d;});
   MQ.err=MQ.list.length?"":"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.";
  }catch(e){
