@@ -29,7 +29,7 @@
       if(h&&h.remind&&h.remind.on&&tm[h.remind.after]){const at=tm[h.remind.after]+h.remind.min*6e4;if(at>Date.now()+5e3)out.push({at:at,title:"وقت الحفظ",body:"جلسة الحفظ والمراجعة اليوم",key:"hifz"});}
       }
       if(ak&&ak.on){
-        const defs=[["morning","أذكار الصباح","حان وقت ورد الصباح"],["evening","أذكار المساء","حان وقت ورد المساء"],["sleep","أذكار النوم","قبل أن تنامي: أذكار النوم"]];
+        const defs=[["morning","أذكار الصباح","حان وقت ورد الصباح"],["evening","أذكار المساء","حان وقت ورد المساء"],["sleep","أذكار النوم","قبل أن تنام: أذكار النوم"]];
         if(ak.leftoverOn)defs.push(["leftover","ورد اليوم","جولة هادئة على أوراد اليوم: أكملتَ أم بقي شيء؟"]);
         for(const df of defs){
           const tv=ak[df[0]];if(!tv)continue;
