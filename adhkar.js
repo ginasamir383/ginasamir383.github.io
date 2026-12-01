@@ -237,4 +237,6 @@ window.pgAdhkar=function(p){p=p||[];AK();stopAudio();var r=p[0]||"";
  if(r==="list"&&p[1])return pageList(decodeURIComponent(p[1]));
  if(r&&D.items[r])return pageCat(r);
  return pageHome();};
+/* إعادة الرسم إن كان القسم معروضًا بالفعل (تحميل مباشر على رابط القسم) */
+try{if(/^#\/adhkar/.test(location.hash))route();}catch(e){}
 })();
