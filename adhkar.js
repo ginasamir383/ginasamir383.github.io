@@ -19,6 +19,7 @@ function bump(it,k){var L=aDay(),v=(L.c[it.id]||0)+k;v=Math.max(0,Math.min(tgt(i
  var a=AK(),lg=a.log||(a.log={}),td=todayKey(),e=lg[td]||(lg[td]={c:0,d:0});
  save();
  if(k>0)e.c+=k; e.d=0; for(var i=0;i<ALL.length;i++)if(isDone(ALL[i]))e.d++;
+ e.cats={}; ['morning','evening','after_prayer','sleep','waking'].forEach(function(ck){var s=catProg(ck);e.cats[ck]=s.d;});
  var ks=Object.keys(lg); if(ks.length>400)ks.sort().slice(0,ks.length-400).forEach(function(x){delete lg[x];});
  save();return v;}
 function dayKeyOff(off){var d=new Date();d.setDate(d.getDate()+off);return todayKey(d);}
@@ -197,6 +198,61 @@ function pageItem(it){AK();var c=Math.min(cnt(it),tgt(it)),done=isDone(it);
   $("#akla").onclick=function(){var nm3=$("#akln").value.trim();if(!nm3)return;var a3=AK();if(!a3.lists[nm3])a3.lists[nm3]=[];if(a3.lists[nm3].indexOf(it.id)<0)a3.lists[nm3].push(it.id);save();$("#aklists").click();$("#aklists").click();};
  };}
 
+/* ====== تقويم المحافظة والإحصاءات والأهداف ====== */
+function akGoal(){var g=AK().goal||{};return (g.daily&&g.daily>0)?g.daily:10;}
+function pageCal(){AK();
+ var now=new Date(),Y=now.getFullYear(),Mo=now.getMonth();
+ var q=(location.hash.match(/cal\/(\d{4})-(\d{2})/)||[]);if(q[1]){Y=+q[1];Mo=+q[2]-1;}
+ var first=new Date(Y,Mo,1),ndays=new Date(Y,Mo+1,0).getDate();
+ var startCol=(first.getDay()+6)%7; /* الأحد=0 */
+ var lg=AK().log||{},goal=akGoal(),td=todayKey();
+ var cells='',i;
+ var wd=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+ for(i=0;i<startCol;i++)cells+='<div></div>';
+ var monthDone=0,monthAct=0,monthCnt=0;
+ for(i=1;i<=ndays;i++){var k=Y+'-'+String(Mo+1).padStart(2,'0')+'-'+String(i).padStart(2,'0');
+  var e=lg[k],d=e?e.d:0,cls='',st='';
+  if(k>td)cls='future';
+  else if(d>=goal){cls='full';}
+  else if(d>0){cls='part';}
+  if(k===td)cls+=' today';
+  if(e&&k<=td){monthCnt+=e.c||0;if(d>0){monthAct++;monthDone+=d;}}
+  cells+='<button class="ak-day '+cls+'" data-day="'+k+'">'+n(i)+(d>0?'<i>'+n(d)+'</i>':'')+'</button>';}
+ var prevM=new Date(Y,Mo-1,1),nextM=new Date(Y,Mo+1,1);
+ var fm=function(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');};
+ /* منحنى 30 يومًا */
+ var pts='',max=1,arr=[];
+ for(i=-29;i<=0;i++){var k2=dayKeyOff(i),e2=lg[k2],v=e2?e2.d:0;arr.push(v);if(v>max)max=v;}
+ for(i=0;i<30;i++){var h=arr[i]/max*46;pts+='<rect x="'+(i*10)+'" y="'+(48-h)+'" width="7" height="'+Math.max(1,h)+'" rx="2" fill="'+(arr[i]>=goal&&goal>0?'#d9b45f':arr[i]>0?'var(--g8)':'#e4ddc9')+'"/>';}
+ var weekD=0,weekC=0;for(i=-6;i<=0;i++){var e3=lg[dayKeyOff(i)];if(e3){weekD+=e3.d;weekC+=e3.c||0;}}
+ var html='<button class="ak-back" id="akback">← الأذكار</button><h1>تقويم المحافظة</h1>'
+ +'<div class="card"><div class="row sp"><button class="ak-chip" id="akprev">→ السابق</button><h2 style="margin:0">'+first.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})+'</h2><button class="ak-chip" id="aknext">التالي ←</button></div>'
+ +'<div class="ak-cal">'+wd.map(function(w){return '<b>'+w+'</b>';}).join('')+cells+'</div>'
+ +'<div class="row" style="gap:12px;margin-top:10px;flex-wrap:wrap;font-size:12.5px"><span><i class="ak-dot full"></i> مكتمل (بلغ الهدف)</span><span><i class="ak-dot part"></i> جزئي</span><span><i class="ak-dot none"></i> لم يبدأ</span></div></div>'
+ +'<div class="card"><h2 style="margin:0 0 10px">إحصاءات</h2>'
+ +'<div class="ak-grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">'
+ +'<div class="ak-cat"><h3>هذا الأسبوع</h3><p class="d">'+n(weekD)+' ذكرًا مكتملًا · '+n(weekC)+' تسبيحة</p></div>'
+ +'<div class="ak-cat"><h3>هذا الشهر</h3><p class="d">'+n(monthAct)+' يوم محافظة · '+n(monthDone)+' ذكرًا</p></div>'
+ +'<div class="ak-cat"><h3>متوسط اليوم النشط</h3><p class="d">'+n(monthAct?Math.round(monthDone/monthAct):0)+' ذكرًا</p></div>'
+ +'<div class="ak-cat"><h3>السلسلة الحالية</h3><p class="d">'+n(akStreak())+' يوم</p></div>'
+ +'</div>'
+ +'<h2 style="margin:14px 0 6px">اتجاه آخر 30 يومًا</h2><svg viewBox="0 0 300 48" style="width:100%;height:60px" preserveAspectRatio="none">'+pts+'</svg></div>'
+ +'<div class="card"><h2 style="margin:0 0 8px">هدفي اليومي</h2><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="ak-chip" id="akg-">−</button><b style="font-size:17px">'+n(goal)+' أذكار مكتملة</b><button class="ak-chip" id="akg+">+</button></div>'
+ +'<p class="muted" style="margin:8px 0 0">تغيير الهدف يؤثر في أيامك القادمة فقط؛ سجلك السابق يبقى كما هو.</p></div>'
+ +'<div class="card" id="akdayd" style="display:none"></div>';
+ view.innerHTML=html;
+ $("#akback").onclick=function(){location.hash="#/adhkar";};
+ $("#akprev").onclick=function(){location.hash="#/adhkar/cal/"+fm(prevM);};
+ $("#aknext").onclick=function(){location.hash="#/adhkar/cal/"+fm(nextM);};
+ $("#akg-").onclick=function(){var a=AK();a.goal=a.goal||{};a.goal.daily=Math.max(1,akGoal()-1);save();pageCal();};
+ $("#akg+").onclick=function(){var a=AK();a.goal=a.goal||{};a.goal.daily=akGoal()+1;save();pageCal();};
+ $$("#app [data-day]").forEach(function(b){b.onclick=function(){var k=b.dataset.day,e=(AK().log||{})[k],box=$("#akdayd");
+  if(!e){box.style.display="none";return;}
+  var cats=e.cats||{},rows=Object.keys(cats).filter(function(c){return cats[c]>0;}).map(function(c){return '<div class="row sp" style="padding:3px 0"><span>'+catName(c)+'</span><b>'+n(cats[c])+'</b></div>';}).join('');
+  box.innerHTML='<h2 style="margin:0 0 8px">'+new Date(k+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</h2>'
+  +'<div class="row sp"><span>أذكار مكتملة</span><b>'+n(e.d)+'</b></div><div class="row sp"><span>إجمالي العدّات</span><b>'+n(e.c||0)+'</b></div>'+(rows?'<div style="margin-top:8px">'+rows+'</div>':'');
+  box.style.display="block";box.scrollIntoView({behavior:'smooth',block:'nearest'});};});}
+
 /* ====== لوحة عباداتي اليومية + السلسلة ====== */
 function catProg(k){var arr=D.items[k]||[],d2=0;arr.forEach(function(it){if(isDone(it))d2++;});return{d:d2,t:arr.length};}
 function dashRow(title,k,extra,link){var st=catProg(k),pct=st.t?Math.round(st.d/st.t*100):0;
@@ -216,7 +272,7 @@ function pageDash(){AK();
  var lists=Object.keys(AK().lists);
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>لوحة عباداتي اليومية</h1>'
  +'<div class="card"><div class="row sp"><h2 style="margin:0">سلسلة المحافظة</h2><span class="pill gold">'+n(streak)+(streak===1?' يوم':streak===2?' يومان':streak<=10?' أيام':' يومًا')+'</span></div>'
- +'<div class="row" style="gap:4px;margin-top:10px">'+days+'</div><p class="muted" style="margin:8px 0 0">آخر ٧ أيام — الرقم: أذكار مكتملة العدد في ذلك اليوم.</p></div>'
+ +'<div class="row" style="gap:4px;margin-top:10px">'+days+'</div><p class="muted" style="margin:8px 0 0">آخر ٧ أيام — الرقم: أذكار مكتملة العدد في ذلك اليوم. <a href="#/adhkar/cal" style="color:var(--g8);font-weight:700">التقويم الكامل ←</a></p></div>'
  +'<div style="display:grid;gap:10px">'
  +dashRow('أذكار الصباح','morning','تُقال من الفجر إلى الضحى','#/adhkar/morning')
  +dashRow('أذكار المساء','evening','تُقال من العصر إلى المغرب','#/adhkar/evening')
@@ -279,6 +335,7 @@ function closeFocus(){foc=null;stopAudio();var ov=$("#akfocus");if(ov)ov.remove(
 
 /* ====== التوجيه ====== */
 window.pgAdhkar=function(p){p=p||[];AK();stopAudio();var r=p[0]||"";
+ if(r==="cal")return pageCal();
  if(r==="dash")return pageDash();
  if(r==="i"&&p[1]&&IDX[p[1]])return pageItem(IDX[p[1]]);
  if(r==="fav")return pageFav();
