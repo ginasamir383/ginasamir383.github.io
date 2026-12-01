@@ -475,7 +475,7 @@ function locAuto(cb){
   const fail=e=>{
     if(!settle())return;
     const c=e&&e.code;
-    toast(c===1?"إذن الموقع مرفوض. فعّليه من إعدادات الجهاز للتطبيق أو اختر مدينتك يدويًا."
+    toast(c===1?"إذن الموقع مرفوض. فعّله من إعدادات الجهاز للتطبيق أو اختر مدينتك يدويًا."
       :c===2?"الجهاز لم يعطِ موقعًا (قد يكون السبب إغلاق خدمة الموقع أو ضعف الإشارة أو غير ذلك). اختر مدينتك يدويًا أو جرّب لاحقًا."
       :c===3?"استغرق تحديد الموقع وقتًا أطول من المعتاد. اختر مدينتك يدويًا أو جرّب مرة أخرى لاحقًا."
       :"لم نتمكن من تحديد الموقع. اختر مدينتك يدويًا.");
@@ -537,8 +537,8 @@ async function enableAlarm(){
   let msg="تم تفعيل المنبّه. اتركي الصفحة مفتوحة ليُسمع الأذان في وقته";
   try{
     if("Notification"in window){
-      if(Notification.permission==="default"){const r=await Promise.race([Notification.requestPermission(),new Promise(res=>setTimeout(()=>res("timeout"),8000))]);if(r==="denied")msg="تم تفعيل المنبّه بالصوت، لكن إشعارات المتصفح مرفوضة. فعّليها من إعدادات الموقع إن أردتها";}
-      else if(Notification.permission==="denied")msg="تم تفعيل المنبّه بالصوت، لكن إشعارات المتصفح مرفوضة. فعّليها من إعدادات الموقع إن أردتها";
+      if(Notification.permission==="default"){const r=await Promise.race([Notification.requestPermission(),new Promise(res=>setTimeout(()=>res("timeout"),8000))]);if(r==="denied")msg="تم تفعيل المنبّه بالصوت، لكن إشعارات المتصفح مرفوضة. فعّلها من إعدادات الموقع إن أردتها";}
+      else if(Notification.permission==="denied")msg="تم تفعيل المنبّه بالصوت، لكن إشعارات المتصفح مرفوضة. فعّلها من إعدادات الموقع إن أردتها";
     }else msg="تم تفعيل المنبّه بالصوت. هذا المتصفح لا يدعم الإشعارات، فاترُكي الصفحة مفتوحة";
   }catch(e){}
   try{const a=new Audio();a.muted=true;a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";await Promise.race([a.play(),new Promise(res=>setTimeout(res,1500))]);}catch(e){}
@@ -1348,7 +1348,7 @@ function pgHome(){
   +(L.def?'<div class="card"><b>حدّد موقعك لتظهر المواقيت الصحيحة</b><div class="row" style="margin-top:10px"><button class="btn" id="bAuto">تحديد تلقائي</button><button class="btn ghost" id="bMan">اختيار يدوي</button></div></div>':'')
   +'<div class="card"><div class="pt">'+PORDER.map(row).join("")+'</div><div class="row sp" style="margin-top:12px"><span class="muted">طريقة الحساب: '+METHODS[ST.method].n+'</span><button class="btn soft sm" id="bLoc">الموقع والإعدادات</button></div></div>'
   +'<div class="card"><div class="row sp"><h2 style="margin:0">منبّه الأذان</h2><label class="sw"><input type="checkbox" id="aOn"'+(ST.alarm.on?" checked":"")+'><i></i></label></div>'
-  +'<p class="muted" style="margin:6px 0 0">'+(ST.alarm.on?'المنبّه يعمل. اترك هذه الصفحة مفتوحة في المتصفح وسيُسمع الأذان في وقت كل صلاة.':'فعّليه ليصدر الأذان تلقائيًا في وقت كل صلاة من هذا الموقع.')+'</p>'
+  +'<p class="muted" style="margin:6px 0 0">'+(ST.alarm.on?'المنبّه يعمل. اترك هذه الصفحة مفتوحة في المتصفح وسيُسمع الأذان في وقت كل صلاة.':'فعّله ليصدر الأذان تلقائيًا في وقت كل صلاة من هذا الموقع.')+'</p>'
   +'<div id="aSet" class="'+(ST.alarm.on?"":"hide")+'"><label class="f">صوت الأذان</label><select id="aSnd">'+ADHANS.map(a=>'<option value="'+a[0]+'"'+(ST.alarm.adhan===a[0]?" selected":"")+'>'+a[1]+'</option>').join("")+'</select>'
   +'<label class="f">الصلوات التي ينبّه لها</label><div class="row">'+FIVE.map(k=>'<label class="pill'+(ST.alarm.per[k]?" gold":"")+'" style="cursor:pointer"><input type="checkbox" data-pk="'+k+'" style="margin-inline-end:4px"'+(ST.alarm.per[k]?" checked":"")+'>'+PN[k]+'</label>').join("")+'</div>'
   +'<label class="f">تذكير قبل الأذان</label><select id="aPre">'+[0,5,10,15,30].map(x=>'<option value="'+x+'"'+(ST.alarm.pre===x?" selected":"")+'>'+(x?"قبل "+n(x)+" دقيقة":"بدون تذكير")+'</option>').join("")+'</select>'
@@ -1402,7 +1402,7 @@ function pgIslamhouse(){
    sc.sort((a,b)=>b[0]-a[0]);rows=sc.map(x=>x[1]);
   }
   const tot=rows.length;rows=rows.slice(0,40);
-  out.innerHTML='<p class="muted">'+n(tot)+' مادة'+(tot>40?" (أول ٤٠)":"")+'</p>'+(rows.length?rows.map(r=>{const u="https://islamhouse.com/ar/"+(r[0]?"articles":"fatwa")+"/"+r[1]+"/";return '<div class="item"><div class="row sp" style="gap:8px"><b>'+esc(r[2])+'</b><span class="pill">'+(r[0]?"مقال / كتيب":"فتوى")+'</span></div>'+(r[4]?'<div class="muted" style="margin:4px 0">'+esc(r[4])+'</div>':'')+(r[3]?'<p style="margin:6px 0">'+esc(r[3])+'</p>':'')+'<a href="'+u+'" target="_blank" rel="noopener" style="color:var(--g8);font-weight:600;text-decoration:none">افتح المادة على IslamHouse.com ↗</a></div>';}).join(""):'<p class="muted">لا توجد مواد مطابقة. جرّبي كلمات أقل أو أبسط.</p>');
+  out.innerHTML='<p class="muted">'+n(tot)+' مادة'+(tot>40?" (أول ٤٠)":"")+'</p>'+(rows.length?rows.map(r=>{const u="https://islamhouse.com/ar/"+(r[0]?"articles":"fatwa")+"/"+r[1]+"/";return '<div class="item"><div class="row sp" style="gap:8px"><b>'+esc(r[2])+'</b><span class="pill">'+(r[0]?"مقال / كتيب":"فتوى")+'</span></div>'+(r[4]?'<div class="muted" style="margin:4px 0">'+esc(r[4])+'</div>':'')+(r[3]?'<p style="margin:6px 0">'+esc(r[3])+'</p>':'')+'<a href="'+u+'" target="_blank" rel="noopener" style="color:var(--g8);font-weight:600;text-decoration:none">افتح المادة على IslamHouse.com ↗</a></div>';}).join(""):'<p class="muted">لا توجد مواد مطابقة. جرّب كلمات أقل أو أبسط.</p>');
  };
  inp.addEventListener("input",render);
  $$("input[name=ihk]").forEach(x=>x.addEventListener("change",render));
@@ -1461,7 +1461,7 @@ function pgQuran(p){
    +'<div class="card"><h2>الأجزاء</h2><div class="list">'+JUZ.map((j,i)=>'<a class="sr" style="text-decoration:none;color:inherit" href="#/quran/'+j[0]+'/'+j[1]+'/'+(i<29?(JUZ[i+1][1]>1?JUZ[i+1][1]-1:SC[JUZ[i+1][0]-2]):SC[113])+'"><b>'+n(i+1)+'</b><span>الجزء '+n(i+1)+'</span></a>').join("")+'</div></div>';
 }
 function ayahMenu(s,a,end){
-  const m=modal('<h3>سورة '+SN[s-1]+' · آية '+n(a)+'</h3><p class="quran" style="font-size:24px;margin:6px 0">'+esc(ayahText(s,a))+'</p><div class="row"><button class="btn" id="m1">التفسير</button><button class="btn" id="m5">معاني الكلمات</button></div><div class="row"><button class="btn soft" id="m2">استمعي من هنا</button><button class="btn soft" id="m3">علامة مرجعية</button><button class="btn soft" id="m4">اختبار حفظ</button><button class="btn soft" id="m6">التفسير الصوتي</button><button class="btn soft" id="m7">نسخ الآية</button>'+(Q.rng?'<button class="btn soft" id="m8">وصلت إلى هنا</button>':"")+'<a class="btn soft" id="m9" style="text-decoration:none" href="#/plan/mem/'+gi(s,a)+'/'+gi(s,Math.min(SC[s-1],a+4))+'">احفظ معي من هنا</a></div>');
+  const m=modal('<h3>سورة '+SN[s-1]+' · آية '+n(a)+'</h3><p class="quran" style="font-size:24px;margin:6px 0">'+esc(ayahText(s,a))+'</p><div class="row"><button class="btn" id="m1">التفسير</button><button class="btn" id="m5">معاني الكلمات</button></div><div class="row"><button class="btn soft" id="m2">استمع من هنا</button><button class="btn soft" id="m3">علامة مرجعية</button><button class="btn soft" id="m4">اختبار حفظ</button><button class="btn soft" id="m6">التفسير الصوتي</button><button class="btn soft" id="m7">نسخ الآية</button>'+(Q.rng?'<button class="btn soft" id="m8">وصلت إلى هنا</button>':"")+'<a class="btn soft" id="m9" style="text-decoration:none" href="#/plan/mem/'+gi(s,a)+'/'+gi(s,Math.min(SC[s-1],a+4))+'">احفظ معي من هنا</a></div>');
   $("#m1",m).onclick=()=>{m.close();showTafsir(s,a);};
   $("#m5",m).onclick=()=>{m.close();showMeanings(s,a);};
   $("#m6",m).onclick=()=>{m.close();showTafsirAudio(s);};
@@ -1613,7 +1613,7 @@ function khatmaBounds(days){
 function qKhatma(){
   const K=ST.khatma;
   if(!K){
-    $("#qb").innerHTML='<div class="card"><h2>ابدأ ختمة</h2><p class="muted">اختر المدة وسنقسّم القرآن إلى ورد يومي متساوٍ، وتتابع من حيث توقفتَ.</p><label class="f">ختم القرآن خلال</label><select id="kd"><option value="30">٣٠ يومًا (جزء كل يوم)</option><option value="15">١٥ يومًا</option><option value="10">١٠ أيام</option><option value="7">٧ أيام</option><option value="60">٦٠ يومًا</option><option value="90">٩٠ يومًا</option><option value="180">٦ أشهر</option><option value="365">سنة</option></select><p><button class="btn" id="kgo">ابدئي الختمة</button></p></div>';
+    $("#qb").innerHTML='<div class="card"><h2>ابدأ ختمة</h2><p class="muted">اختر المدة وسنقسّم القرآن إلى ورد يومي متساوٍ، وتتابع من حيث توقفتَ.</p><label class="f">ختم القرآن خلال</label><select id="kd"><option value="30">٣٠ يومًا (جزء كل يوم)</option><option value="15">١٥ يومًا</option><option value="10">١٠ أيام</option><option value="7">٧ أيام</option><option value="60">٦٠ يومًا</option><option value="90">٩٠ يومًا</option><option value="180">٦ أشهر</option><option value="365">سنة</option></select><p><button class="btn" id="kgo">ابدأ الختمة</button></p></div>';
     $("#kgo").onclick=()=>{ST.khatma={days:+$("#kd").value,start:todayKey(),day:0,done:0};save();qKhatma();};return;
   }
   const b=khatmaBounds(K.days),d=Math.min(K.day,K.days-1),g0=b[d],g1=b[d+1]-1,A=fromGi(g0),Bd=fromGi(g1);
@@ -1694,7 +1694,7 @@ function pgHifz(p){
   }
   const revItem=g=>'<div class="item"><div class="row sp"><b>'+rangeLabel(g.s,g.a,g.b)+'</b><span class="pill'+(g.next<todayKey()?" bad":"")+'">'+(g.next<todayKey()?"متأخر "+n(diffDays(g.next,todayKey()))+" يوم":"اليوم")+'</span></div>'
     +(L.rev[g.id]!==undefined?'<span class="pill gold" style="margin-top:6px">تمت المراجعة ✓</span>':'<div class="row" style="margin-top:8px"><button class="btn soft sm" data-rp="'+g.id+'">استمع</button><button class="btn soft sm" data-rt="'+g.id+'">اختبري</button><span class="grow"></span><button class="btn bad sm" data-rq="'+g.id+'|0">ضعيف</button><button class="btn soft sm" data-rq="'+g.id+'|1">جيد</button><button class="btn sm" data-rq="'+g.id+'|2">ممتاز</button></div>')+'</div>';
-  html+='<div class="card"><h2>٢. المراجعة القريبة (السَّبْقي)</h2><p class="muted" style="margin-top:-6px">ما حفظتِه في الأيام الأخيرة، يُراجع يوميًا حتى يثبت.</p>'+(near.length?near.map(revItem).join(""):'<p class="muted">لا شيء للمراجعة القريبة اليوم.</p>')+'</div>';
+  html+='<div class="card"><h2>٢. المراجعة القريبة (السَّبْقي)</h2><p class="muted" style="margin-top:-6px">ما حفظتَه في الأيام الأخيرة، يُراجع يوميًا حتى يثبت.</p>'+(near.length?near.map(revItem).join(""):'<p class="muted">لا شيء للمراجعة القريبة اليوم.</p>')+'</div>';
   html+='<div class="card"><h2>٣. المراجعة البعيدة (المَنزِل)</h2><p class="muted" style="margin-top:-6px">وِرد المحفوظ القديم بجدول تكرار متباعد. كلما قوي الحفظ تباعدت المراجعة.</p>'+(far.length?far.map(revItem).join(""):'<p class="muted">لا شيء للمراجعة البعيدة اليوم.</p>')+(di.due.length>di.taken.length?'<p class="muted">باقي '+n(di.due.length-di.taken.length)+' مقطع مؤجّل لغد حسب سعة المراجعة اليومية.</p>':'')+'</div>';
   html+='<div class="card"><h2>الأسبوع</h2>'+weekHeat(H)+'</div>';
   const sug=suggestion(H);if(sug)html+='<div class="card" style="border-color:var(--g5)"><b>اقتراح لتعديل الخطة</b><p>'+sug.t+'</p><div class="row"><button class="btn sm" id="hSug">'+sug.b+'</button><button class="btn ghost sm" id="hSugX">ليس الآن</button></div></div>';
@@ -1744,7 +1744,7 @@ function hifzSetup(edit){
   +'<label class="f">سعة المراجعة اليومية (عدد الآيات)</label><div class="row"><input type="range" id="sb" min="10" max="150" step="5" value="'+o.budget+'" style="flex:1"><b id="sbv" style="min-width:90px">'+n(o.budget)+' آية</b></div>'
   +'<div class="grid2" style="grid-template-columns:1fr"><div><label class="f">ترتيب الحفظ</label><select id="sdir"><option value="back"'+(o.dir==="back"?" selected":"")+'>من الناس إلى الفاتحة</option><option value="fwd"'+(o.dir==="fwd"?" selected":"")+'>من الفاتحة إلى الناس</option></select></div><div><label class="f">البداية من سورة</label><select id="sst">'+SN.map((x,i)=>'<option value="'+(i+1)+'"'+(o.start===i+1?" selected":"")+'>'+n(i+1)+'. '+x+'</option>').join("")+'</select></div></div>'
   +'<label class="f">القارئ في جلسة الحفظ</label><select id="srec">'+RECITERS.map(r=>'<option value="'+r[0]+'"'+(o.reciter===r[0]?" selected":"")+'>'+r[1]+'</option>').join("")+'</select>'
-  +(edit?'':'<label class="f">سور حفظتِها من قبل (اختياري)</label><div class="list" id="spre">'+SN.map((x,i)=>'<label class="sr"><input type="checkbox" value="'+(i+1)+'"><span>'+x+'</span></label>').join("")+'</div><p class="muted">ستُدخل في جدول المراجعة وتتوزع على الأيام القادمة.</p>')
+  +(edit?'':'<label class="f">سور حفظتَها من قبل (اختياري)</label><div class="list" id="spre">'+SN.map((x,i)=>'<label class="sr"><input type="checkbox" value="'+(i+1)+'"><span>'+x+'</span></label>').join("")+'</div><p class="muted">ستُدخل في جدول المراجعة وتتوزع على الأيام القادمة.</p>')
   +'<label class="f">تذكير بجلسة الحفظ بعد الصلاة</label><div class="row"><label class="sw"><input type="checkbox" id="srm"'+(o.remind.on?" checked":"")+'><i></i></label><select id="sra" style="width:auto;flex:1">'+FIVE.map(k=>'<option value="'+k+'"'+(o.remind.after===k?" selected":"")+'>بعد '+PN[k]+'</option>').join("")+'</select><select id="srmin" style="width:auto">'+[10,20,30,45,60].map(x=>'<option value="'+x+'"'+(o.remind.min===x?" selected":"")+'>بعد '+n(x)+' دقيقة</option>').join("")+'</select></div><p class="muted">يعمل التذكير مع منبّه الأذان في صفحة الصلاة والصفحة مفتوحة.</p>'
   +'<p class="row"><button class="btn" id="sgo">'+(edit?"حفظ التغييرات":"ابدأ الخطة")+'</button>'+(edit?'<a class="btn ghost" style="text-decoration:none" href="#/hifz">رجوع</a><button class="btn bad" id="sreset">حذف الخطة والتقدّم</button>':'')+'</p></div>';
   const upd=()=>{const d=+$("#sd").value;$("#sdv").textContent=ayw(d);$("#sbv").textContent=ayw(+$("#sb").value);$("#sdh").textContent="تقريبًا "+(d<=3?"أقل من ربع صفحة":d<=7?"نحو نصف صفحة":d<=14?"نحو صفحة":d<=22?"نحو صفحة ونصف":"نحو صفحتين")+" (يختلف حسب طول الآيات)";};
@@ -2031,7 +2031,7 @@ function pgAsma(p){
     body='<div class="card"><h2>اسم اليوم</h2>'+amCard(today)+'</div>'+N.map((a,i)=>amCard(i)).join("");
   }else if(mode==="cards"){
     const pool=N.map((a,i)=>i).filter(i=>!ST.asma.known[i]);
-    if(!pool.length)body='<div class="card"><p>ما شاء الله، حفظتِ كل الأسماء. يمكنك إلغاء علامة أي اسم لمراجعته.</p></div>';
+    if(!pool.length)body='<div class="card"><p>ما شاء الله، حفظتَ كل الأسماء. يمكنك إلغاء علامة أي اسم لمراجعته.</p></div>';
     else{const i=pool[Math.floor(Math.random()*pool.length)],a=N[i];
       body='<div class="card" style="text-align:center"><span class="quran" style="font-size:2.2em;display:block;margin:14px 0">'+esc(a[0])+'</span><div id="amrev" style="min-height:60px"><button class="btn soft" id="amshow">إظهار المعنى</button></div><div class="row" id="amact" style="display:none;justify-content:center;margin-top:12px"><button class="btn" id="amyes">أعرفه</button><button class="btn ghost" id="amno">بطاقة أخرى</button></div></div>';
       setTimeout(()=>{const s=$("#amshow");if(!s)return;s.onclick=()=>{$("#amrev").innerHTML='<p style="line-height:1.9">'+esc(a[1])+'</p>';$("#amact").style.display="flex";};$("#amyes").onclick=()=>{ST.asma.known[i]=1;save();pgAsma(["cards"]);};$("#amno").onclick=()=>pgAsma(["cards"]);},0);}
@@ -2156,9 +2156,9 @@ function authUI(mode,preErr){
   +'<button class="btn" id="gGo" style="width:100%;padding:12px;border-radius:14px;font-size:16px">'+(mode==="up"?"إنشاء حساب":"تسجيل الدخول")+'</button>'
   +'<div class="gnote">'+(mode==="up"?'لديك حساب بالفعل؟ <a id="gToggle">تسجيل الدخول</a>':'ليس لديك حساب؟ <a id="gToggle">إنشاء حساب جديد</a>')
   +(mode==="in"?'&nbsp;&nbsp;·&nbsp;&nbsp;<a id="gForgot">نسيتِ كلمة السر؟</a>':"")+'</div>'
-  +'<p class="gnote" style="font-size:12.5px;line-height:1.8">تُحفظ عدّاداتك وخطتك وسلسلة أيامك في حسابك بأمان، فتجدينها كما تركتِها من أي جهاز.</p>';
+  +'<p class="gnote" style="font-size:12.5px;line-height:1.8">تُحفظ عدّاداتك وخطتك وسلسلة أيامك في حسابك بأمان، فتجدها كما تركتَها من أي جهاز.</p>';
   if(returning()){gateBody.insertAdjacentHTML('beforeend','<p class="gnote"><a id="gSkip">المتابعة بدون تسجيل، بياناتك محفوظة على هذا الجهاز</a></p>');$id('gSkip').onclick=()=>{window.__wirdManual=false;hideGate();};}
-  gateBody.insertAdjacentHTML('beforeend','<p class="gnote" style="font-size:12px;line-height:1.8">لبقاء تسجيل دخولك دائمًا: افتح الرابط من متصفح الهاتف (سفاري أو كروم) وأضيفيه إلى الشاشة الرئيسية، وليس من داخل واتساب.</p>');
+  gateBody.insertAdjacentHTML('beforeend','<p class="gnote" style="font-size:12px;line-height:1.8">لبقاء تسجيل دخولك دائمًا: افتح الرابط من متصفح الهاتف (سفاري أو كروم) وأضفه إلى الشاشة الرئيسية، وليس من داخل واتساب.</p>');
   if(preErr)showErr(preErr);
   $id("gToggle").onclick=()=>authUI(mode==="up"?"in":"up");
   (function mountGis(tries){

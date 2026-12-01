@@ -151,7 +151,7 @@ function pageHome(q){AK();
  +'<p class="muted" style="margin:8px 0 0">العدّادات تتصفّر تلقائيًا مع بداية كل يوم جديد.</p></div>'
  +'<div class="ak-search"><input id="akq" type="search" placeholder="ابحث في الأذكار والأدعية..." value="'+esc(q||"")+'"></div>'
  +'<div id="akres"></div>'
- +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/dash"><div class="row sp"><h2 style="margin:0">🕌 لوحة عباداتي اليومية</h2><span class="pill">'+(akStreak()>0?'سلسلة: '+n(akStreak())+' يوم':'ابدئي')+' ←</span></div><p class="muted" style="margin:6px 0 0">كل أوراد اليوم في مكان واحد، وتتحدث فور إنجاز أي ذكر.</p></a>'
+ +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/dash"><div class="row sp"><h2 style="margin:0">🕌 لوحة عباداتي اليومية</h2><span class="pill">'+(akStreak()>0?'سلسلة: '+n(akStreak())+' يوم':'ابدأ')+' ←</span></div><p class="muted" style="margin:6px 0 0">كل أوراد اليوم في مكان واحد، وتتحدث فور إنجاز أي ذكر.</p></a>'
  +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/'+wirdKey+'"><div class="row sp"><h2 style="margin:0">وردك الآن: '+catName(wirdKey)+'</h2><span class="pill">ابدأ ←</span></div></a>'
  +'<div class="ak-grid">'
  +'<a class="ak-cat" href="#/adhkar/gen"><h3>🧭 مولّد الورد الذكي</h3><p class="d">كوّن وردك اليومي حسب وقتك</p></a>'
@@ -671,7 +671,7 @@ function openVT(it){
   if(live){finish();stopVT();return;}
   var a=AK();
   if(!a.vnote){
-   var m=modal('<h3>قبل أن نبدأ</h3><p class="muted" style="line-height:2">يعمل التدريب الصوتي بتقنية التعرّف على الكلام المدمجة في متصفحك. في متصفح كروم تُرسل عينات الصوت إلى خدمة التعرّف الخاصة بالمتصفح (Google) لتتحول إلى نص لحظيًا، ولا يصل صوتك إلى خوادمنا ولا نسجّله ولا نحتفظ به في أي مكان.</p><div class="row"><button class="btn" id="akvtok" style="flex:1">فهمت، ابدئي</button><button class="btn ghost" id="akvtno">إلغاء</button></div>');
+   var m=modal('<h3>قبل أن نبدأ</h3><p class="muted" style="line-height:2">يعمل التدريب الصوتي بتقنية التعرّف على الكلام المدمجة في متصفحك. في متصفح كروم تُرسل عينات الصوت إلى خدمة التعرّف الخاصة بالمتصفح (Google) لتتحول إلى نص لحظيًا، ولا يصل صوتك إلى خوادمنا ولا نسجّله ولا نحتفظ به في أي مكان.</p><div class="row"><button class="btn" id="akvtok" style="flex:1">فهمت، ابدأ</button><button class="btn ghost" id="akvtno">إلغاء</button></div>');
    m.style.zIndex="80";
    $("#akvtno",m).onclick=function(){m.close();};
    $("#akvtok",m).onclick=function(){a.vnote=1;save();m.close();startReal();};
@@ -698,7 +698,7 @@ function pageGrp(tries){AK();
   view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};
   $("#akgsi").onclick=function(){window.__wirdFB.signin();};return;}
  var g=GRP();
- html+='<div class="card"><p class="muted" style="margin:0">اجتمع مع من تحب على ذكر واحد: أنشئ مجموعة وشارك رمزها، أو انضم برمز مجموعة قائمة. يظهر مجموع الجميع وعدّاد كل واحدة فورًا، ولا يرى الرمز إلا من تشاركينه معه.</p></div>';
+ html+='<div class="card"><p class="muted" style="margin:0">اجتمع مع من تحب على ذكر واحد: أنشئ مجموعة وشارك رمزها، أو انضم برمز مجموعة قائمة. يظهر مجموع الجميع وعدّاد كل واحدة فورًا، ولا يرى الرمز إلا من تشاركه معه.</p></div>';
  g.grps.forEach(function(x){html+='<a class="ak-cat" style="display:block;margin-bottom:10px" href="#/adhkar/grp/'+x.id+'"><h3>'+esc(x.name)+'</h3><p class="d">'+esc(x.dhikr.length>70?x.dhikr.slice(0,70)+'…':x.dhikr)+'</p><span class="pill">الرمز: '+x.id+'</span></a>';});
  var opts='<option value="__custom">ذكر مخصص (أكتبيه بنفسك)</option>';
  D.cats.forEach(function(c){opts+='<optgroup label="'+esc(c.n)+'">';(D.items[c.k]||[]).forEach(function(it){var t=it.t.replace(/\s+/g," ");opts+='<option value="'+it.id+'">'+esc(t.length>60?t.slice(0,60)+'…':t)+'</option>';});opts+='</optgroup>';});
