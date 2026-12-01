@@ -122,18 +122,21 @@ function dkCard(it,opts){opts=opts||{};var c=Math.min(cnt(it),tgt(it)),done=isDo
    +(tgt(it)>3?'<button class="ak-chip" data-bump="'+it.id+'" data-k="10">+١٠</button>':""))
  +(c>0?'<button class="ak-chip" data-undo="'+it.id+'" title="تراجع">−</button>':"")
  +'<button class="ak-chip" data-focus="'+it.id+'" title="وضع التركيز">⛶</button>'
+ +'<button class="ak-chip" data-vt="'+it.id+'" title="تدريب الصوت">🎤</button>'
  +'</div></div>';
  return h;}
 function bindCards(root){$$(root+" [data-open]").forEach(function(el){el.onclick=function(){location.hash="#/adhkar/i/"+el.dataset.open;};});
  $$(root+" [data-bump]").forEach(function(b){b.onclick=function(){var it=IDX[b.dataset.bump];if(!it)return;var v=bump(it,+b.dataset.k);vib(12);beep();if(v>=tgt(it))toast("تقبّل الله");refreshCard(b,it);};});
  $$(root+" [data-undo]").forEach(function(b){b.onclick=function(){var it=IDX[b.dataset.undo];if(!it)return;bump(it,-1);refreshCard(b,it);};});
  $$(root+" [data-focus]").forEach(function(b){b.onclick=function(){openFocus(IDX[b.dataset.focus]);};});
+ $$(root+" [data-vt]").forEach(function(b){b.onclick=function(){openVT(IDX[b.dataset.vt]);};});
  bindFav(root);}
 function refreshCard(el,it){var card=el.closest("[data-card]");if(!card)return;var tmp=document.createElement("div");tmp.innerHTML=dkCard(it);var nw=tmp.firstChild;card.parentNode.replaceChild(nw,card);bindCardsOne(nw);}
 function bindCardsOne(nw){nw.querySelectorAll("[data-open]").forEach(function(el){el.onclick=function(){location.hash="#/adhkar/i/"+el.dataset.open;};});
  nw.querySelectorAll("[data-bump]").forEach(function(b){b.onclick=function(){var it=IDX[b.dataset.bump];if(!it)return;var v=bump(it,+b.dataset.k);vib(12);beep();if(v>=tgt(it))toast("تقبّل الله");refreshCard(b,it);};});
  nw.querySelectorAll("[data-undo]").forEach(function(b){b.onclick=function(){var it=IDX[b.dataset.undo];if(!it)return;bump(it,-1);refreshCard(b,it);};});
  nw.querySelectorAll("[data-focus]").forEach(function(b){b.onclick=function(){openFocus(IDX[b.dataset.focus]);};});
+ nw.querySelectorAll("[data-vt]").forEach(function(b){b.onclick=function(){openVT(IDX[b.dataset.vt]);};});
  nw.querySelectorAll("[data-fav]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();var a=AK(),i=a.fav.indexOf(b.dataset.fav);if(i>=0)a.fav.splice(i,1);else a.fav.push(b.dataset.fav);save();b.classList.toggle("on",i<0);b.textContent=i<0?"★":"☆";};});}
 
 /* ====== الرئيسية ====== */
@@ -359,17 +362,18 @@ function pageList(nm){AK();var ids=AK().lists[nm]||[];var arr=ids.map(function(i
 /* ====== وضع التركيز ====== */
 var foc=null;
 function openFocus(it){if(!it)return;stopAudio();foc={id:it.id};
- var ov=document.createElement("div");ov.className="ak-focus";ov.id="akfocus";
+ var ov=document.createElement("div");ov.className="ak-focus";ov.id="akfov";
  ov.innerHTML='<div class="hd"><span class="nm">'+esc(catName(it._cat))+'</span><button class="x" id="akx">✕</button></div>'
  +'<div class="mid"><div class="ftxt" id="akft"></div><div class="ring" id="akring"><div class="in"><span class="num" id="aknum"></span><span class="of" id="akof"></span></div></div></div>'
  +'<div class="ft"><button class="ak-fbtn" id="akundo">تراجع</button><button class="ak-fbtn" id="akzero">تصفير</button>'
- +'<button class="ak-fbtn" id="akvib"></button><button class="ak-fbtn" id="aksnd"></button><button class="ak-fbtn" id="aknext">تخطي ←</button></div>';
+ +'<button class="ak-fbtn" id="akvib"></button><button class="ak-fbtn" id="aksnd"></button><button class="ak-fbtn" id="akfvt">🎤 تدريب</button><button class="ak-fbtn" id="aknext">تخطي ←</button></div>';
  document.body.appendChild(ov);document.body.style.overflow="hidden";
  renderFocus();
  $("#akx").onclick=closeFocus;
  $("#akundo").onclick=function(){var c=IDX[foc.id];bump(c,-1);renderFocus();};
  $("#akzero").onclick=function(){var c=IDX[foc.id];var L=aDay();L.c[c.id]=0;save();renderFocus();};
  $("#aknext").onclick=function(){var nx=nextUndone(IDX[foc.id]);if(nx){foc.id=nx.id;renderFocus();}else closeFocus();};
+ $("#akfvt").onclick=function(){openVT(IDX[foc.id]);};
  $("#akvib").onclick=function(){var a=AK();a.set.vib=!a.set.vib;save();renderFocus(true);};
  $("#aksnd").onclick=function(){var a=AK();a.set.snd=!a.set.snd;save();renderFocus(true);};
  $("#akring").onclick=function(){var c=IDX[foc.id];var v=bump(c,1);vib(15);beep();
@@ -386,8 +390,8 @@ function renderFocus(keep){if(!foc)return;var it=IDX[foc.id];if(!it){closeFocus(
  $("#akring").style.borderRadius="50%";
  var vb=$("#akvib");vb.textContent="اهتزاز: "+(AK().set.vib?"تشغيل":"إيقاف");vb.classList.toggle("off",!AK().set.vib);
  var sb=$("#aksnd");sb.textContent="صوت: "+(AK().set.snd?"تشغيل":"إيقاف");sb.classList.toggle("off",!AK().set.snd);}
-function toastMini(t){var ov=$("#akfocus");if(!ov)return;var d=document.createElement("div");d.className="ak-toast-mini";d.textContent=t;ov.appendChild(d);setTimeout(function(){d.remove();},1400);}
-function closeFocus(){foc=null;stopAudio();var ov=$("#akfocus");if(ov)ov.remove();document.body.style.overflow="";
+function toastMini(t){var ov=$("#akfov");if(!ov)return;var d=document.createElement("div");d.className="ak-toast-mini";d.textContent=t;ov.appendChild(d);setTimeout(function(){d.remove();},1400);}
+function closeFocus(){foc=null;stopAudio();var ov=$("#akfov");if(ov)ov.remove();document.body.style.overflow="";
  if(/^#\/adhkar/.test(location.hash))route&&route();}
 
 /* ====== أذكار حسب المناسبة ====== */
