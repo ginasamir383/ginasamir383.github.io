@@ -1,7 +1,7 @@
 /* ===== المساجد القريبة مني — بيانات OpenStreetMap عبر Overpass، خريطة Leaflet ===== */
 (function(){
 "use strict";
-var OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+var OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass.nchc.org.tw/api/interpreter"];
 var NOM="https://nominatim.openstreetmap.org/search";
 var TILE_URL="https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 var TILE_ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">مساهمو OpenStreetMap</a>';
@@ -32,20 +32,22 @@ function ovpQuery(lat,lng,rKm){
 async function ovpFetch(lat,lng,rKm){
  var key=cellKey(lat,lng,rKm),cached=cacheGet(key);
  if(cached)return {els:cached,fromCache:true};
- var q=ovpQuery(lat,lng,rKm),lastErr=null;
- for(var i=0;i<OVP.length;i++){
-  try{
-   var ctl=new AbortController();var to=setTimeout(function(){ctl.abort();},20000);
-   var r=await fetch(OVP[i],{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ctl.signal});
-   clearTimeout(to);
-   if(!r.ok){lastErr=new Error("HTTP "+r.status);continue;}
-   var j=await r.json();
-   var els=(j.elements||[]).map(normEl).filter(Boolean);
-   cacheSet(key,els);
-   return {els:els,fromCache:false};
-  }catch(e){lastErr=e;}
- }
- throw (lastErr||new Error("overpass"));
+ var q=ovpQuery(lat,lng,rKm);
+ /* سباق بين الخوادم: أول رد ناجح يكسب (الخوادم العامة تضغط أحيانًا) */
+ var j=await new Promise(function(resolve,reject){
+  var pending=OVP.length,fails=[];
+  OVP.forEach(function(u){
+   var ctl=new AbortController();
+   var to=setTimeout(function(){ctl.abort();},25000);
+   fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ctl.signal})
+   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+   .then(function(jj){clearTimeout(to);if(!jj||!jj.elements)throw new Error("bad");resolve(jj);})
+   .catch(function(e){clearTimeout(to);fails.push(e);if(--pending===0)reject(fails[0]||new Error("overpass"));});
+  });
+ });
+ var els=(j.elements||[]).map(normEl).filter(Boolean);
+ cacheSet(key,els);
+ return {els:els,fromCache:false};
 }
 function normEl(el){
  var lat=el.lat!=null?el.lat:(el.center&&el.center.lat),lng=el.lon!=null?el.lon:(el.center&&el.center.lon);
