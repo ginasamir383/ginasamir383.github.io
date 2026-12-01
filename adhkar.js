@@ -105,6 +105,10 @@ function pageHome(q){AK();
  +'<div id="akres"></div>'
  +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/dash"><div class="row sp"><h2 style="margin:0">🕌 لوحة عباداتي اليومية</h2><span class="pill">'+(akStreak()>0?'سلسلة: '+n(akStreak())+' يوم':'ابدئي')+' ←</span></div><p class="muted" style="margin:6px 0 0">كل أوراد اليوم في مكان واحد، وتتحدث فور إنجاز أي ذكر.</p></a>'
  +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/'+wirdKey+'"><div class="row sp"><h2 style="margin:0">وردك الآن: '+catName(wirdKey)+'</h2><span class="pill">ابدئي ←</span></div></a>'
+ +'<div class="ak-grid">'
+ +'<a class="ak-cat" href="#/adhkar/gen"><h3>🧭 مولّد الورد الذكي</h3><p class="d">كوّني وردك اليومي حسب وقتك</p></a>'
+ +'<a class="ak-cat" href="#/adhkar/occ"><h3>🌿 أذكار حسب المناسبة</h3><p class="d">ذكر مناسب لكل موقف</p></a>'
+ +'</div>'
  +'<div class="ak-grid">'+D.cats.map(function(c){var arr=D.items[c.k]||[],d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
    var p2=arr.length?Math.round(d2/arr.length*100):0;
    return '<a class="ak-cat" href="#/adhkar/'+c.k+'"><h3>'+esc(c.n)+'</h3>'+(c.d?'<p class="d">'+esc(c.d)+'</p>':'<p class="d"></p>')
@@ -333,10 +337,87 @@ function toastMini(t){var ov=$("#akfocus");if(!ov)return;var d=document.createEl
 function closeFocus(){foc=null;stopAudio();var ov=$("#akfocus");if(ov)ov.remove();document.body.style.overflow="";
  if(/^#\/adhkar/.test(location.hash))route&&route();}
 
+/* ====== أذكار حسب المناسبة ====== */
+var OCC=[
+ {t:"عند الاستيقاظ",d:"ما يقال أول اليوم",cat:"waking"},
+ {t:"قبل النوم",d:"أذكار النوم والأذكار الواقية",cat:"sleep"},
+ {t:"بعد الصلاة",d:"ما يقال عقب الفرائض",cat:"after_prayer"},
+ {t:"الخروج من المنزل",d:"دعاء الخروج والتوكل",ids:["hm1","hm2"]},
+ {t:"دخول المنزل",d:"التسمية والسلام على الأهل",ids:["hm3"]},
+ {t:"الذهاب إلى المسجد ودخوله",d:"دعاء الطريق والدخول والخروج",cat:"masjid"},
+ {t:"عند القلق والهم",d:"أدعية الكرب والضيق",cat:"distress"},
+ {t:"عند المصيبة",d:"الاسترجاع وسؤال الأجر والخلف",ids:["kr25","g14"]},
+ {t:"السفر",d:"ذكر الركوب ودعاء السفر كاملًا",cat:"travel"},
+ {t:"الوضوء",d:"ما يقال قبله وبعده",cat:"wudu"},
+ {t:"الطعام والشراب",d:"آداب الأكل والشرب",cat:"food"},
+ {t:"عند المطر والرعد",d:"أدعية الغيث وسماع الرعد",ids:["g19","g20","g21","g22","g23","g24","g25","g17"]},
+ {t:"للمريض وعيادته",d:"الرقية والدعاء بالشفاء",ids:["rq2","rq3","rq7","g6","rq1"]},
+ {t:"الرقية الشرعية",d:"الرقى الثابتة كاملة",cat:"ruqyah"},
+ {t:"ثوب جديد",d:"دعاء اللباس",ids:["g1","g2","g3","g73","g4"]},
+ {t:"للمتزوج",d:"التهنئة ودعاء البركة",ids:["g27","g28","g29"]},
+ {t:"الحج والعمرة",d:"التلبية والطواف والسعي وعرفة",ids:["g50","g51","g52","g53","g54","g55","g56"]},
+ {t:"الاستغفار والتوبة",d:"باب التوبة مفتوح",cat:"istighfar"},
+ {t:"الصلاة على النبي ﷺ",d:"فضلها وصيغها",cat:"salawat"},
+ {t:"رؤية الهلال",d:"دعاء أول الشهر",ids:["g26"]}];
+function occItems(o){if(o.cat)return D.items[o.cat]||[];return (o.ids||[]).map(function(id){return IDX[id];}).filter(Boolean);}
+function pageOcc(){AK();
+ var html='<button class="ak-back" id="akback">← الأذكار</button><h1>أذكار حسب المناسبة</h1>'
+ +'<div class="card"><p class="muted" style="margin:0">اختاري الموقف لتظهر لك الأذكار المناسبة له، وكلها من القرآن والسنة الصحيحة بتخريجها.</p></div>'
+ +'<div class="ak-grid">'+OCC.map(function(o,i){var arr=occItems(o);
+   return '<a class="ak-cat" href="#/adhkar/occ/'+i+'"><h3>'+esc(o.t)+'</h3><p class="d">'+esc(o.d)+'</p><span class="pill">'+n(arr.length)+' ذكرًا</span></a>';}).join('')+'</div>';
+ view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};}
+function pageOccList(idx){AK();var o=OCC[idx];if(!o)return pageOcc();var arr=occItems(o);
+ var html='<button class="ak-back" id="akback">← المناسبات</button><h1>'+esc(o.t)+'</h1>'
+ +(arr.length?arr.map(function(it){return dkCard(it);}).join(""):'<div class="card"><p class="ak-empty">لا أذكار هنا.</p></div>');
+ view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar/occ";};
+ $$("#app [data-card]").forEach(function(c){bindCardsOne(c);});}
+
+/* ====== مولد الورد الذكي ====== */
+var GEN={min:10,pools:["morning","evening"],sel:null};
+var GEN_POOLS=[["morning","أذكار الصباح"],["evening","أذكار المساء"],["after_prayer","أذكار بعد الصلاة"],["istighfar","الاستغفار"],["salawat","الصلاة على النبي ﷺ"],["quran","الأدعية القرآنية"],["nabawi","الأدعية النبوية"]];
+function estSec2(e){var w=String(e.it.t||"").trim().split(/\s+/).length;return Math.round(w*e.c*0.9)+4;}
+function genBuild(){var budget=GEN.min*60,pool=[];
+ GEN.pools.forEach(function(k){(D.items[k]||[]).forEach(function(it){pool.push(it);});});
+ if(!pool.length)pool=ALL.slice();
+ var sel=[],used=0;
+ pool.forEach(function(it){var e={it:it,c:it.c||1},s=estSec2(e);if(!sel.length||used+s<=budget){sel.push(e);used+=s;}});
+ GEN.sel=sel;}
+function pageGen(){AK();if(!GEN.sel)genBuild();
+ var total=GEN.sel.reduce(function(s,e){return s+estSec2(e);},0);
+ var mins=Math.max(1,Math.round(total/60));
+ var html='<button class="ak-back" id="akback">← الأذكار</button><h1>مولّد الورد الذكي</h1>'
+ +'<div class="card"><h2 style="margin:0 0 8px">كم وقتًا لديك يوميًا؟</h2><div class="row" style="gap:6px;flex-wrap:wrap">'
+ +[5,10,15,20,30].map(function(m2){return '<button class="ak-chip'+(GEN.min===m2?' main':'')+'" data-min="'+m2+'">'+n(m2)+' دقيقة</button>';}).join('')+'</div>'
+ +'<h2 style="margin:14px 0 8px">ماذا تحبين أن يشمل؟</h2><div class="row" style="gap:6px;flex-wrap:wrap">'
+ +GEN_POOLS.map(function(pp){var on=GEN.pools.indexOf(pp[0])>=0;return '<button class="ak-chip'+(on?' main':'')+'" data-pool="'+pp[0]+'">'+pp[1]+'</button>';}).join('')+'</div>'
+ +'<div class="row" style="margin-top:12px"><button class="ak-chip main" id="akgen">اقترحي لي وردًا</button></div>'
+ +'<p class="muted" style="margin:8px 0 0">المدة تقدير تقريبي على قدر القراءة المعتادة، ويمكنك تعديل أي ذكر أو عدده قبل الحفظ.</p></div>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">ورد مقترح · '+n(GEN.sel.length)+' ذكرًا</h2><span class="pill gold">≈ '+n(mins)+' دقيقة</span></div></div>'
+ +GEN.sel.map(function(e,i){var it=e.it;
+   return '<div class="card"><div class="row sp" style="gap:8px"><div style="flex:1;min-width:0"><b style="font-size:13.5px;color:var(--g8)">'+esc(catName(it._cat))+'</b><div style="margin-top:3px">'+esc(it.t.length>110?it.t.slice(0,110)+'…':it.t)+'</div></div>'
+   +'<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="row" style="gap:4px;align-items:center"><button class="ak-chip" data-gminus="'+i+'">−</button><b>'+n(e.c)+'</b><button class="ak-chip" data-gplus="'+i+'">+</button></div><button class="ak-chip" data-gdel="'+i+'" style="font-size:11.5px">حذف</button></div></div></div>';}).join('')
+ +(GEN.sel.length?'<div class="card"><button class="ak-chip main" id="aksavew" style="width:100%;padding:12px">حفظ كورد يومي خاص بي</button></div>':'');
+ view.innerHTML=html;
+ $("#akback").onclick=function(){location.hash="#/adhkar";};
+ $$("#app [data-min]").forEach(function(b){b.onclick=function(){GEN.min=+b.dataset.min;genBuild();pageGen();};});
+ $$("#app [data-pool]").forEach(function(b){b.onclick=function(){var k=b.dataset.pool,i=GEN.pools.indexOf(k);if(i>=0)GEN.pools.splice(i,1);else GEN.pools.push(k);genBuild();pageGen();};});
+ $("#akgen").onclick=function(){genBuild();pageGen();};
+ $$("#app [data-gplus]").forEach(function(b){b.onclick=function(){var e=GEN.sel[+b.dataset.gplus];if(e.c<999)e.c++;pageGen();};});
+ $$("#app [data-gminus]").forEach(function(b){b.onclick=function(){var e=GEN.sel[+b.dataset.gminus];if(e.c>1)e.c--;pageGen();};});
+ $$("#app [data-gdel]").forEach(function(b){b.onclick=function(){GEN.sel.splice(+b.dataset.gdel,1);pageGen();};});
+ var sv=$("#aksavew");
+ if(sv)sv.onclick=function(){var a=AK(),base="وردي",nm2=base,j=2;while(a.lists[nm2]){nm2=base+" "+j;j++;}
+  a.lists[nm2]=GEN.sel.map(function(e){return e.it.id;});
+  GEN.sel.forEach(function(e){if(e.c!==(e.it.c||1))a.tgt[e.it.id]=e.c;});
+  save();toast("حُفظ «"+nm2+"» في قوائمك");location.hash="#/adhkar/list/"+encodeURIComponent(nm2);};}
+
 /* ====== التوجيه ====== */
 window.pgAdhkar=function(p){p=p||[];AK();stopAudio();var r=p[0]||"";
  if(r==="cal")return pageCal();
  if(r==="dash")return pageDash();
+ if(r==="occ"&&p[1]!==undefined)return pageOccList(+p[1]);
+ if(r==="occ")return pageOcc();
+ if(r==="gen")return pageGen();
  if(r==="i"&&p[1]&&IDX[p[1]])return pageItem(IDX[p[1]]);
  if(r==="fav")return pageFav();
  if(r==="list"&&p[1])return pageList(decodeURIComponent(p[1]));
