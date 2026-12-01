@@ -1,0 +1,57 @@
+/* قسم الأذكار الذكي */
+.ak-search{position:relative;margin:0 0 14px}
+.ak-search input{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font-family:inherit;font-size:15px;box-sizing:border-box}
+.ak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+.ak-cat{display:block;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px;text-align:right;cursor:pointer;box-shadow:var(--sh);color:var(--ink);text-decoration:none}
+.ak-cat:active{transform:scale(.98)}
+.ak-cat h3{margin:0 0 4px;font-size:15px;line-height:1.5}
+.ak-cat .d{font-size:12px;color:var(--mut,#8a8a7a);margin:0 0 8px;min-height:1em}
+.ak-cat .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--g8);font-weight:600}
+.ak-cat .bar{margin-top:8px}
+.ak-grade{display:inline-block;padding:1px 9px;border-radius:20px;font-size:11.5px;font-weight:700;flex:none}
+.ak-grade.s{background:#e8f4ec;color:#1d6b3c}
+.ak-grade.h{background:#fdf3dc;color:#8a6a1a}
+.ak-grade.q{background:#e9eefb;color:#2b4a9e}
+.ak-dk{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 10px;box-shadow:0 1px 3px rgba(16,43,39,.04)}
+.ak-dk.done{border-color:var(--ok);background:#f2f9f5}
+.ak-dk .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.ak-dk .txt{font-family:"Amiri Quran","Traditional Arabic","Noto Naskh Arabic",serif;line-height:2.1;font-size:1.08em;color:var(--ink);cursor:pointer}
+.ak-fav{flex:none;background:none;border:none;cursor:pointer;font-size:19px;color:#c9c2ae;padding:2px;line-height:1}
+.ak-fav.on{color:#d9a821}
+.ak-dk .ctl{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.ak-chip{cursor:pointer;border:1px solid var(--line);background:var(--g1);color:var(--g8);border-radius:12px;padding:7px 13px;font-weight:700;font-size:13.5px;font-family:inherit}
+.ak-chip:active{transform:scale(.96)}
+.ak-chip.main{background:var(--g8);color:#fff;border-color:var(--g8)}
+.ak-cnt{font-weight:800;font-size:14px;color:var(--g8);background:var(--g1);padding:7px 12px;border-radius:12px;min-width:56px;text-align:center}
+.ak-page-txt{font-family:"Amiri Quran","Traditional Arabic","Noto Naskh Arabic",serif;line-height:2.3;font-size:1.35em;color:var(--ink);margin:6px 0 0}
+.ak-box{border-radius:14px;padding:12px 14px;margin:10px 0 0;font-size:14px;line-height:1.9}
+.ak-box .t{font-weight:800;font-size:12.5px;margin-bottom:4px}
+.ak-mean{background:var(--g1);color:var(--ink)}
+.ak-fadl{background:#fbf5e3;border:1px solid #ecd9a0;color:#5c4a12}
+.ak-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ak-icbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);color:var(--g8);border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;text-decoration:none}
+.ak-icbtn:active{transform:scale(.97)}
+.ak-src{font-size:13px;color:var(--g8);word-break:break-word}
+.ak-src a{color:var(--g8)}
+.ak-back{display:inline-flex;align-items:center;gap:4px;background:none;border:none;color:var(--g8);font-weight:700;font-size:13.5px;cursor:pointer;padding:6px 0;margin-bottom:6px;font-family:inherit}
+/* وضع التركيز */
+.ak-focus{position:fixed;inset:0;z-index:60;background:var(--g8);color:#f3ecd8;display:flex;flex-direction:column;overflow:hidden}
+.ak-focus .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:8px}
+.ak-focus .hd .nm{font-weight:800;font-size:14px;opacity:.9}
+.ak-focus .x{background:rgba(255,255,255,.12);border:none;color:#f3ecd8;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer;flex:none}
+.ak-focus .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 22px;text-align:center;gap:18px}
+.ak-focus .ftxt{font-family:"Amiri Quran","Traditional Arabic","Noto Naskh Arabic",serif;font-size:1.3em;line-height:2.2;max-height:38vh;overflow-y:auto}
+.ak-ring{position:relative;width:190px;height:190px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ak-ring .in{position:absolute;inset:14px;border-radius:50%;background:var(--g8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.ak-ring .num{font-size:52px;font-weight:800;line-height:1}
+.ak-ring .of{font-size:14px;opacity:.85;font-weight:600}
+.ak-focus .ft{display:flex;gap:10px;justify-content:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.ak-fbtn{background:rgba(255,255,255,.12);border:none;color:#f3ecd8;border-radius:12px;padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+.ak-fbtn.off{opacity:.45}
+.ak-toast-mini{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#d9b45f;color:#102b27;font-weight:800;padding:8px 18px;border-radius:20px;font-size:14px}
+.ak-empty{color:var(--mut,#8a8a7a);text-align:center;padding:26px 10px;font-size:14px}
+.ak-sres .ak-dk .txt{cursor:pointer}
+.ak-lists-panel{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.ak-lists-panel label{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14px;cursor:pointer}
+.ak-lists-panel input[type=text]{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:13px;background:var(--paper);color:var(--ink)}
+@media(max-width:480px){.ak-grid{grid-template-columns:repeat(2,1fr)}.ak-page-txt{font-size:1.22em}}

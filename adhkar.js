@@ -1,0 +1,240 @@
+/* قسم الأذكار الذكي - المرحلتان 2 و3: الواجهة + العداد الذكي */
+(function(){
+"use strict";
+var D=window.ADHKAR_DATA;
+if(!D)return;
+var IDX={},ALL=[];
+D.cats.forEach(function(c){(D.items[c.k]||[]).forEach(function(it){it._cat=c.k;IDX[it.id]=it;ALL.push(it);});});
+function catName(k){var c=D.cats.filter(function(x){return x.k===k;})[0];return c?c.n:k;}
+
+/* حالة دائمة داخل ST (تُزامَن مع الحساب تلقائيًا) */
+function AK(){if(!ST.ak||typeof ST.ak!=="object")ST.ak={};var a=ST.ak;
+ if(!Array.isArray(a.fav))a.fav=[];if(!a.lists||typeof a.lists!=="object")a.lists={};
+ if(!a.tgt||typeof a.tgt!=="object")a.tgt={};if(!a.set||typeof a.set!=="object")a.set={vib:true,snd:false};
+ return a;}
+function tgt(it){var t=AK().tgt[it.id];return(t&&t>0)?t:it.c;}
+function cnt(it){return aDay().c[it.id]||0;}
+function isDone(it){return cnt(it)>=tgt(it);}
+function bump(it,k){var L=aDay(),v=(L.c[it.id]||0)+k;v=Math.max(0,Math.min(tgt(it),v));L.c[it.id]=v;save();return v;}
+function norm(s){return String(s||"").replace(/[ً-ْٰـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/[^\u0600-\u06FF ]/g," ").replace(/\s+/g," ").trim();}
+function vib(ms){try{if(AK().set.vib&&navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+var AC=null;
+function beep(){if(!AK().set.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.07);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.08);}catch(e){}}
+function gradeChip(it){var g=it.g||"قرآن",cls=g==="صحيح"?"s":g==="حسن"?"h":"q";return '<span class="ak-grade '+cls+'">'+g+'</span>';}
+function favBtn(it){var on=AK().fav.indexOf(it.id)>=0;return '<button class="ak-fav'+(on?" on":"")+'" data-fav="'+it.id+'" title="مفضلة">'+(on?"★":"☆")+'</button>';}
+function bindFav(root){$$(root+" [data-fav]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();var a=AK(),i=a.fav.indexOf(b.dataset.fav);if(i>=0)a.fav.splice(i,1);else a.fav.push(b.dataset.fav);save();b.classList.toggle("on",i<0);b.textContent=i<0?"★":"☆";};});}
+var curAudio=null,curAudioBtn=null;
+function stopAudio(){if(curAudio){try{curAudio.pause();}catch(e){}curAudio=null;if(curAudioBtn)curAudioBtn.textContent="▶ استماع";curAudioBtn=null;}}
+function playAudio(url,btn){if(curAudio&&curAudio.src===url){stopAudio();return;}stopAudio();var a=new Audio(url);curAudio=a;curAudioBtn=btn;btn.textContent="⏸ إيقاف";a.onended=function(){stopAudio();};a.onerror=function(){stopAudio();toast("تعذر تشغيل الصوت الآن");};a.play().catch(function(){stopAudio();toast("تعذر تشغيل الصوت الآن");});}
+
+/* ====== مشاركة ====== */
+function shareTextOf(it){var s=it.t;if(it.f)s+="\n\nالفضل: "+it.f;s+="\n["+(it.g||"قرآن الكريم")+" - "+it.r+"]";return s;}
+function copyIt(it){var s=shareTextOf(it);function ok(){toast("تم النسخ");}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(ok,function(){fallback();});}else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){}ta.remove();}}
+function shareIt(it){var s=shareTextOf(it);if(navigator.share){navigator.share({text:s}).catch(function(){});}else copyIt(it);}
+function shareImg(it){
+ var W=1080,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+ x.fillStyle="#102b27";x.fillRect(0,0,W,H);
+ x.strokeStyle="#d9b45f";x.lineWidth=3;x.strokeRect(36,36,W-72,H-72);
+ function wrap(t,maxW,font){x.font=font;var words=String(t).split(/\s+/),lines=[],cur="";
+  words.forEach(function(w){var test=cur?cur+" "+w:w;if(x.measureText(test).width>maxW&&cur){lines.push(cur);cur=w;}else cur=test;});
+  if(cur)lines.push(cur);return lines;}
+ var y;
+ x.direction="rtl";x.textAlign="center";x.fillStyle="#d9b45f";
+ var font='"Amiri Quran","Traditional Arabic",serif';
+ var size=it.t.length>260?44:it.t.length>140?52:60;
+ var lines=wrap(it.t,W-200,size+'px '+font);
+ var lineH=size*1.9,blockH=lines.length*lineH;
+ y=(H-blockH)/2+ (it.f?-40:0);
+ x.fillStyle="#f3ecd8";
+ lines.forEach(function(l){x.fillText(l,W/2,y);y+=lineH;});
+ if(it.f){x.fillStyle="#d9b45f";var fl=wrap("الفضل: "+it.f,W-260,'30px "Cairo",sans-serif');y+=26;fl.forEach(function(l){x.fillText(l,W/2,y);y+=50;});}
+ x.fillStyle="#d9b45f";x.font='700 30px "Cairo",sans-serif';x.fillText((it.g||"القرآن الكريم")+" - "+it.r,W/2,H-110);
+ x.fillStyle="rgba(243,236,216,.7)";x.font='600 26px "Cairo",sans-serif';x.fillText("وِرْد - رفيقك اليومي",W/2,H-64);
+ cv.toBlob(function(b){if(!b){toast("تعذر إنشاء الصورة");return;}
+  var f=new File([b],"dhikr.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});}
+  else{var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="dhikr.png";a.click();setTimeout(function(){URL.revokeObjectURL(u);},4000);toast("تم تنزيل الصورة");}
+ },"image/png");}
+
+/* ====== عناصر مشتركة ====== */
+function dkCard(it,opts){opts=opts||{};var c=Math.min(cnt(it),tgt(it)),done=isDone(it);
+ var h='<div class="ak-dk'+(done?" done":"")+'" data-card="'+it.id+'"><div class="top"><div class="txt" data-open="'+it.id+'">'+esc(it.t)+'</div>'
+ +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">'+favBtn(it)+gradeChip(it)+'</div></div>'
+ +'<div class="ctl"><span class="ak-cnt">'+n(c)+' / '+n(tgt(it))+'</span>'
+ +(done?'<span style="color:var(--ok);font-weight:800;font-size:13.5px">تم ✓</span>'
+   :'<button class="ak-chip main" data-bump="'+it.id+'" data-k="1">ذكرتُها</button>'
+   +(tgt(it)>3?'<button class="ak-chip" data-bump="'+it.id+'" data-k="10">+١٠</button>':""))
+ +(c>0?'<button class="ak-chip" data-undo="'+it.id+'" title="تراجع">−</button>':"")
+ +'<button class="ak-chip" data-focus="'+it.id+'" title="وضع التركيز">⛶</button>'
+ +'</div></div>';
+ return h;}
+function bindCards(root){$$(root+" [data-open]").forEach(function(el){el.onclick=function(){location.hash="#/adhkar/i/"+el.dataset.open;};});
+ $$(root+" [data-bump]").forEach(function(b){b.onclick=function(){var it=IDX[b.dataset.bump];if(!it)return;var v=bump(it,+b.dataset.k);vib(12);beep();if(v>=tgt(it))toast("تقبّل الله");refreshCard(b,it);};});
+ $$(root+" [data-undo]").forEach(function(b){b.onclick=function(){var it=IDX[b.dataset.undo];if(!it)return;bump(it,-1);refreshCard(b,it);};});
+ $$(root+" [data-focus]").forEach(function(b){b.onclick=function(){openFocus(IDX[b.dataset.focus]);};});
+ bindFav(root);}
+function refreshCard(el,it){var card=el.closest("[data-card]");if(!card)return;var tmp=document.createElement("div");tmp.innerHTML=dkCard(it);var nw=tmp.firstChild;card.parentNode.replaceChild(nw,card);bindCardsOne(nw);}
+function bindCardsOne(nw){nw.querySelectorAll("[data-open]").forEach(function(el){el.onclick=function(){location.hash="#/adhkar/i/"+el.dataset.open;};});
+ nw.querySelectorAll("[data-bump]").forEach(function(b){b.onclick=function(){var it=IDX[b.dataset.bump];if(!it)return;var v=bump(it,+b.dataset.k);vib(12);beep();if(v>=tgt(it))toast("تقبّل الله");refreshCard(b,it);};});
+ nw.querySelectorAll("[data-undo]").forEach(function(b){b.onclick=function(){var it=IDX[b.dataset.undo];if(!it)return;bump(it,-1);refreshCard(b,it);};});
+ nw.querySelectorAll("[data-focus]").forEach(function(b){b.onclick=function(){openFocus(IDX[b.dataset.focus]);};});
+ nw.querySelectorAll("[data-fav]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();var a=AK(),i=a.fav.indexOf(b.dataset.fav);if(i>=0)a.fav.splice(i,1);else a.fav.push(b.dataset.fav);save();b.classList.toggle("on",i<0);b.textContent=i<0?"★":"☆";};});}
+
+/* ====== الرئيسية ====== */
+function pageHome(q){AK();
+ var items=ALL,tot=0,dn=0;
+ items.forEach(function(it){tot++;if(isDone(it))dn++;});
+ var pct=tot?Math.round(dn/tot*100):0;
+ var hr=new Date().getHours(),wirdKey=hr>=4&&hr<12?"morning":hr<16?"after_prayer":hr>=16?"evening":"sleep";
+ var html='<h1>الأذكار</h1>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">إنجاز اليوم</h2><span class="pill gold">'+n(dn)+' / '+n(tot)+'</span></div>'
+ +'<div class="bar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>'
+ +'<p class="muted" style="margin:8px 0 0">العدّادات تتصفّر تلقائيًا مع بداية كل يوم جديد.</p></div>'
+ +'<div class="ak-search"><input id="akq" type="search" placeholder="ابحث في الأذكار والأدعية..." value="'+esc(q||"")+'"></div>'
+ +'<div id="akres"></div>'
+ +'<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/adhkar/'+wirdKey+'"><div class="row sp"><h2 style="margin:0">وردك الآن: '+catName(wirdKey)+'</h2><span class="pill">ابدئي ←</span></div></a>'
+ +'<div class="ak-grid">'+D.cats.map(function(c){var arr=D.items[c.k]||[],d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
+   var p2=arr.length?Math.round(d2/arr.length*100):0;
+   return '<a class="ak-cat" href="#/adhkar/'+c.k+'"><h3>'+esc(c.n)+'</h3>'+(c.d?'<p class="d">'+esc(c.d)+'</p>':'<p class="d"></p>')
+   +'<div class="meta"><span>'+n(arr.length)+' ذكرًا</span><span>'+n(d2)+' ✓</span></div><div class="bar"><i style="width:'+p2+'%"></i></div></a>';}).join("")+'</div>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">المفضلة والقوائم</h2></div>'
+ +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><a class="ak-icbtn" href="#/adhkar/fav">★ المفضلة ('+n(AK().fav.length)+')</a>'
+ +Object.keys(AK().lists).map(function(nm){return '<a class="ak-icbtn" href="#/adhkar/list/'+encodeURIComponent(nm)+'">▤ '+esc(nm)+'</a>';}).join("")
+ +'<button class="ak-icbtn" id="aknewlist">+ قائمة جديدة</button></div></div>';
+ view.innerHTML=html;
+ $("#aknewlist").onclick=function(){var nm=prompt("اسم القائمة الجديدة:");if(!nm)return;nm=nm.trim();if(!nm)return;var a=AK();if(!a.lists[nm])a.lists[nm]=[];save();pageHome();};
+ var inp=$("#akq"),t=null;
+ inp.addEventListener("input",function(){clearTimeout(t);t=setTimeout(function(){runSearch(inp.value);},160);});
+ if(q)runSearch(q);
+}
+function runSearch(q){var box=$("#akres");if(!box)return;q=norm(q);
+ if(!q||q.length<2){box.innerHTML="";return;}
+ var res=ALL.filter(function(it){return norm(it.t).indexOf(q)>=0||norm(it.m||"").indexOf(q)>=0||norm(catName(it._cat)).indexOf(q)>=0;}).slice(0,30);
+ box.innerHTML='<div class="card ak-sres"><h2 style="margin:0 0 10px">نتائج البحث ('+n(res.length)+')</h2>'
+ +(res.length?res.map(function(it){return dkCard(it);}).join(""):'<p class="ak-empty">لا نتائج مطابقة.</p>')+'</div>';
+ $$("#akres [data-card]").forEach(function(c){bindCardsOne(c);});}
+
+/* ====== صفحة قسم ====== */
+function pageCat(k){AK();var arr=D.items[k]||[];var d2=0;arr.forEach(function(it){if(isDone(it))d2++;});
+ var pct=arr.length?Math.round(d2/arr.length*100):0;
+ var firstUndone=arr.filter(function(it){return !isDone(it);})[0];
+ var html='<button class="ak-back" id="akback">← كل الأقسام</button><h1>'+esc(catName(k))+'</h1>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0">'+n(d2)+' / '+n(arr.length)+'</h2><span class="pill'+(d2===arr.length&&arr.length?" gold":"")+'">'+pct+'%</span></div>'
+ +'<div class="bar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>'
+ +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">'
+ +(firstUndone?'<button class="ak-chip main" id="akfocus">⛶ وضع التركيز (إتمام القسم)</button>':"")
+ +'<button class="ak-chip" id="akrst">تصفير عدّادات القسم</button></div>'
+ +(d2===arr.length&&arr.length?'<p class="muted" style="margin:10px 0 0">ما شاء الله، أتممتِ '+esc(catName(k))+' اليوم ✓</p>':"")
+ +'</div>'
+ +arr.map(function(it){return dkCard(it);}).join("");
+ view.innerHTML=html;
+ $("#akback").onclick=function(){location.hash="#/adhkar";};
+ var fb=$("#akfocus");if(fb)fb.onclick=function(){openFocus(firstUndone);};
+ $("#akrst").onclick=function(){var L=aDay();arr.forEach(function(it){delete L.c[it.id];});save();pageCat(k);};
+ $$("#app [data-card]").forEach(function(c){bindCardsOne(c);});}
+
+/* ====== صفحة الذكر ====== */
+function pageItem(it){AK();var c=Math.min(cnt(it),tgt(it)),done=isDone(it);
+ var html='<button class="ak-back" id="akback">← '+esc(catName(it._cat))+'</button>'
+ +'<div class="card"><div class="row sp"><h2 style="margin:0;font-size:16px">'+esc(it.h||catName(it._cat))+'</h2><div style="display:flex;gap:6px;align-items:center">'+gradeChip(it)+favBtn(it)+'</div></div>'
+ +'<p class="ak-page-txt">'+esc(it.t)+'</p>'
+ +(it.m?'<div class="ak-box ak-mean"><div class="t">المعنى</div>'+esc(it.m)+'</div>':"")
+ +(it.f?'<div class="ak-box ak-fadl"><div class="t">الفضل (من نص المصدر)</div>'+esc(it.f)+'</div>':"")
+ +'<div class="ak-box ak-mean"><div class="t">التخريج</div><span class="ak-src">'+(it.g?'<b>'+it.g+'</b> - ':"")+esc(it.r)
+ +(it.l?' — <a href="'+esc(it.l)+'" target="_blank" rel="noopener">المصدر ↗</a>':"")+'</span></div>'
+ +'<div class="ctl" style="display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap">'
+ +'<span class="ak-cnt" style="font-size:16px">'+n(c)+' / '+n(tgt(it))+'</span>'
+ +(done?'<span style="color:var(--ok);font-weight:800">تم ✓</span>'
+  :'<button class="ak-chip main" id="akb1">ذكرتُها</button>')
+ +(c>0?'<button class="ak-chip" id="aku1">− تراجع</button>':"")
+ +'<button class="ak-chip" id="akfoc">⛶ وضع التركيز</button>'
+ +'</div>'
+ +'<div class="row" style="gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:13px">الهدف:</span>'
+ +'<button class="ak-chip" id="akt-">−</button><b>'+n(tgt(it))+'</b><button class="ak-chip" id="akt+">+</button></div>'
+ +'<div class="ak-actions">'
+ +(it.a?'<button class="ak-icbtn" id="akaud">▶ استماع</button>':"")
+ +'<button class="ak-icbtn" id="akcopy">⧉ نسخ</button>'
+ +'<button class="ak-icbtn" id="akshare">↗ مشاركة</button>'
+ +'<button class="ak-icbtn" id="akimg">▦ مشاركة كصورة</button>'
+ +'<button class="ak-icbtn" id="aklists">▤ القوائم</button>'
+ +'</div><div class="ak-lists-panel" id="aklp" style="display:none"></div></div>';
+ view.innerHTML=html;
+ $("#akback").onclick=function(){location.hash="#/adhkar/"+it._cat;};
+ bindFav("#app");
+ var b1=$("#akb1");if(b1)b1.onclick=function(){var v=bump(it,1);vib(12);beep();if(v>=tgt(it))toast("تقبّل الله");pageItem(it);};
+ var u1=$("#aku1");if(u1)u1.onclick=function(){bump(it,-1);pageItem(it);};
+ $("#akfoc").onclick=function(){openFocus(it);};
+ $("#akt-").onclick=function(){var a=AK(),t2=tgt(it);if(t2>1){a.tgt[it.id]=t2-1;save();pageItem(it);}};
+ $("#akt+").onclick=function(){var a=AK(),t2=tgt(it);if(t2<999){a.tgt[it.id]=t2+1;save();pageItem(it);}};
+ var ab=$("#akaud");if(ab)ab.onclick=function(){playAudio(it.a,ab);};
+ $("#akcopy").onclick=function(){copyIt(it);};
+ $("#akshare").onclick=function(){shareIt(it);};
+ $("#akimg").onclick=function(){shareImg(it);};
+ $("#aklists").onclick=function(){var p=$("#aklp");if(p.style.display!=="none"){p.style.display="none";return;}
+  var a=AK(),names=Object.keys(a.lists);
+  p.innerHTML='<b style="font-size:13px">قوائمي</b>'
+  +(names.length?names.map(function(nm){var on=a.lists[nm].indexOf(it.id)>=0;return '<label><input type="checkbox" data-ls="'+esc(nm)+'"'+(on?" checked":"")+'> '+esc(nm)+'</label>';}).join(""):'<p class="muted" style="margin:6px 0">لا قوائم بعد.</p>')
+  +'<div class="row" style="gap:6px;margin-top:6px"><input type="text" id="akln" placeholder="قائمة جديدة..."><button class="ak-chip" id="akla">إضافة</button></div>';
+  p.style.display="block";
+  $$("#aklp [data-ls]").forEach(function(cb){cb.onchange=function(){var a2=AK(),nm2=cb.dataset.ls,arr=a2.lists[nm2],i=arr.indexOf(it.id);if(cb.checked&&i<0)arr.push(it.id);if(!cb.checked&&i>=0)arr.splice(i,1);save();};});
+  $("#akla").onclick=function(){var nm3=$("#akln").value.trim();if(!nm3)return;var a3=AK();if(!a3.lists[nm3])a3.lists[nm3]=[];if(a3.lists[nm3].indexOf(it.id)<0)a3.lists[nm3].push(it.id);save();$("#aklists").click();$("#aklists").click();};
+ };}
+
+/* ====== المفضلة والقوائم ====== */
+function pageFav(){AK();var arr=AK().fav.map(function(id){return IDX[id];}).filter(Boolean);
+ var html='<button class="ak-back" id="akback">← الأذكار</button><h1>المفضلة</h1>'
+ +(arr.length?arr.map(function(it){return dkCard(it);}).join(""):'<div class="card"><p class="ak-empty">لا أذكار مفضلة بعد. اضغطي ☆ بجانب أي ذكر لإضافته هنا.</p></div>');
+ view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};
+ $$("#app [data-card]").forEach(function(c){bindCardsOne(c);});}
+function pageList(nm){AK();var ids=AK().lists[nm]||[];var arr=ids.map(function(id){return IDX[id];}).filter(Boolean);
+ var html='<button class="ak-back" id="akback">← الأذكار</button><h1>▤ '+esc(nm)+'</h1>'
+ +'<div class="card"><div class="row" style="gap:8px"><button class="ak-chip" id="akdel">حذف القائمة</button></div></div>'
+ +(arr.length?arr.map(function(it){return dkCard(it);}).join(""):'<div class="card"><p class="ak-empty">القائمة فارغة. أضيفي أذكارًا من صفحة الذكر (▤ القوائم).</p></div>');
+ view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};
+ $("#akdel").onclick=function(){if(!confirm("حذف قائمة «"+nm+"»؟"))return;delete AK().lists[nm];save();location.hash="#/adhkar";};
+ $$("#app [data-card]").forEach(function(c){bindCardsOne(c);});}
+
+/* ====== وضع التركيز ====== */
+var foc=null;
+function openFocus(it){if(!it)return;stopAudio();foc={id:it.id};
+ var ov=document.createElement("div");ov.className="ak-focus";ov.id="akfocus";
+ ov.innerHTML='<div class="hd"><span class="nm">'+esc(catName(it._cat))+'</span><button class="x" id="akx">✕</button></div>'
+ +'<div class="mid"><div class="ftxt" id="akft"></div><div class="ring" id="akring"><div class="in"><span class="num" id="aknum"></span><span class="of" id="akof"></span></div></div></div>'
+ +'<div class="ft"><button class="ak-fbtn" id="akundo">تراجع</button><button class="ak-fbtn" id="akzero">تصفير</button>'
+ +'<button class="ak-fbtn" id="akvib"></button><button class="ak-fbtn" id="aksnd"></button><button class="ak-fbtn" id="aknext">تخطي ←</button></div>';
+ document.body.appendChild(ov);document.body.style.overflow="hidden";
+ renderFocus();
+ $("#akx").onclick=closeFocus;
+ $("#akundo").onclick=function(){var c=IDX[foc.id];bump(c,-1);renderFocus();};
+ $("#akzero").onclick=function(){var c=IDX[foc.id];var L=aDay();L.c[c.id]=0;save();renderFocus();};
+ $("#aknext").onclick=function(){var nx=nextUndone(IDX[foc.id]);if(nx){foc.id=nx.id;renderFocus();}else closeFocus();};
+ $("#akvib").onclick=function(){var a=AK();a.set.vib=!a.set.vib;save();renderFocus(true);};
+ $("#aksnd").onclick=function(){var a=AK();a.set.snd=!a.set.snd;save();renderFocus(true);};
+ $("#akring").onclick=function(){var c=IDX[foc.id];var v=bump(c,1);vib(15);beep();
+  if(v>=tgt(c)){toastMini("تقبّل الله ✓");var nx=nextUndone(c);setTimeout(function(){if(!foc)return;if(nx){foc.id=nx.id;renderFocus();}else{renderFocus();toastMini("أتممتِ القسم ✓");}},700);}
+  renderFocus();};
+}
+function nextUndone(it){var arr=D.items[it._cat]||[],i=arr.indexOf(it);for(var j=1;j<=arr.length;j++){var c=arr[(i+j)%arr.length];if(!isDone(c))return c;}return null;}
+function renderFocus(keep){if(!foc)return;var it=IDX[foc.id];if(!it){closeFocus();return;}
+ var c=Math.min(cnt(it),tgt(it)),t2=tgt(it),pct=t2?Math.min(100,Math.round(c/t2*100)):0;
+ $("#akft").textContent=it.t;
+ $("#aknum").textContent=n(c);
+ $("#akof").textContent="من "+n(t2);
+ $("#akring").style.background="conic-gradient(#d9b45f "+(pct*3.6)+"deg, rgba(255,255,255,.14) 0deg)";
+ $("#akring").style.borderRadius="50%";
+ var vb=$("#akvib");vb.textContent="اهتزاز: "+(AK().set.vib?"تشغيل":"إيقاف");vb.classList.toggle("off",!AK().set.vib);
+ var sb=$("#aksnd");sb.textContent="صوت: "+(AK().set.snd?"تشغيل":"إيقاف");sb.classList.toggle("off",!AK().set.snd);}
+function toastMini(t){var ov=$("#akfocus");if(!ov)return;var d=document.createElement("div");d.className="ak-toast-mini";d.textContent=t;ov.appendChild(d);setTimeout(function(){d.remove();},1400);}
+function closeFocus(){foc=null;stopAudio();var ov=$("#akfocus");if(ov)ov.remove();document.body.style.overflow="";
+ if(/^#\/adhkar/.test(location.hash))route&&route();}
+
+/* ====== التوجيه ====== */
+window.pgAdhkar=function(p){p=p||[];AK();stopAudio();var r=p[0]||"";
+ if(r==="i"&&p[1]&&IDX[p[1]])return pageItem(IDX[p[1]]);
+ if(r==="fav")return pageFav();
+ if(r==="list"&&p[1])return pageList(decodeURIComponent(p[1]));
+ if(r&&D.items[r])return pageCat(r);
+ return pageHome();};
+})();
