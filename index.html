@@ -2520,6 +2520,19 @@ function open(){
 function close(){wrap.hidden=true;}
 window.openFatwa=open;
 fab.onclick=open;document.getElementById("fwFabLbl").onclick=open;
+/* إخفاء زر الفتوى أثناء ملء النماذج أو التمرير حتى لا يغطي الأزرار */
+(function(){
+ var lbl=document.getElementById("fwFabLbl"),hidden=false;
+ function setH(h){if(hidden===h)return;hidden=h;
+  fab.style.opacity=h?"0":"";fab.style.pointerEvents=h?"none":"";
+  if(lbl){lbl.style.opacity=h?"0":"";lbl.style.pointerEvents=h?"none":"";}}
+ fab.style.transition="opacity .2s";if(lbl)lbl.style.transition="opacity .2s";
+ var lastY=window.scrollY;
+ window.addEventListener("scroll",function(){var y=window.scrollY;
+  if(y>lastY+8&&y>80)setH(true);else if(y<lastY-8)setH(false);lastY=y;},{passive:true});
+ document.addEventListener("focusin",function(e){if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))setH(true);});
+ document.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!a||!/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))setH(false);},150);});
+})();
 document.getElementById("fwClose").onclick=close;
 wrap.addEventListener("click",e=>{if(e.target===wrap)close();});
 FW_CHIPS.forEach(c=>{const b=el("button","",c);b.type="button";b.onclick=()=>answer(c);chips.appendChild(b);});
@@ -2530,7 +2543,7 @@ form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.v
 })();
 </script>
 <script src="adhkar-data.js?v=3"></script>
-<script src="adhkar.js?v=19"></script>
+<script src="adhkar.js?v=20"></script>
 <script src="plan.js?v=18"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=5";document.body.appendChild(s);}}catch(e){}</script>
 <script type="module" src="tasmee3-report.js?v=4"></script>

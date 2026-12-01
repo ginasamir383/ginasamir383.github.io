@@ -606,8 +606,9 @@ function pageGrp(tries){AK();
  +'<button class="ak-chip main" id="akgjoin">انضمام</button></div></div>';
  view.innerHTML=html;
  $("#akback").onclick=function(){location.hash="#/adhkar";};
- $("#akgcustom").style.display="none";
- $("#akgdk").onchange=function(e){$("#akgcustom").style.display=e.target.value==="__custom"?"":"none";};
+ var cu=$("#akgcustom");
+ function syncCustom(){cu.style.display=$("#akgdk").value==="__custom"?"":"none";}
+ $("#akgdk").onchange=syncCustom;syncCustom();
  $("#akgcreate").onclick=function(){
   var name=$("#akgnm").value.trim()||"مجموعة ذكر";
   var did=$("#akgdk").value;
