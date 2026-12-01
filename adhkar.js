@@ -226,6 +226,7 @@ function pageItem(it){AK();var c=Math.min(cnt(it),tgt(it)),done=isDone(it);
  +'<button class="ak-chip" id="akt-">−</button><b>'+n(tgt(it))+'</b><button class="ak-chip" id="akt+">+</button></div>'
  +'<div class="ak-actions">'
  +(itemAudUrls(it).length?'<button class="ak-icbtn" id="akaud">▶ استماع</button>':"")
+ +'<button class="ak-icbtn" id="akvt">🎤 تدريب الصوت</button>'
  +'<button class="ak-icbtn" id="akcopy">⧉ نسخ</button>'
  +'<button class="ak-icbtn" id="akshare">↗ مشاركة</button>'
  +'<button class="ak-icbtn" id="akimg">▦ مشاركة كصورة</button>'
@@ -240,6 +241,7 @@ function pageItem(it){AK();var c=Math.min(cnt(it),tgt(it)),done=isDone(it);
  $("#akt-").onclick=function(){var a=AK(),t2=tgt(it);if(t2>1){a.tgt[it.id]=t2-1;save();pageItem(it);}};
  document.getElementById("akt+").onclick=function(){var a=AK(),t2=tgt(it);if(t2<999){a.tgt[it.id]=t2+1;save();pageItem(it);}};
  var ab=$("#akaud");if(ab)ab.onclick=function(){playItemAudio(it,ab);};
+ $("#akvt").onclick=function(){openVT(it);};
  $("#akcopy").onclick=function(){copyIt(it);};
  $("#akshare").onclick=function(){shareIt(it);};
  $("#akimg").onclick=function(){shareImg(it);};
@@ -496,6 +498,76 @@ setInterval(function(){try{
   if("Notification"in window&&Notification.permission==="granted"){try{notify(df[1],df[2]);}catch(e){toast(df[2]);}}
   else toast(df[1]+": "+df[2]);});
 }catch(e){}},30000);
+
+/* ====== التدريب الصوتي ===== */
+function vtLev(a,b){if(a===b)return 0;var m=a.length,n2=b.length;if(!m)return n2;if(!n2)return m;
+ var d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=0;j<=n2;j++)d[0][j]=j;
+ for(i=1;i<=m;i++)for(j=1;j<=n2;j++){var c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);}
+ return d[m][n2];}
+function vtSim(a,b){if(a===b)return true;var L=Math.max(a.length,b.length);return L>=4&&vtLev(a,b)<=1;}
+function openVT(it){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ var old=$("#akvt");if(old)old.remove();
+ var words=it.t.trim().split(/\s+/),ew=words.map(norm);
+ var ov=document.createElement("div");ov.className="ak-focus";ov.id="akvt";
+ ov.innerHTML='<div class="ak-vt-in">'
+  +'<div class="row sp" style="align-items:center"><b style="font-size:17px">التدريب الصوتي</b><button class="x" id="akvtx">✕</button></div>'
+  +'<p class="ak-vt-txt" id="akvttxt">'+words.map(function(w,i){return '<span data-w="'+i+'">'+esc(w)+'</span>';}).join(" ")+'</p>'
+  +'<p class="ak-vt-msg" id="akvtmsg"></p>'
+  +'<div class="row" style="justify-content:center"><button class="ak-fbtn" id="akvtgo">🎤 ابدئي القراءة</button></div>'
+  +'<p class="ak-vt-note">يقارن التطبيق صوتك بالنص مقارنة لفظية ميسّرة ليعينك على التدريب، وليس حكمًا شرعيًا على قراءتك.</p>'
+  +'</div>';
+ document.body.appendChild(ov);
+ var msg=$("#akvtmsg"),go=$("#akvtgo");
+ function say(t,c){msg.textContent=t;msg.className="ak-vt-msg"+(c?" "+c:"");}
+ $("#akvtx").onclick=function(){stopVT();ov.remove();};
+ if(!SR){
+  say("متصفحك لا يدعم التدريب الصوتي حاليًا. جرّبي متصفح كروم على أندرويد أو الكمبيوتر، ويمكنك قراءة الذكر من النص أعلاه.","warn");
+  go.disabled=true;go.style.opacity=.5;return;}
+ var rec=null,ptr=0,heard=[],okN=0,missN=0,live=false;
+ function mark(i,st){var sp=ov.querySelector('span[data-w="'+i+'"]');if(sp)sp.className=st;}
+ function cur(){for(var i=0;i<ew.length;i++){var sp=ov.querySelector('span[data-w="'+i+'"]');if(sp&&sp.className==="now"&&i!==ptr)sp.className="";}mark(ptr,"now");}
+ function feed(w){
+  if(ptr>=ew.length)return;
+  var j=-1,lim=Math.min(ew.length,ptr+3);
+  for(var i=ptr;i<lim;i++){if(vtSim(ew[i],w)){j=i;break;}}
+  if(j<0)return;
+  for(var k=ptr;k<j;k++){mark(k,"miss");missN++;}
+  mark(j,"ok");okN++;ptr=j+1;cur();
+  var sp=ov.querySelector('span[data-w="'+(ptr-1)+'"]');if(sp&&sp.scrollIntoView)sp.scrollIntoView({block:"center",behavior:"smooth"});}
+ function stopVT(){if(rec){live=false;try{rec.onresult=null;rec.onend=null;rec.onerror=null;rec.stop();}catch(e){}}}
+ function startReal(){
+  rec=new SR();rec.lang="ar-SA";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  ptr=0;okN=0;missN=0;heard=[];
+  for(var i=0;i<ew.length;i++)mark(i,"");
+  cur();
+  rec.onresult=function(e){
+   for(var i=e.resultIndex;i<e.results.length;i++){
+    var alt=e.results[i][0];if(!alt)continue;
+    norm(alt.transcript).split(" ").forEach(function(w){if(w)feed(w);});}};
+  rec.onerror=function(e2){
+   live=false;go.textContent="🎤 ابدئي القراءة";
+   var er=e2&&e2.error;
+   if(er==="not-allowed"||er==="service-not-allowed")say("الميكروفون غير مسموح به. اسمحي بالوصول إليه من إعدادات المتصفح ثم أعيدي المحاولة.","warn");
+   else if(er==="audio-capture")say("لم يُعثر على ميكروفون يعمل. تأكدي من توصيله وأعيدي المحاولة.","warn");
+   else if(er==="network")say("التعرّف الصوتي في المتصفح يحتاج اتصالًا بالإنترنت.","warn");
+   else if(er!=="aborted")say("تعذر بدء التعرّف الصوتي، أعيدي المحاولة.","warn");};
+  rec.onend=function(){
+   if(!live)return;live=false;go.textContent="🎤 ابدئي القراءة";
+   if(okN+missN>0){say("انتهت الجلسة: تطابقت "+n(okN)+" من "+n(ew.length)+" كلمة."+(missN?" راجعي الكلمات المعلّمة بالخط المتموج.":""),"done");}
+   else say("توقف الاستماع. اضغطي الزر للبدء من جديد.","");};
+  try{rec.start();live=true;go.textContent="⏹ إيقاف";say("أستمع إليك… اقرئي الذكر بصوت واضح.","live");}
+  catch(e){say("تعذر بدء الميكروفون، أعيدي المحاولة.","warn");}}
+ go.onclick=function(){
+  if(live){stopVT();return;}
+  var a=AK();
+  if(!a.vnote){
+   var m=modal('<h3>قبل أن نبدأ</h3><p class="muted" style="line-height:2">يعمل التدريب الصوتي بتقنية التعرّف على الكلام المدمجة في متصفحك. في متصفح كروم تُرسل عينات الصوت إلى خدمة التعرّف الخاصة بالمتصفح (Google) لتتحول إلى نص لحظيًا، ولا يصل صوتك إلى خوادمنا ولا نسجّله ولا نحتفظ به في أي مكان.</p><div class="row"><button class="btn" id="akvtok" style="flex:1">فهمت، ابدئي</button><button class="btn ghost" id="akvtno">إلغاء</button></div>');
+   $("#akvtno",m).onclick=function(){m.close();};
+   $("#akvtok",m).onclick=function(){a.vnote=1;save();m.close();startReal();};
+   return;}
+  startReal();};
+}
 
 /* ====== الذكر الجماعي ===== */
 function FB(){return (window.__wirdFB&&window.__wirdFB.ok())?window.__wirdFB:null;}
