@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /mqreports/{rid} {
+      // mosque data reports: signed-in users may file a report for manual review; nobody may read back or alter reports
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['kind','text','mosqueId','mosqueName','lat','lng','area','at','status','uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.kind is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000;
+      allow read, update, delete: if false;
+    }
+
+    match /akgroups/{gid} {
+      // get: lookup by exact code. list: ONLY queries restricted to open groups (private groups never listed)
+      allow get: if request.auth != null;
+      allow list: if request.auth != null
+        && resource.data.mode == 'open';
+      allow create: if request.auth != null
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name','dhikr','target','owner','createdAt','mode'])
+        && request.resource.data.target is number
+        && request.resource.data.target > 0
+        && (!('mode' in request.resource.data) || request.resource.data.mode in ['private','open']);
+      allow update: if request.auth != null
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.keys().hasOnly(['name','dhikr','target','owner','createdAt','mode'])
+        && request.resource.data.target is number
+        && request.resource.data.target > 0
+        && (!('mode' in request.resource.data) || request.resource.data.mode in ['private','open']);
+      allow delete: if request.auth != null
+        && resource.data.owner == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if request.auth != null
+          && exists(/databases/$(database)/documents/akgroups/$(gid)/members/$(request.auth.uid));
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name','count','updatedAt'])
+          && request.resource.data.count is number
+          && request.resource.data.count >= 0;
+        allow delete: if request.auth != null
+          && (request.auth.uid == uid
+            || get(/databases/$(database)/documents/akgroups/$(gid)).data.owner == request.auth.uid);
+      }
+    }
+  }
+}
