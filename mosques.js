@@ -139,7 +139,7 @@ function radiusChips(){
  return RADII.map(function(r){return '<button class="ak-chip'+(MQ.radius===r[0]?" main":"")+'" data-r="'+r[0]+'">'+r[1]+'</button>';}).join("");
 }
 function render(){
- var view=qs("#view");if(!view)return;
+ var view=qs("#app");if(!view)return;
  var h='<button class="ak-back" id="mqback">← المزيد</button><h1>المساجد القريبة مني</h1>';
  h+='<div class="card"><div class="row sp"><div><b>'+(MQ.label?esc(MQ.label):"لم يُحدد الموقع بعد")+'</b>'
   +(MQ.label?'<div class="muted" style="font-size:12.5px">المسافات تُحسب من هذا الموقع</div>':'<div class="muted" style="font-size:12.5px">حدد موقعك لعرض أقرب المساجد بالمسافة الفعلية</div>')
