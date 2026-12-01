@@ -507,9 +507,9 @@ function vtLev(a,b){if(a===b)return 0;var m=a.length,n2=b.length;if(!m)return n2
 function vtSim(a,b){if(a===b)return true;var L=Math.max(a.length,b.length);return L>=4&&vtLev(a,b)<=1;}
 function openVT(it){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- var old=$("#akvt");if(old)old.remove();
+ var old=$("#akvtov");if(old)old.remove();
  var words=it.t.trim().split(/\s+/),ew=words.map(norm);
- var ov=document.createElement("div");ov.className="ak-focus";ov.id="akvt";
+ var ov=document.createElement("div");ov.className="ak-focus";ov.id="akvtov";
  ov.innerHTML='<div class="ak-vt-in">'
   +'<div class="row sp" style="align-items:center"><b style="font-size:17px">التدريب الصوتي</b><button class="x" id="akvtx">✕</button></div>'
   +'<p class="ak-vt-txt" id="akvttxt">'+words.map(function(w,i){return '<span data-w="'+i+'">'+esc(w)+'</span>';}).join(" ")+'</p>'
