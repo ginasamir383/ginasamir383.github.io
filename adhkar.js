@@ -686,19 +686,23 @@ var grpUnsub=null,grpCur=null,grpW=null;
 function grpStopListen(){if(grpUnsub){try{grpUnsub();}catch(e){}grpUnsub=null;}}
 function newCode(){var abc="ABCDEFGHJKMNPQRSTUVWXYZ23456789",out="",rnd=crypto.getRandomValues(new Uint8Array(8));for(var i=0;i<8;i++)out+=abc[rnd[i]%abc.length];return out;}
 function gateUp(){return !window.__wirdAuthDone;}
-function grpFail(e,back){try{console.error(e);}catch(x){}
- view.innerHTML='<button class="ak-back" id="akback">← '+(back||"الأذكار")+'</button><h1>الذكر الجماعي</h1><div class="card"><h2 style="margin:0 0 6px">تعذّر عرض الصفحة</h2><p class="muted">حدث خلل غير متوقع. اضغط إعادة المحاولة، وإن استمر فأعد فتح الموقع.</p><div class="row"><button class="btn soft sm" id="akgretry">إعادة المحاولة</button></div></div>';
+var AKV="v30";
+function grpDiag(){var fb=FB();return AKV+" · fb:"+(fb?1:0)+" · user:"+(fb&&fb.user()?1:0)+" · auth:"+(window.__wirdAuthDone?1:0)+" · online:"+(navigator.onLine?1:0);}
+var grpWd=null;
+function grpWatch(mark){clearTimeout(grpWd);grpWd=setTimeout(function(){try{if(view&&view.innerHTML.indexOf(mark)>=0)grpFail(new Error("watchdog "+grpDiag()),null,true);}catch(x){}},14000);}
+function grpFail(e,back,wd){try{console.error(e);}catch(x){}
+ view.innerHTML='<button class="ak-back" id="akback">← '+(back||"الأذكار")+'</button><h1>الذكر الجماعي</h1><div class="card"><h2 style="margin:0 0 6px">تعذّر عرض الصفحة</h2><p class="muted">حدث خلل غير متوقع. اضغط إعادة المحاولة، وإن استمر فأعد فتح الموقع.</p><p class="muted" style="font-size:11px;direction:ltr;text-align:left">'+esc(grpDiag()+(e&&e.message?" · "+String(e.message).slice(0,80):""))+'</p><div class="row"><button class="btn soft sm" id="akgretry">إعادة المحاولة</button></div></div>';
  $("#akback").onclick=function(){location.hash="#/adhkar";};
- $("#akgretry").onclick=function(){location.reload();};}
+ $("#akgretry").onclick=function(){var b=$("#akgretry");b.textContent="…";try{location.hash="#/adhkar/grp";}catch(x){}setTimeout(function(){location.reload();},150);};}
 function pageGrp(tries){try{return pageGrpI(tries);}catch(e){grpFail(e);}}
 function pageGrpOne(id,tries){try{return pageGrpOneI(id,tries);}catch(e){grpFail(e,"الذكر الجماعي");}}
 function pageGrpI(tries){AK();
  var fb=FB();
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>الذكر الجماعي</h1>';
  if((!fb||!fb.user())&&gateUp()&&(tries||0)<25){
-  view.innerHTML=html+'<div class="card"><p class="muted">لحظة من فضلك…</p></div>';
+  view.innerHTML=html+'<div class="card"><p class="muted">لحظة من فضلك…</p></div>';grpWatch("لحظة من فضلك");
   $("#akback").onclick=function(){location.hash="#/adhkar";};
-  setTimeout(function(){if(location.hash==="#/adhkar/grp")pageGrp((tries||0)+1);},400);return;}
+  setTimeout(function(){if(location.hash.indexOf("#/adhkar/grp")===0&&view.innerHTML.indexOf("لحظة من فضلك")>=0)pageGrp((tries||0)+1);},400);return;}
  if(!fb||!fb.user()){
   html+='<div class="card"><h2 style="margin:0 0 6px">يلزم تسجيل الدخول</h2><p class="muted">الذكر الجماعي يجمعك مع من تحب على ذكر واحد وهدف واحد، وتتزامن العدّادات بين الأجهزة لحظة بلحظة، لذلك يحتاج إلى حساب.</p><div class="row"><button class="btn soft sm" id="akgsi">تسجيل الدخول</button></div></div>';
   view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};
