@@ -102,11 +102,12 @@ function shareImg(it){
  var size=it.t.length>260?44:it.t.length>140?52:60;
  var lines=wrap(it.t,W-200,size+'px '+font);
  var lineH=size*1.9,blockH=lines.length*lineH;
- y=(H-blockH)/2+ (it.f?-40:0);
+ var srcN=Math.min(4,Math.ceil((it.r||'').length/55)+1);y=(H-blockH)/2+(it.f?-40:0)-(srcN-1)*14;
  x.fillStyle="#f3ecd8";
  lines.forEach(function(l){x.fillText(l,W/2,y);y+=lineH;});
  if(it.f){x.fillStyle="#d9b45f";var fl=wrap("الفضل: "+it.f,W-260,'30px "Cairo",sans-serif');y+=26;fl.forEach(function(l){x.fillText(l,W/2,y);y+=50;});}
- x.fillStyle="#d9b45f";x.font='700 30px "Cairo",sans-serif';x.fillText((it.g||"القرآن الكريم")+" - "+it.r,W/2,H-110);
+ x.fillStyle="#d9b45f";var srcT=(it.g||"القرآن الكريم")+" - "+it.r,sl=wrap(srcT,W-200,'600 27px "Cairo",sans-serif');if(sl.length>4){sl=sl.slice(0,4);sl[3]=sl[3].replace(/\s+\S*$/,"")+"…";}
+ x.font='600 27px "Cairo",sans-serif';var sy=H-110-(sl.length-1)*40;sl.forEach(function(l){x.fillText(l,W/2,sy);sy+=40;});
  x.fillStyle="rgba(243,236,216,.7)";x.font='600 26px "Cairo",sans-serif';x.fillText("وِرْد - رفيقك اليومي",W/2,H-64);
  cv.toBlob(function(b){if(!b){toast("تعذر إنشاء الصورة");return;}
   var f=new File([b],"dhikr.png",{type:"image/png"});
