@@ -455,7 +455,7 @@ function textBlock(r,hidden){
 }
 function pgTask(key){
   const p=P.PL();const c=p.cfg;const f=findTask(p,key);
-  if(!f.t){view.innerHTML=shell("",'<div class="card"><p>تم تحديث جدول اليوم. ارجعي للوحة لتري المهام الحالية.</p><a class="btn" style="text-decoration:none" href="#/plan">لوحة اليوم</a></div>');return;}
+  if(!f.t){view.innerHTML=shell("",'<div class="card"><p>تم تحديث جدول اليوم. ارجع للوحة لترى المهام الحالية.</p><a class="btn" style="text-decoration:none" href="#/plan">لوحة اليوم</a></div>');return;}
   const t=f.t,done=f.done,lv=LV[c.level],rn=REVIEW_NAMES[t.type];
   const R0=t.r[0],f0=fromGi(R0[0]),f1=fromGi(R0[1]);
   let how="";

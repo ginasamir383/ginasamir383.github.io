@@ -1387,7 +1387,7 @@ async function ihLoad(){
 const ihN=s=>String(s).replace(/[ً-ْٰـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^ء-ي ]/g," ").replace(/\s+/g," ").trim();
 function pgIslamhouse(){
  view.innerHTML='<div class="card"><h2>مكتبة دار الإسلام</h2><p class="muted" style="margin-top:-6px">فهرس بحث في المواد العربية المنشورة على <a href="https://islamhouse.com/ar/" target="_blank" rel="noopener" style="color:var(--g8)">IslamHouse.com</a> (فتاوى ومقالات وكتيبات). تظهر هنا العناوين والنبذ فقط مع رابط كل مادة على الموقع الأصلي لقراءتها كاملة. هذا القسم منفصل عن إجابات الفتاوى ولا يُستخدم في توليد أي إجابة.</p>'
- +'<input id="ihq" type="search" placeholder="ابحثي في عناوين ونبذ المواد…" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit">'
+ +'<input id="ihq" type="search" placeholder="ابحث في عناوين ونبذ المواد…" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit">'
  +'<div class="row" style="margin-top:8px"><label class="pill" style="cursor:pointer"><input type="radio" name="ihk" value="all" checked style="margin-inline-end:4px">الكل</label><label class="pill" style="cursor:pointer"><input type="radio" name="ihk" value="0" style="margin-inline-end:4px">الفتاوى</label><label class="pill" style="cursor:pointer"><input type="radio" name="ihk" value="1" style="margin-inline-end:4px">المقالات والكتيبات</label></div></div><div id="ihr"><p class="muted">جارٍ تحميل الفهرس…</p></div>';
  const out=$("#ihr"),inp=$("#ihq");
  const render=()=>{
@@ -2581,7 +2581,7 @@ form.onsubmit=e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.v
 <script src="adhkar-data.js?v=5"></script>
 <script src="adhkar.js?v=33"></script>
 <script src="mosques.js?v=15"></script>
-<script src="plan.js?v=19"></script>
+<script src="plan.js?v=20"></script>
 <script>try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var s=document.createElement("script");s.src="app-bridge.js?v=7";document.body.appendChild(s);}}catch(e){}</script>
 <script type="module" src="tasmee3-report.js?v=4"></script>
 </body>
