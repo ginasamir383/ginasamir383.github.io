@@ -180,13 +180,35 @@ var AK_STOP={"ايه":1,"سوره":1,"دعاء":1,"ذكر":1,"حديث":1,"قو�
 var AK_ALIAS={"s7":"سيد الاستغفار","m7":"سيد الاستغفار","s3":"المعوذات المعوذتين سوره الاخلاص قل هو الله","m3":"المعوذات المعوذتين سوره الاخلاص قل هو الله","p9":"المعوذات المعوذتين سوره الاخلاص قل هو الله","n5":"المعوذات المعوذتين سوره الاخلاص قل هو الله","s2":"ايه الكرسي","m2":"ايه الكرسي","p10":"ايه الكرسي","n6":"ايه الكرسي"};
 function akMatch(it,toks){var hay=norm(it.t)+" "+norm(it.m||"")+" "+norm(it.h||"")+" "+norm(catName(it._cat))+" "+norm(AK_ALIAS[it.id]||"");
  return toks.every(function(t){if(hay.indexOf(t)>=0)return true;if(t.indexOf("ال")===0&&t.length>3&&hay.indexOf(t.slice(2))>=0)return true;return false;});}
+var AK_INTENT=[
+ [["حزن","حزين","هم","غم","قلق","ضيق","كرب","اكتئاب","تعب"],["distress"]],
+ [["خوف","خايف","فزع","رعب","وساوس"],["distress","ruqyah"]],
+ [["نوم","انام","ارق","كابوس","حلم","اسهر"],["sleep","waking"]],
+ [["سفر","مسافر","طياره","سياره","ركوب"],["travel"]],
+ [["اكل","طعام","اكله","شرب","عشاء","غداء","فطور"],["food"]],
+ [["مرض","مريض","وجع","الم","شفاء","حمي","صداع"],["ruqyah","distress"]],
+ [["حسد","عين","سحر","رقيه"],["ruqyah"]],
+ [["استغفار","ذنب","ذنوب","توبه","معصيه"],["istighfar"]],
+ [["صلاه","سلام","صلاتي","التشهد"],["prayer","after_prayer","salawat"]],
+ [["مسجد","المسجد"],["masjid"]],
+ [["بيت","منزل","دخول","خروج"],["home"]],
+ [["وضوء","طهاره","ماء"],["wudu"]],
+ [["رزق","مال","دين","قرض","فقر","كسب"],["distress","misc"]],
+ [["غضب","غاضب","عصبيه"],["misc"]],
+ [["صباح","الصباح","اصبح"],["morning"]],
+ [["مساء","المساء","امسي"],["evening"]]
+];
+function intentCats(toks){var out=[];toks.forEach(function(t){AK_INTENT.forEach(function(g){if(g[0].indexOf(t)>=0||(t.indexOf("ال")===0&&g[0].indexOf(t.slice(2))>=0))g[1].forEach(function(c){if(out.indexOf(c)<0)out.push(c);});});});return out;}
 function runSearch(q){var box=$("#akres");if(!box)return;q=norm(q);
  if(!q||q.length<2){box.innerHTML="";return;}
  var toks=q.split(" ").filter(function(t){return t&&!AK_STOP[t];});
  if(!toks.length){box.innerHTML="";return;}
  var res=ALL.filter(function(it){return akMatch(it,toks);}).slice(0,30);
+ var ic=intentCats(toks),sug=[];
+ if(ic.length){var seen={};res.forEach(function(it){seen[it.id]=1;});ic.forEach(function(ck){(D.items[ck]||[]).forEach(function(it){if(!seen[it.id]&&sug.length<12){seen[it.id]=1;sug.push(it);}});});}
  box.innerHTML='<div class="card ak-sres"><h2 style="margin:0 0 10px">نتائج البحث ('+n(res.length)+')</h2>'
- +(res.length?res.map(function(it){return dkCard(it);}).join(""):'<p class="ak-empty">لا نتائج مطابقة.</p>')+'</div>';
+ +(res.length?res.map(function(it){return dkCard(it);}).join(""):'<p class="ak-empty">لا نتائج مطابقة حرفيًا.</p>')+'</div>'
+ +(sug.length?'<div class="card ak-sres"><h2 style="margin:0 0 4px">أقسام قريبة من معنى بحثك</h2><p class="muted" style="margin:0 0 10px;font-size:13px">اقتراحات من الأقسام المرتبطة بما كتبت، وهي نصوص موثقة كغيرها.</p>'+sug.map(function(it){return dkCard(it);}).join("")+'</div>':"");
  $$("#akres [data-card]").forEach(function(c){bindCardsOne(c);});}
 
 /* ====== صفحة قسم ====== */
@@ -462,8 +484,12 @@ function pageFav(){AK();var arr=AK().fav.map(function(id){return IDX[id];}).filt
 function pageList(nm){AK();var ids=AK().lists[nm]||[];var arr=ids.map(function(id){return IDX[id];}).filter(Boolean);
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>▤ '+esc(nm)+'</h1>'
  +'<div class="card"><div class="row" style="gap:8px"><button class="ak-chip" id="akdel">حذف القائمة</button></div></div>'
- +(arr.length?arr.map(function(it){return dkCard(it);}).join(""):'<div class="card"><p class="ak-empty">القائمة فارغة. أضف أذكارًا من صفحة الذكر (▤ القوائم).</p></div>');
+ +(arr.length?arr.map(function(it,i){return '<div class="ak-ord">'+dkCard(it)+'<div class="row" style="gap:8px;margin:-4px 0 12px;justify-content:center"><button class="ak-chip" data-up="'+it.id+'"'+(i===0?' disabled':'')+'>▲ أعلى</button><button class="ak-chip" data-dn="'+it.id+'"'+(i===arr.length-1?' disabled':'')+'>▼ أسفل</button><button class="ak-chip" data-rmv="'+it.id+'">إزالة من القائمة</button></div></div>';}).join(""):'<div class="card"><p class="ak-empty">القائمة فارغة. أضف أذكارًا من صفحة الذكر (▤ القوائم).</p></div>');
  view.innerHTML=html;$("#akback").onclick=function(){location.hash="#/adhkar";};
+ function mv(id,d){var L=AK().lists[nm],i=L.indexOf(id),j=i+d;if(i<0||j<0||j>=L.length)return;var t=L[i];L[i]=L[j];L[j]=t;save();pageList(nm);}
+ $$("[data-up]").forEach(function(b){b.onclick=function(){mv(b.dataset.up,-1);};});
+ $$("[data-dn]").forEach(function(b){b.onclick=function(){mv(b.dataset.dn,1);};});
+ $$("[data-rmv]").forEach(function(b){b.onclick=function(){var L=AK().lists[nm],i=L.indexOf(b.dataset.rmv);if(i>=0){L.splice(i,1);save();pageList(nm);}};});
  $("#akdel").onclick=function(){if(!confirm("حذف قائمة «"+nm+"»؟"))return;delete AK().lists[nm];save();location.hash="#/adhkar";};
  $$("#app [data-card]").forEach(function(c){bindCardsOne(c);});}
 
