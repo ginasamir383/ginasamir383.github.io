@@ -1,0 +1,15 @@
+{
+  "name": "وِجهة | Wajha",
+  "short_name": "وِجهة",
+  "description": "مخطط الخروجات الذكي: خط سير متكامل في ثواني",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/wajha/",
+  "scope": "/wajha/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0F766E",
+  "icons": [
+    { "src": "/wajha/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
