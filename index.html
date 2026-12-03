@@ -103,7 +103,7 @@ select:focus,input:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3p
 body.mshx-on{overflow:hidden}
 body.mshx-on #nav{display:none}
 body.mshx-on #fwFab,body.mshx-on #fwFabLbl{display:none}
-.mshx{position:fixed;inset:0;z-index:24;background:var(--msh-bg,#e7dfb4);display:flex;flex-direction:column;transition:transform .26s ease,opacity .26s ease;transform-style:preserve-3d}
+.mshx{position:fixed;inset:0;height:100vh;height:100dvh;z-index:24;background:var(--msh-bg,#e7dfb4);display:flex;flex-direction:column;transition:transform .26s ease,opacity .26s ease;transform-style:preserve-3d}
 .mshx.outN{transform-origin:right center;transform:rotateY(60deg);opacity:0}
 .mshx.inN{transform-origin:left center;transform:rotateY(-60deg);opacity:0}
 .mshx.outP{transform-origin:left center;transform:rotateY(-60deg);opacity:0}
@@ -113,6 +113,7 @@ body.mshx-on #fwFab,body.mshx-on #fwFabLbl{display:none}
 .mshx-ic{background:transparent;border:0;min-width:34px;height:34px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--msh-accent,#3f5a3a);font-weight:800;font-size:15px;padding:0 4px;line-height:1}
 .mshx-ic:active{background:rgba(0,0,0,.07)}
 .mshx-ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:360px){.mshx-top{gap:2px;padding-left:4px;padding-right:4px}.mshx-ic{min-width:30px;height:30px;font-size:14px}.mshx-t{font-size:12px;padding:5px 7px}}
 .mshx-scroll{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 8px 8px;display:flex;flex-direction:column;justify-content:center}
 .mshx-page{background:var(--msh-paper,#fbf7dd);border:1px solid var(--msh-line,#ded5a6);border-radius:12px;padding:18px 10px;width:100%;min-width:0;max-width:620px;margin:0 auto;box-shadow:0 6px 18px rgba(60,55,20,.08);display:flex;flex-direction:column;justify-content:center}
 .mshx .mshx-n{display:inline-flex;align-items:center;justify-content:center;min-width:1.55em;height:1.55em;margin:0 .1em;border-radius:50%;border:1.1px solid var(--msh-accent,#a8822a);background:radial-gradient(circle at 50% 35%,var(--msh-paper,#fffdf2),var(--msh-soft,#f3e6bd));box-shadow:inset 0 0 0 2px var(--msh-line,#e4cf95);font-family:Cairo,sans-serif;font-size:.6em;font-weight:700;color:var(--msh-ink,#6f5014);vertical-align:middle;line-height:1;padding:0 .08em}
@@ -431,7 +432,7 @@ function applyTheme(){
   }
   if(dark){
     r.setProperty("--msh-bg",mixHx(t.c[0],"#000000",.22));
-    r.setProperty("--msh-paper",mixHx(t.c[0],"#ffffff",.06));
+    r.setProperty("--msh-paper",mixHx(t.c[0],t.c[3],.12));
     r.setProperty("--msh-line",mixHx(t.c[2],"#000000",.45));
     r.setProperty("--msh-ink",mixHx(t.c[4],"#ffffff",.6));
     r.setProperty("--msh-accent",t.c[3]);
@@ -439,7 +440,7 @@ function applyTheme(){
     r.setProperty("--msh-hi",mixHx(t.c[2],"#000000",.35));
   }else{
     r.setProperty("--msh-bg",mixHx(t.c[4],t.c[3],.3));
-    r.setProperty("--msh-paper",mixHx(t.c[4],"#ffffff",.15));
+    r.setProperty("--msh-paper",mixHx("#fffdf4",t.c[3],.13));
     r.setProperty("--msh-line",mixHx(t.c[3],"#ffffff",.55));
     r.setProperty("--msh-ink",t.c[0]);
     r.setProperty("--msh-accent",t.c[2]);
@@ -1615,7 +1616,7 @@ async function qMushaf(){
    +'<div class="mshx-pn"><button class="mshx-ic" id="pgP" aria-label="الصفحة السابقة">›</button><span class="mshx-pgn">'+n(pg)+'</span><button class="mshx-ic" id="pgN" aria-label="الصفحة التالية">‹</button></div>'
    +'<div>حفص عن عاصم</div></div>';
   $("#qb").innerHTML='<div class="mshx" id="mshCard">'+head+mid+'<div class="mshx-scroll" id="mshScroll"><div class="mshx-page" id="mshPage"><div class="quran msh-txt" id="mtxt" style="font-size:'+fs+'px"><div class="mshx-ld">جارٍ تحميل الصفحة…</div></div></div></div>'+foot+'</div>';
-  $("#mshBack").onclick=()=>{location.hash="#/quran";};
+  $("#mshBack").onclick=()=>{location.hash="#/quran/list";};
   $("#mshMenu").onclick=()=>mshMenu(pg);
   const setFs=v=>{ST.reader.mfs=Math.min(34,Math.max(14,v));save();const t=$("#mtxt");if(t)t.style.fontSize=ST.reader.mfs+"px";const d2=()=>{mshFitLines($("#mtxt"),1);mshFitPage();};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(d2).catch(()=>{});d2();};
   $("#fsU").onclick=()=>setFs((ST.reader.mfs||20)+1);
