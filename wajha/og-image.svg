@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0F766E"/>
+  <circle cx="180" cy="470" r="220" fill="#14b8a6" opacity="0.35"/>
+  <circle cx="1080" cy="120" r="180" fill="#F97316" opacity="0.3"/>
+  <text x="600" y="300" text-anchor="middle" font-family="sans-serif" font-size="110" font-weight="900" fill="#FFFFFF">وِجهة | Wajha</text>
+  <text x="600" y="390" text-anchor="middle" font-family="sans-serif" font-size="44" fill="#CCFBF1">خطط خروجتك الجاية في ثواني</text>
+</svg>
