@@ -458,7 +458,7 @@ function pageDash(){AK();
   quranWird='<a class="ak-cat" href="#/hifz" style="min-width:100%"><div class="row sp"><h3 style="margin:0">ورد القرآن: الحفظ والمراجعة</h3>'+(Lg.newDone?'<span class="pill gold">حفظ اليوم ✓</span>':'')+'</div>'
   +(np?'<p class="d">الجديد: سورة '+esc((window.SN&&SN[np.s-1])||(''+np.s))+' '+n(np.a)+'-'+n(np.b)+'</p>':'<p class="d">لا جديد متبقٍ في الخطة الحالية</p>')
   +'<p class="d">مراجعة مستحقة اليوم: '+n(due)+' مقطعًا'+(revDone?' — أُنجز منها '+n(revDone):'')+'</p></a>';}
- else quranWird='<a class="ak-cat" href="#/plan" style="min-width:100%"><h3 style="margin:0">ورد القرآن: الحفظ والمراجعة</h3><p class="d">لا خطة حفظ نشطة — أنشئي خطة من قسم الخطة</p></a>';
+ else quranWird='<a class="ak-cat" href="#/plan" style="min-width:100%"><h3 style="margin:0">ورد القرآن: الحفظ والمراجعة</h3><p class="d">لا خطة حفظ نشطة — أنشئ خطة من قسم الخطة</p></a>';
  var lists=Object.keys(AK().lists);
  var html='<button class="ak-back" id="akback">← الأذكار</button><h1>لوحة عباداتي اليومية</h1>'
  +'<div class="card"><div class="row sp"><h2 style="margin:0">سلسلة المحافظة</h2><span class="pill gold">'+n(streak)+(streak===1?' يوم':streak===2?' يومان':streak<=10?' أيام':' يومًا')+'</span></div>'
@@ -628,7 +628,7 @@ setInterval(function(){try{
  var r=ST.ak&&ST.ak.rem;if(!r||!r.on)return;
  if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())return;
  var nw=new Date(),hm2=String(nw.getHours()).padStart(2,'0')+":"+String(nw.getMinutes()).padStart(2,'0'),td=todayKey();
- var defs=[["morning","أذكار الصباح","حان وقت ورد الصباح"],["evening","أذكار المساء","حان وقت ورد المساء"],["sleep","أذكار النوم","قبل أن تنامي: أذكار النوم"]];
+ var defs=[["morning","أذكار الصباح","حان وقت ورد الصباح"],["evening","أذكار المساء","حان وقت ورد المساء"],["sleep","أذكار النوم","قبل أن تنام: أذكار النوم"]];
  if(r.leftoverOn)defs.push(["leftover","ورد اليوم","جولة هادئة على أوراد اليوم: أكملتَ أم بقي شيء؟"]);
  defs.forEach(function(df){
   if(r[df[0]]!==hm2||remFired[df[0]+td])return;

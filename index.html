@@ -113,6 +113,8 @@ body.mshx-on #fwFab,body.mshx-on #fwFabLbl{display:none}
 .mshx-ic{background:transparent;border:0;min-width:34px;height:34px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--msh-accent,#3f5a3a);font-weight:800;font-size:15px;padding:0 4px;line-height:1}
 .mshx-ic:active{background:rgba(0,0,0,.07)}
 .mshx-ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* المساجد: صفحة قوائم وخريطة، والزرّ العائم يغطّي عناصرها، فيُخفى فيها وحدها */
+body.mq-on #fwFab,body.mq-on #fwFabLbl{display:none}
 @media (max-width:360px){.mshx-top{gap:2px;padding-left:4px;padding-right:4px}.mshx-ic{min-width:30px;height:30px;font-size:14px}.mshx-t{font-size:12px;padding:5px 7px}}
 .mshx-scroll{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 8px 8px;display:flex;flex-direction:column;justify-content:center}
 .mshx-page{background:var(--msh-paper,#fbf7dd);border:1px solid var(--msh-line,#ded5a6);border-radius:12px;padding:18px 10px;width:100%;min-width:0;max-width:620px;margin:0 auto;box-shadow:0 6px 18px rgba(60,55,20,.08);display:flex;flex-direction:column;justify-content:center}
@@ -817,7 +819,7 @@ function showTafsirAudio(s){
       $$("[data-i]",m).forEach(function(x){x.textContent='تشغيل'});
       TAF_AUD.src=segs[i][1];TAF_AUD.play();b.textContent='إيقاف';cur=b;
     }});
-  }).catch(function(){modal('<h3>التفسير الصوتي</h3><p class="muted">تعذّر تحميل قائمة التفسير الصوتي. تحقّقي من الاتصال وحاولي مجددًا.</p>');});
+  }).catch(function(){modal('<h3>التفسير الصوتي</h3><p class="muted">تعذّر تحميل قائمة التفسير الصوتي. تحقّق من الاتصال وحاول مجددًا.</p>');});
 }
 
 
@@ -1054,7 +1056,7 @@ async function tsmRecord(){
   if(!navigator.mediaDevices||!window.MediaRecorder){toast("المتصفح لا يدعم التسجيل الصوتي.");return;}
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}
-  catch(e){const nm=e&&e.name;toast(nm==="NotFoundError"||nm==="OverconstrainedError"?"لم يُعثر على ميكروفون في هذا الجهاز.":nm==="NotReadableError"||nm==="AbortError"?"الميكروفون مشغول بتطبيق آخر أو تعذّر تشغيله. أغلقي التطبيقات التي تستخدمه وأعد المحاولة.":"أذني للتطبيق باستخدام الميكروفون من إعدادات المتصفح.");return;}
+  catch(e){const nm=e&&e.name;toast(nm==="NotFoundError"||nm==="OverconstrainedError"?"لم يُعثر على ميكروفون في هذا الجهاز.":nm==="NotReadableError"||nm==="AbortError"?"الميكروفون مشغول بتطبيق آخر أو تعذّر تشغيله. أغلق التطبيقات التي تستخدمه وأعد المحاولة.":"أذني للتطبيق باستخدام الميكروفون من إعدادات المتصفح.");return;}
   tsm.stream=stream;tsm.live=true;try{if(window.WirdRep)window.WirdRep.startCapture(stream);}catch(e){}tsm.chunks=[];tsm.recs=[];tsm.consumed=0;tsm.failStreak=0;
   tsm.rotTimer=setInterval(tsmRotate,TSM_STEP_MS);
   tsmRotate(); // أول مسجّل يبدأ فورًا
@@ -1386,6 +1388,7 @@ function tsmLog(){
 
 function route(){
   document.body.classList.remove("mshx-on");
+  document.body.classList.toggle("mq-on",/^#\/?mosques(\/|$)/.test(location.hash));
   if(/^#\/?hifz(\/|$)/.test(location.hash)){history.replaceState(null,"","#/plan");}
   const h=location.hash.replace(/^#\/?/,"")||"home",parts=h.split("/"),r=parts[0];
   $$("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===(r==="plan"?"hifz":r)));
@@ -2093,7 +2096,7 @@ function pgHadith(p){
   view.innerHTML='<h1>الأربعون النووية</h1>'
    +'<div class="card"><div class="row sp"><h2 style="margin:0">محفوظك</h2><span class="pill gold">'+n(cnt)+' / '+n(H.length)+'</span></div><div class="bar" style="margin-top:10px"><i style="width:'+Math.round(cnt/H.length*100)+'%"></i></div>'
    +'<p class="muted" style="margin:8px 0 0">متن «الأربعين النووية» للإمام النووي رحمه الله، بتخريج الإمام لكل حديث ودرجته كما أوردها في كتابه. المصدر: نسخة عربية مفتوحة من المشروع المنشور على github.com/fawazahmed0/hadith-api.</p>'
-   +'<div class="row" style="margin-top:10px"><button class="btn soft sm" id="hdhide">'+(ST.hadith.hide?"إظهار نص الأحاديث":"وضع الحفظ: إخفاء النص")+'</button>'+(bm?'<a class="btn ghost sm" href="#hd'+bm[0]+'" id="hdgo" style="text-decoration:none">اذهبي للعلامة (الحديث '+n(bm[0])+')</a>':'')+'</div></div>'
+   +'<div class="row" style="margin-top:10px"><button class="btn soft sm" id="hdhide">'+(ST.hadith.hide?"إظهار نص الأحاديث":"وضع الحفظ: إخفاء النص")+'</button>'+(bm?'<a class="btn ghost sm" href="#hd'+bm[0]+'" id="hdgo" style="text-decoration:none">اذهب للعلامة (الحديث '+n(bm[0])+')</a>':'')+'</div></div>'
    +'<div class="card"><h2>حديث اليوم</h2>'+hdCard(td,true).replace('id="hd'+td[0]+'"','')+'</div>'
    +'<h2 style="margin:18px 4px 8px">الأحاديث</h2>'+list;
   const keep=()=>{const y=window.scrollY;pgHadith();window.scrollTo(0,y);};
@@ -2226,7 +2229,7 @@ async function syncDown(u){
     if(prevUid&&prevUid!==u.uid){
       ready=false;user=null;
       try{await signOut(auth);}catch(e){}
-      authUI("in","تعذّر تحميل بيانات الحساب، تحقّقي من الاتصال ثم حاولي مجددًا.");return;
+      authUI("in","تعذّر تحميل بيانات الحساب، تحقّق من الاتصال ثم حاول مجددًا.");return;
     }
     ready=true;
   }

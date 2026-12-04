@@ -374,7 +374,7 @@ function pgDash(){
   const tdone=day.done.length,ttotal=day.done.length+day.tasks.length;
   let h='<div class="row sp"><h1 style="margin:0">خطتي لحفظ القرآن الكريم</h1></div>';
   h+='<div style="height:10px"></div>';
-  h+='<div class="card hero"><div class="pl-hero"><div class="ring" style="--p:'+day.pct+'"><div>'+n(day.pct)+'٪<small>إنجاز اليوم</small></div></div><div class="grow"><div class="lbl">'+dateAr(date)+'</div><div style="font-size:21px;font-weight:800">'+(day.mode==="study"?"يوم حفظ ومراجعة":"يوم مراجعة")+'</div><div class="lbl" style="margin-top:2px">أنجزتِ '+n(tdone)+' من '+n(ttotal)+' مهام</div></div></div>'
+  h+='<div class="card hero"><div class="pl-hero"><div class="ring" style="--p:'+day.pct+'"><div>'+n(day.pct)+'٪<small>إنجاز اليوم</small></div></div><div class="grow"><div class="lbl">'+dateAr(date)+'</div><div style="font-size:21px;font-weight:800">'+(day.mode==="study"?"يوم حفظ ومراجعة":"يوم مراجعة")+'</div><div class="lbl" style="margin-top:2px">أنجزت '+n(tdone)+' من '+n(ttotal)+' مهام</div></div></div>'
    +'<div class="pl-stat" style="color:var(--ink)"><div><b>'+n(day.stats.ay)+'</b><span>آية اليوم</span></div><div><b>'+n(day.stats.pg)+'</b><span>صفحة</span></div><div><b>'+n(Math.round(day.stats.min))+'</b><span>دقيقة تقديرًا</span></div></div></div>';
   if(day.reason)h+='<div class="card pl-warn"><p style="margin:0">'+esc(day.reason)+'</p></div>';
   const sug=suggest(p,day);if(sug)h+=sug.html;
@@ -459,7 +459,7 @@ function pgTask(key){
   const t=f.t,done=f.done,lv=LV[c.level],rn=REVIEW_NAMES[t.type];
   const R0=t.r[0],f0=fromGi(R0[0]),f1=fromGi(R0[1]);
   let how="";
-  if(t.type==="new")how='<ol style="margin:0;padding-inline-start:20px"><li>استمع إلى المقطع من القارئ المحدّد نحو <b>'+n(lv.listen)+'</b> مرات متابِعةً النص.</li><li>اتّبعي طريقة الحفظ التي اخترتِها ('+METHODS_MEM[c.method]+') بالضغط على «احفظ معي».</li><li>قراءة المقطع من المصحف ثم تسميعه غيبًا.</li><li>سمّعيه بالميكروفون ليُسجَّل إنجازك وتُحدَّد المواضع التي تحتاج إعادة.</li></ol>';
+  if(t.type==="new")how='<ol style="margin:0;padding-inline-start:20px"><li>استمع إلى المقطع من القارئ المحدّد نحو <b>'+n(lv.listen)+'</b> مرات متابِعةً النص.</li><li>اتّبعي طريقة الحفظ التي اخترتها ('+METHODS_MEM[c.method]+') بالضغط على «احفظ معي».</li><li>قراءة المقطع من المصحف ثم تسميعه غيبًا.</li><li>سمّعيه بالميكروفون ليُسجَّل إنجازك وتُحدَّد المواضع التي تحتاج إعادة.</li></ol>';
   else if(t.type==="new2")how='<p style="margin:0">سمّع ما حفظتَه اليوم قبل النوم من غير نظر، فهذه مراجعة اليوم نفسه التي تثبّت الحفظ.</p>';
   else if(t.type==="weak")how='<p style="margin:0">هذه الآيات تكرّر فيها الخطأ في تسميعاتك الأخيرة. استمع إليها ٣ مرات ثم سمّعها. ستخرج من القائمة بعد ٣ مراجعات صحيحة متتالية.</p>';
   else how='<p style="margin:0">اقرأ المقطع من حفظك دون نظر، ثم سمّعه ليُسجَّل إنجازك. الأخطاء تقصّر موعد المراجعة القادمة، والإتقان يطيله.</p>';
@@ -520,7 +520,7 @@ window.planOnTasmee=function(entry){
   setTimeout(()=>{
     const card=document.createElement("div");card.className="card";card.style.borderColor="var(--g5)";
     let msg;
-    if(partial)msg='<h2>لم تُسجَّل المهمة بعد</h2><p>'+(reached?'تأكّد النظام من '+n(pct)+'٪ من كلمات المقطع صحيحة، والمطلوب '+n(PASS)+'٪ على الأقل. ':'لم يصل التسميع إلى نهاية المقطع (بلغ '+n(Math.round(cov*100))+'٪ منه). ')+'أعيدي التسميع حتى تُحتسب المهمة.'+(unvN?' '+n(unvN)+' كلمة لم يتأكد سماعها وهي ظاهرة في تقرير التسميع.':'')+(mist.length?' أُضيفت المواضع الخاطئة المؤكدة إلى قائمة التثبيت.':'')+'</p>';
+    if(partial)msg='<h2>لم تُسجَّل المهمة بعد</h2><p>'+(reached?'تأكّد النظام من '+n(pct)+'٪ من كلمات المقطع صحيحة، والمطلوب '+n(PASS)+'٪ على الأقل. ':'لم يصل التسميع إلى نهاية المقطع (بلغ '+n(Math.round(cov*100))+'٪ منه). ')+'أعد التسميع حتى تُحتسب المهمة.'+(unvN?' '+n(unvN)+' كلمة لم يتأكد سماعها وهي ظاهرة في تقرير التسميع.':'')+(mist.length?' أُضيفت المواضع الخاطئة المؤكدة إلى قائمة التثبيت.':'')+'</p>';
     else msg='<h2>سُجّل إنجازك في الخطة ✓</h2><p>وصلتِ إلى نهاية المقطع وتأكّد النظام من '+n(pct)+'٪ من كلماته صحيحة'+(unvN?'. '+n(unvN)+' كلمة لم يتأكد سماعها ولم تُحسب صحيحة، وهي ظاهرة في تقرير التسميع للمراجعة':'')+(mist.length?(unvN?'، و':' · ')+n(mist.length)+' موضعًا خاطئًا مؤكدًا سيدخل التثبيت':'')+'. هذه نسبة ما أمكن التأكد منه آليًا، وليست قياسًا مستقلًا لدقة تلاوتك، وقد تخطئ القراءة الآلية.'+(res.next?' موعد المراجعة القادمة: <b>'+fmtDate(res.next)+'</b>.':'')+'</p>';
     card.innerHTML=msg+'<a class="btn" style="text-decoration:none" href="#/plan">العودة إلى خطتي</a>';
     const v=document.getElementById("app");if(v)v.appendChild(card);
@@ -744,7 +744,7 @@ function pgMethods(){
   h+='<div class="card"><h3>٢. المراجعة المتباعدة التكيفية</h3><p><b>آلية العمل:</b> كل مقطع محفوظ له موعد مراجعة خاص به. إذا سمّعتَه بإتقان تباعد الموعد (١، ٢، ٤، ٧، ١٤، ٣٠ ثم ٦٠ ثم ٩٠ يومًا)، وإذا أخطأتَ قصر الموعد وعاد المقطع أسرع.</p><p><b>المميزات:</b> تكرار المراجعة يتناسب مع إتقانك لكل مقطع، فلا يأخذ المتقن وقتًا يحتاجه الضعيف.</p><p><b>يناسب:</b> من يحفظ بكميات كبيرة ويريد توفير وقت المراجعة. والمبدأ العام (المراجعة على فترات متباعدة تثبّت المحفوظ) معروف في علم التعلّم باسم التكرار المتباعد، وليس خاصًّا بالقرآن.</p>'+srcLinks(["spaced","leitner","halaqa"])+'</div>';
   h+='<div class="card"><h3>٣. المراجعة التراكمية مع يوم مراجعة أسبوعي</h3><p><b>آلية العمل:</b> يراجع الحافظ كل يوم ما حفظه من السورة الحالية من أولها (بحدّ أقصى عشر صفحات)، ويُخصَّص يوم في الأسبوع للمراجعة فقط بلا حفظ جديد، وتُصفَّى فيه المراجعات المتراكمة.</p><p><b>المميزات:</b> تربط المقاطع المحفوظة ببعضها فتتماسك السورة، ويوم الراحة من الجديد يمنع تراكم المراجعة.</p><p><b>يناسب:</b> كبار السن، ومن يشكو من كثرة النسيان، ومن يحفظ السور الطوال.</p>'+srcLinks(["hefz","halaqa"])+'</div>';
   h+='<h2 style="margin:18px 4px 8px">طرق الحفظ (لوضع «احفظ معي»)</h2>';
-  h+='<div class="card"><h3>الحفظ التسلسلي</h3><p>تحفظ الآية الأولى بتكرارها حتى تثبت، ثم تسمّعها، ثم الثانية كذلك، ثم تسمّع الآيتين معًا ثلاث مرات على الأقل، وهكذا حتى نهاية الورد، ثم تقرئينه من المصحف خمس مرات وتسمّعينه خمسًا. يربط الآيات ببعضها، ويراه المصدر من أفضل الطرق.</p>'+srcLinks(["hefz"])+'</div>';
+  h+='<div class="card"><h3>الحفظ التسلسلي</h3><p>تحفظ الآية الأولى بتكرارها حتى تثبت، ثم تسمّعها، ثم الثانية كذلك، ثم تسمّع الآيتين معًا ثلاث مرات على الأقل، وهكذا حتى نهاية الورد، ثم تقرؤه من المصحف خمس مرات وتسمّعه خمسًا. يربط الآيات ببعضها، ويراه المصدر من أفضل الطرق.</p>'+srcLinks(["hefz"])+'</div>';
   h+='<div class="card"><h3>الحفظ التجميعي</h3><p>تحفظ كل آية وحدها دون ربط، ثم بعد الانتهاء تقرأ الورد من المصحف وتسمّعه. أسرع وأوفر للوقت، لكنه أضعف لأن آية قد تسقط دون أن تنتبهي، ولا يُنصح به للمبتدئ.</p>'+srcLinks(["hefz"])+'</div>';
   h+='<div class="card"><h3>الحفظ المقسَّم</h3><p>تحدد عدة آيات متقاربة المعنى وتقرأ تفسيرها المختصر، ثم تكررها وتسمّعها، وفي اليوم التالي تراجع من أول السورة قبل الجديد. يناسب كبار السن ومن يشكو كثرة النسيان.</p>'+srcLinks(["hefz"])+'</div>';
   h+='<div class="card"><h3>الحفظ التقليدي</h3><p>تكرار الورد اليومي كاملًا عشرين مرة تقريبًا، ثم قراءته من المصحف خمسًا وتسميعه خمسًا. يناسب الصغار سريعي الحفظ ويحتاج تركيزًا شديدًا.</p>'+srcLinks(["hefz"])+'</div>';
@@ -885,7 +885,7 @@ function pgSettings(){
   let h='<h1>إعدادات الخطة</h1>';
   h+='<div class="card"><div class="row sp"><div><b>الحالة: '+(p.st==="paused"?"متوقفة مؤقتًا":"فعّالة")+'</b><div class="pl-note">بدأت في '+fmtDate(p.created)+'</div></div>'+(p.st==="paused"?'<button class="btn gold" id="stRes">استئناف</button>':'<button class="btn soft" id="stPause">إيقاف مؤقت</button>')+'</div><p class="pl-note" style="margin:8px 0 0">الإيقاف لا يفقد تقدّمك، وعند الاستئناف تُؤجَّل مواعيد المراجعة بمقدار مدة التوقف.</p></div>';
   h+='<div class="card"><h2>الخطة الحالية</h2><p style="margin:0 0 6px">المقدار: <b>'+esc(amountLabel(c))+'</b></p><p style="margin:0 0 6px">أيام الحفظ: <b>'+c.days.map(d=>WD_NAMES[d]).join("، ")+'</b></p><p style="margin:0 0 6px">النموذج: <b>'+MODELS[c.model].n+'</b></p><p style="margin:0 0 6px">الوقت اليومي: <b>'+fmtMin(c.mins)+'</b> · المستوى: <b>'+LV[c.level].name+'</b></p><a class="btn" style="text-decoration:none" href="#/plan/edit">تعديل الخطة</a></div>';
-  h+='<div class="card"><h2>مراجعة اليوم فقط</h2><p class="muted" style="margin-top:0">إن كان اليوم مزدحمًا يمكنك تحويله إلى يوم مراجعة بلا حفظ جديد. يبقى الورد الجديد كما هو لليوم التالي.</p><button class="btn soft" id="stRevOnly">اجعلي اليوم مراجعة فقط</button></div>';
+  h+='<div class="card"><h2>مراجعة اليوم فقط</h2><p class="muted" style="margin-top:0">إن كان اليوم مزدحمًا يمكنك تحويله إلى يوم مراجعة بلا حفظ جديد. يبقى الورد الجديد كما هو لليوم التالي.</p><button class="btn soft" id="stRevOnly">اجعل اليوم مراجعة فقط</button></div>';
   h+='<div class="card"><h2>القارئ المفضّل للخطة</h2><select id="stRec">'+RECITERS.map(r=>'<option value="'+r[0]+'"'+(c.reciter===r[0]?" selected":"")+'>'+r[1]+'</option>').join("")+'</select></div>';
   h+='<div class="card"><h2>بدء خطة جديدة</h2><p class="muted" style="margin-top:0">يحذف الخطة الحالية وتقدّمها فقط. لا يمس خطة الحفظ السابقة ولا سجل التسميع.</p><button class="btn bad" id="stReset">حذف الخطة الحالية وتقدّمها</button></div>';
   view.innerHTML=shell("settings",h);
@@ -1005,7 +1005,7 @@ function render(){
 function finish(){
   pStop();
   const key=M.key,g0=M.g0,g1=M.g1;
-  view.innerHTML='<div class="card" style="border-color:var(--g5)"><h2>أتممتَ خطوات الحفظ ✓</h2><p>'+esc(labG(g0,g1))+'</p><p class="muted">الآن سمّع المقطع كاملًا ليُسجَّل إنجازك ويُحدَّد ما يحتاج إعادة.</p><div class="row"><button class="btn gold" id="fT">سمّع بالميكروفون</button><button class="btn soft" id="fR">أعيدي المقطع كاملًا</button>'+(key?'<a class="btn ghost" style="text-decoration:none" href="#/plan/task/'+encodeURIComponent(key)+'">العودة للمهمة</a>':'<a class="btn ghost" style="text-decoration:none" href="#/plan">الخطة</a>')+'</div></div>';
+  view.innerHTML='<div class="card" style="border-color:var(--g5)"><h2>أتممتَ خطوات الحفظ ✓</h2><p>'+esc(labG(g0,g1))+'</p><p class="muted">الآن سمّع المقطع كاملًا ليُسجَّل إنجازك ويُحدَّد ما يحتاج إعادة.</p><div class="row"><button class="btn gold" id="fT">سمّع بالميكروفون</button><button class="btn soft" id="fR">أعد المقطع كاملًا</button>'+(key?'<a class="btn ghost" style="text-decoration:none" href="#/plan/task/'+encodeURIComponent(key)+'">العودة للمهمة</a>':'<a class="btn ghost" style="text-decoration:none" href="#/plan">الخطة</a>')+'</div></div>';
   $("#fR").onclick=()=>start(g0,g1,key,M.method,M.reciter);
   $("#fT").onclick=()=>{
     const p=P.PL();
