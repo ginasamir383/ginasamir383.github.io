@@ -1,8 +1,8 @@
 /* ===== المساجد القريبة مني — بيانات OpenStreetMap عبر Overpass، خريطة Leaflet ===== */
 (function(){
 "use strict";
-/* خوادم Overpass العالمية، تُجرّب تباعًا لا سباقًا حتى لا تتزاحم الطلبات على الشبكات الضعيفة */
-var OVP_GLOBAL=["https://maps.vk.com/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass-api.de/api/interpreter"];
+/* خوادم Overpass العالمية: تُجرّب معًا ويُؤخذ أول ردّ صحيح فيه بيانات، فلا يعطّل خادمٌ متعطّل البحث. مهلة كل خادم قصيرة، ثم محاولة ثانية بنطاق أقرب لأن الخوادم ترفض النطاقات الكبيرة في المدن المزدحمة */
+var OVP_GLOBAL=["https://maps.vk.com/osm/tools/overpass/api/interpreter","https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter"];
 /* خوادم إقليمية يومية التحديث: تُجرّب أولًا عندما يقع مركز المنطقة داخل تغطيتها */
 var OVP_REGIONAL=[{s:-35,n:37.5,w:-18,e:34.5,url:"https://ovp.dresel.systems/api-af/interpreter"},{s:5,n:78,w:34.5,e:180,url:"https://ovp.dresel.systems/api-as/interpreter"}];
 /* نطاق لقطة مصر المحفوظة مع الموقع (شبكة أمان عند تعذّر كل الخوادم) */
@@ -36,7 +36,7 @@ function ovpQuery(lat,lng,rKm){
  return "[out:json][timeout:25];nwr(around:"+(rKm*1000)+","+lat+","+lng+")[amenity=place_of_worship][religion=muslim];out tags center;";
 }
 async function ovpFetch(lat,lng,rKm){
- var g=gridOf(lat,lng),need=rKm+4,key=g[0]+","+g[1];
+ var g=gridOf(lat,lng),need=rKm+0.5,key=g[0]+","+g[1];
  var cached=cacheGet(key);
  if(cached&&cached.cov>=need)return {els:cached.els,fromCache:true};
  var q=ovpQuery(g[0],g[1],need);
@@ -47,7 +47,7 @@ async function ovpFetch(lat,lng,rKm){
   var j=await ovpLive(g[0],g[1],q);
   var els=(j.elements||[]).map(normEl).filter(Boolean);
   cacheSet(key,{cov:need,els:els},els.length?0:600000);
-  return {els:els,fromCache:false};
+  return {els:els,fromCache:false,narrow:j.__narrow||0};
  }catch(e){
   /* كل الخوادم تعذّرت: اللقطة المحفوظة مسبقًا تغطي مصر كشبكة أمان */
   if(lat>=EG_BOX.s&&lat<=EG_BOX.n&&lng>=EG_BOX.w&&lng<=EG_BOX.e){
@@ -63,21 +63,41 @@ function ovpEndpoints(lat,lng){
  OVP_REGIONAL.forEach(function(r){if(lat>=r.s&&lat<=r.n&&lng>=r.w&&lng<=r.e)list.unshift(r.url);});
  return list;
 }
-function ovpTry(url,q){
+function ovpTry(url,q,ms){
  return new Promise(function(resolve,reject){
   var ctl=new AbortController();
-  var to=setTimeout(function(){ctl.abort();},25000);
+  var to=setTimeout(function(){ctl.abort();},ms||8000);
   fetch(url,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ctl.signal})
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
   .then(function(jj){clearTimeout(to);if(!jj||!jj.elements)throw new Error("bad");var ts=jj.osm3s&&jj.osm3s.timestamp_osm_base,ok=typeof ts==="string"&&/^20\d\d-\d\d-\d\dT\d\d:\d\d/.test(ts),dt=ok?Date.parse(ts):NaN;if(!ok||!(dt>0)||Math.abs(Date.now()-dt)>7*864e5)throw new Error("stale");resolve(jj);})
   .catch(function(e){clearTimeout(to);reject(e);});
  });
 }
+function ovpRace(eps,q,ms){
+ return new Promise(function(resolve,reject){
+  var left=eps.length,settled=false,err=null,empty=null;
+  if(!left)return reject(new Error("no endpoints"));
+  eps.forEach(function(u){
+   ovpTry(u,q,ms).then(function(j){
+    if(settled)return;
+    if(j&&j.elements&&j.elements.length){settled=true;resolve(j);return;}
+    /* ردّ فارغ لا يُعتمد إلا إذا فرغت كل الخوادم: قد يكون خادمًا ناقص البيانات */
+    empty=j;left--;if(left<=0&&!settled){settled=true;if(empty)resolve(empty);else reject(err||new Error("overpass"));}
+   }).catch(function(e){
+    err=e;left--;if(left<=0&&!settled){settled=true;if(empty)resolve(empty);else reject(err||new Error("overpass"));}
+   });
+  });
+ });
+}
 async function ovpLive(gLat,gLng,q){
- var eps=ovpEndpoints(gLat,gLng),err=null;
- for(var i=0;i<eps.length;i++){
-  try{return await ovpTry(eps[i],q);}catch(e){err=e;}
- }
+ var eps=ovpEndpoints(gLat,gLng),err=null,narrow=null;
+ var wide=ovpRace(eps,q,12000);
+ /* في المدن المزدحمة ترفض الخوادم النطاق الواسع: نبدأ محاولة بنطاق ٤ كم بعد ٦ ثوانٍ بدل الانتظار حتى نهاية المهلة */
+ var timer=setTimeout(function(){narrow=ovpRace(eps,ovpQuery(gLat,gLng,4),12000);narrow.then(function(j){if(j)j.__narrow=4;}).catch(function(){});},6000);
+ try{var jw=await wide;clearTimeout(timer);return jw;}catch(e){err=e;}
+ clearTimeout(timer);
+ if(!narrow){narrow=ovpRace(eps,ovpQuery(gLat,gLng,4),12000);narrow.then(function(j){if(j)j.__narrow=4;}).catch(function(){});}
+ try{var j=await narrow;if(j)j.__narrow=4;return j;}catch(e2){err=e2;}
  throw err||new Error("overpass");
 }
 /* بلاطات مساجد العالم: ملفات ثابتة 1°×1° داخل الموقع، يُحمَّل منها ما يغطي النطاق فقط */
@@ -191,7 +211,8 @@ async function loadMosques(){
    .filter(function(el){return el.d<=MQ.radius+0.05;})
    .sort(function(a,b){return a.d-b.d;});
   if(out.tiles)MQ.note="بيانات OpenStreetMap المحفوظة مسبقًا ("+out.date+")، ويجري تحديثها من الخوادم الحية في الخلفية.";
-  if(out.snapshot)MQ.note="تعذّر الوصول لخوادم الخرائط الآن — تُعرض بيانات OpenStreetMap المحفوظة مسبقًا لمصر (آخر تحديث ٣٠ نوفمبر ٢٠٢٦)، وقد لا تشمل كل المساجد.";
+  if(out.narrow&&!out.tiles)MQ.note="المنطقة مزدحمة ببيانات كثيرة، فعُرِضت المساجد ضمن نطاق "+n(out.narrow)+" كم. وسّع النطاق أو أعد المحاولة لاحقًا.";
+  if(out.snapshot)MQ.note="بيانات محفوظة: تعذّر الوصول لخوادم الخرائط الآن، وتُعرض بيانات OpenStreetMap المحفوظة مسبقًا لمصر (آخر تحديث ٣٠ نوفمبر ٢٠٢٦). قد لا تشمل كل المساجد، والمسافات محسوبة من موقعك الحالي.";
   MQ.err=MQ.list.length?"":(out.tiles?"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.":out.snapshot?"لا توجد مساجد في البيانات المحفوظة مسبقًا ضمن هذا النطاق. جرّب نطاقًا أوسع، أو أعد المحاولة لاحقًا.":"لا توجد مساجد موثقة في OpenStreetMap ضمن هذا النطاق. جرّب نطاقًا أوسع.");
  }catch(e){
   var g2=gridOf(MQ.lat,MQ.lng),st=cacheGet(g2[0]+","+g2[1],true);
@@ -203,6 +224,8 @@ async function loadMosques(){
    MQ.note=MQ.list.length?"تعذّر التحديث الآن — تُعرض نتائج سابقة محفوظة على جهازك.":"";
   }else{
    MQ.list=[];MQ.err="تعذّر جلب بيانات المساجد الآن (ضغط على خوادم الخرائط أو ضعف اتصال). أعد المحاولة بعد قليل.";MQ.note="";
+   /* محاولة تلقائية واحدة بعد ثلاث ثوانٍ: خوادم الخرائط كثيرًا ما تتعافى فورًا */
+   if(!MQ.autoTried){MQ.autoTried=true;setTimeout(function(){if(location.hash.indexOf("#/mosques")===0)loadMosques();},3000);}
   }
  }
  MQ.loading=false;render();
