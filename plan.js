@@ -459,7 +459,7 @@ function pgTask(key){
   const t=f.t,done=f.done,lv=LV[c.level],rn=REVIEW_NAMES[t.type];
   const R0=t.r[0],f0=fromGi(R0[0]),f1=fromGi(R0[1]);
   let how="";
-  if(t.type==="new")how='<ol style="margin:0;padding-inline-start:20px"><li>استمع إلى المقطع من القارئ المحدّد نحو <b>'+n(lv.listen)+'</b> مرات متابِعةً النص.</li><li>اتّبعي طريقة الحفظ التي اخترتها ('+METHODS_MEM[c.method]+') بالضغط على «احفظ معي».</li><li>قراءة المقطع من المصحف ثم تسميعه غيبًا.</li><li>سمّعيه بالميكروفون ليُسجَّل إنجازك وتُحدَّد المواضع التي تحتاج إعادة.</li></ol>';
+  if(t.type==="new")how='<ol style="margin:0;padding-inline-start:20px"><li>استمع إلى المقطع من القارئ المحدّد نحو <b>'+n(lv.listen)+'</b> مرات متابِعةً النص.</li><li>اتّبعي طريقة الحفظ التي اخترتها ('+METHODS_MEM[c.method]+') بالضغط على «احفظ معي».</li><li>قراءة المقطع من المصحف ثم تسميعه غيبًا.</li><li>سمّعه بالميكروفون ليُسجَّل إنجازك وتُحدَّد المواضع التي تحتاج إعادة.</li></ol>';
   else if(t.type==="new2")how='<p style="margin:0">سمّع ما حفظتَه اليوم قبل النوم من غير نظر، فهذه مراجعة اليوم نفسه التي تثبّت الحفظ.</p>';
   else if(t.type==="weak")how='<p style="margin:0">هذه الآيات تكرّر فيها الخطأ في تسميعاتك الأخيرة. استمع إليها ٣ مرات ثم سمّعها. ستخرج من القائمة بعد ٣ مراجعات صحيحة متتالية.</p>';
   else how='<p style="margin:0">اقرأ المقطع من حفظك دون نظر، ثم سمّعه ليُسجَّل إنجازك. الأخطاء تقصّر موعد المراجعة القادمة، والإتقان يطيله.</p>';
@@ -564,7 +564,7 @@ window.planOffer=function(entry,T){
   setTimeout(()=>{
     const card=document.createElement("div");card.className="card";card.style.borderColor="var(--g5)";card.id="plOffer";
     let h='<h2>احتساب هذا التسميع في خطتك؟</h2><p class="muted" style="margin-top:-4px">تُحتسب الآيات التي اكتملت فعلًا فقط، ولا يتغير شيء في الخطة قبل موافقتك.</p>';
-    if(plan.length||legRuns.length){h+='<div class="pl-task"><span class="pl-lv near">مراجعة</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(revRuns.concat(legRuns).sort((a,b)=>a[0]-b[0]).map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">محفوظ عندك'+(legRuns.length?' (ومنه ما في خطة الحفظ السابقة)':' في خطتك')+'، فيُحتسب مراجعةً ويُحدَّد موعد مراجعته القادم.'+(partN?' ما لم تسمّعيه من وحدة المراجعة يبقى بموعده كما هو ولا يُحتسب.':'')+'</div><button class="btn gold" id="plOfRev">احتسبيها في المراجعة</button></div>';}
+    if(plan.length||legRuns.length){h+='<div class="pl-task"><span class="pl-lv near">مراجعة</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(revRuns.concat(legRuns).sort((a,b)=>a[0]-b[0]).map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">محفوظ عندك'+(legRuns.length?' (ومنه ما في خطة الحفظ السابقة)':' في خطتك')+'، فيُحتسب مراجعةً ويُحدَّد موعد مراجعته القادم.'+(partN?' ما لم تسمّعه من وحدة المراجعة يبقى بموعده كما هو ولا يُحتسب.':'')+'</div><button class="btn gold" id="plOfRev">احتسبيها في المراجعة</button></div>';}
     if(newRuns.length){h+='<div class="pl-task" style="margin-top:8px"><span class="pl-lv new">ليست في وحداتك</span><div style="margin-top:6px;font-weight:700;color:var(--g8)">'+esc(newRuns.map(r=>labG(r[0],r[1])).join(" · "))+'</div><div class="pl-note">لا توجد في وحدات خطتك. اختر: حفظ جديد، أو محفوظة من قبل فتدخل المراجعة.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn gold" id="plOfNew">حفظ جديد: أضفها للحفظ</button><button class="btn soft" id="plOfOld">محفوظة من قبل: أضفها للمراجعة</button></div></div>';}
     const notes=[];
     if(exclG.size)notes.push('ما كان منها قبل نقطة بداية خطتك (مستثنى) لا يتغير إلا باختيارك أحد الزرّين.');
