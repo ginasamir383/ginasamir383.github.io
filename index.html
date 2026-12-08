@@ -347,7 +347,7 @@ body.mq-on #fwFab,body.mq-on #fwFabLbl{display:none}
  </div>
  <p class="adl-note"><span>لأجهزة أندرويد · ملف APK · ٧٫٣ ميجابايت · قد يظهر تحذير أمان أثناء التثبيت لأنه خارج Google Play.</span><button class="adl-hide" type="button" id="adlX">إخفاء</button></p>
 </div>
-<script>(function(){var b=document.getElementById("adl");if(!b)return;try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){b.parentNode.removeChild(b);var gl=document.querySelector(".gate-dl");gl&&gl.parentNode.removeChild(gl);return;}}catch(e){}var off=false;try{off=localStorage.getItem("wird.adl")==="off";}catch(e){}if(off){b.parentNode.removeChild(b);return;}var x=document.getElementById("adlX");x&&(x.onclick=function(){try{localStorage.setItem("wird.adl","off");}catch(e){}b.parentNode.removeChild(b);});})();</script>
+<script>(function(){var b=document.getElementById("adl");if(!b)return;try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){b.parentNode.removeChild(b);var gl=document.querySelector(".gate-dl");gl&&gl.parentNode.removeChild(gl);return;}}catch(e){}try{localStorage.removeItem("wird.adl");}catch(e){}var off=false;try{off=sessionStorage.getItem("wird.adl")==="off";}catch(e){}if(off){b.parentNode.removeChild(b);return;}var x=document.getElementById("adlX");x&&(x.onclick=function(){try{sessionStorage.setItem("wird.adl","off");}catch(e){}b.parentNode.removeChild(b);});})();</script>
 <div id="app"></div>
 <div id="mini"></div>
 <nav id="nav">
