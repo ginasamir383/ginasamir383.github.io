@@ -171,6 +171,8 @@ body.mq-on #fwFab,body.mq-on #fwFabLbl{display:none}
 .qib .nd:before{content:"";position:absolute;top:8px;left:50%;margin-left:-9px;border:9px solid transparent;border-bottom:70px solid var(--gold);border-top:0}
 .qib .nn{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute)}
 .qib .nsun{position:absolute;top:1px;left:50%;transform:translateX(-50%);font-size:15px;line-height:1}
+.qib .nd{opacity:.45}
+.qib.qib-live .nd{opacity:1}
 .cnt{font-size:64px;font-weight:700;color:var(--g8);text-align:center;font-variant-numeric:tabular-nums}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:11px;color:var(--mute)}
 .heat i{display:block;aspect-ratio:1;border-radius:6px;background:var(--g1)}
@@ -1879,7 +1881,7 @@ let tsTimer;
 function pgMore(){
   const L=curLoc(),qb=Math.round(qibla(L.lat,L.lng));
   view.innerHTML='<h1>المزيد</h1>'
-  +'<div class="card"><h2>اتجاه القبلة</h2><p class="muted" style="margin-top:-6px">من '+esc(L.name)+': <b>'+n(qb)+'°</b> من الشمال باتجاه عقارب الساعة.</p><div class="qib"><span class="nn" id="qnl">شمال</span><span class="nsun" id="qsn" style="display:none">☀️</span><div class="nd" id="qn" style="transform:rotate('+qb+'deg)"></div></div><div class="row" style="justify-content:center;gap:6px"><button class="btn soft sm" id="qc">تشغيل البوصلة (للهاتف)</button><button class="btn soft sm" id="qs">☀️ بالشمس</button></div><p class="muted" id="qm" style="text-align:center"></p></div>'
+  +'<div class="card"><h2>اتجاه القبلة</h2><p class="muted" style="margin-top:-6px">من '+esc(L.name)+': <b>'+n(qb)+'°</b> من الشمال باتجاه عقارب الساعة.</p><div class="qib" id="qib"><span class="nn" id="qnl">شمال</span><span class="nsun" id="qsn" style="display:none">☀️</span><div class="nd" id="qn" style="transform:rotate('+qb+'deg)"></div></div><div class="row" style="justify-content:center;gap:6px"><button class="btn soft sm" id="qc" aria-pressed="false">فعّل البوصلة</button><button class="btn soft sm" id="qs">☀️ بالشمس</button></div><p class="muted" id="qm" style="text-align:center">اضغط «فعّل البوصلة» واسمح للموقع باستخدام مستشعر الاتجاه، ثم وجّه أعلى الهاتف نحو السهم الذهبي.</p></div>'
   +'<div class="card"><h2>المسبحة</h2><div class="cnt" id="tc">'+n(ST.tasbih.count)+'</div><div class="row" style="justify-content:center"><button class="btn" style="min-width:150px;min-height:56px;font-size:20px" id="tp">سبّح</button><button class="btn ghost" id="tr0">تصفير</button></div><p class="muted" style="text-align:center">الإجمالي: '+n(ST.tasbih.total)+'</p></div>'
   +'<div class="card"><h2>المساجد القريبة</h2><p class="muted" style="margin-top:-6px">أقرب المساجد إليك بالمسافة الفعلية، على خريطة تفاعلية، مع تفاصيلها الموثقة والطريق إليها.</p><div class="row"><a class="btn soft sm" href="#/mosques" style="text-decoration:none">افتح المساجد</a></div></div>'
   +'<div class="card"><h2>التسميع</h2><p class="muted" style="margin-top:-6px">سمّع وِردك بصوتك: متابعة فورية كلمة كلمة مقابل النص العثماني، مع تقرير بمواضع الخلل وصوت القارئ النموذجي لكل كلمة.</p><div class="row"><a class="btn soft sm" href="#/tasmee3" style="text-decoration:none">افتح التسميع</a></div></div>'+'<div class="card"><h2>دروس التجويد</h2><p class="muted" style="margin-top:-6px">أحكام التلاوة باختصار، بأمثلة ملوّنة بنفس ألوان المصحف.</p><div class="row"><a class="btn soft sm" href="#/tajwid" style="text-decoration:none">افتح الدروس</a></div></div>'
@@ -1909,40 +1911,57 @@ function pgMore(){
     if(qm)qm.textContent="وضع الشمس ☀️ وجّه أعلى الجهاز نحو الشمس تمامًا، وعندها يشير السهم الذهبي إلى القبلة.";
     return true;
   };
+  const qibLive=on=>{const d=document.getElementById("qib");if(d)d.classList.toggle("qib-live",!!on);};
+  const qibMsg=t=>{const qm=$("#qm");if(qm)qm.textContent=t;};
+  const qibIdle=()=>{qibLive(false);const qc=$("#qc");if(qc){qc.textContent="فعّل البوصلة";qc.setAttribute("aria-pressed","false");}};
+  const QIB_IDLE="اضغط «فعّل البوصلة» واسمح للموقع باستخدام مستشعر الاتجاه، ثم وجّه أعلى الهاتف نحو السهم الذهبي.";
+  const QIB_DENIED="لم يُسمح للموقع باستخدام مستشعر الاتجاه، فالبوصلة متوقفة ولا يوجد اتجاه حي. إن كنت تفتح الصفحة داخل متصفح تطبيق آخر (واتساب أو غيره) فافتحها في Safari ثم اضغط «فعّل البوصلة» مرة أخرى. وإن كنت رفضت الإذن من قبل في Safari فامسح بيانات الموقع من إعدادات Safari ثم أعد المحاولة.";
+  const QIB_NONE="هذا المتصفح أو هذا الجهاز لا يمنح الموقع مستشعر الاتجاه، فلا توجد بوصلة حية هنا. استخدم الزاوية المكتوبة أعلاه مع أي بوصلة، أو وضع الشمس ☀️.";
+  const qibStart=()=>{
+    qibStop();
+    const nl=$("#qnl"),sn=$("#qsn"),nd=$("#qn");
+    if(nl)nl.style.display="";if(sn)sn.style.display="none";if(nd)nd.style.transform="rotate("+qb+"deg)";
+    qibLive(false);
+    const qc=$("#qc");if(qc){qc.textContent="إيقاف البوصلة";qc.setAttribute("aria-pressed","true");}
+    qibMsg("تم السماح. جارٍ قراءة مستشعر الاتجاه…");
+    let abs=false,cur=qb,ev=0,evHd=0,mn=null,mx=null,got=false;
+    const sess={timers:[]};qibSess=sess;
+    const scr=()=>{try{if(screen.orientation&&typeof screen.orientation.angle==="number")return screen.orientation.angle;if(typeof window.orientation==="number")return window.orientation;}catch(e){}return 0;};
+    const head=e=>{
+      if(e.webkitCompassHeading!=null)return e.webkitCompassHeading;
+      if(e.alpha==null)return null;
+      return ((360-e.alpha+scr())%360+360)%360;
+    };
+    const show=hd=>{
+      if(hd==null)return;
+      if(!got){got=true;qibLive(true);qibMsg("البوصلة تعمل الآن: وجّه أعلى الهاتف نحو السهم الذهبي، فهذا اتجاه القبلة.");}
+      evHd++;if(mn==null){mn=mx=hd;}else{mn=Math.min(mn,hd);mx=Math.max(mx,hd);}
+      const t=qb-hd,d=((t-cur)%360+540)%360-180;
+      cur+=d*0.35;
+      const nd2=$("#qn");if(nd2)nd2.style.transform="rotate("+cur+"deg)";
+    };
+    const hAbs=e=>{ev++;const hd=head(e);if(hd==null)return;abs=true;show(hd);};
+    const hRel=e=>{ev++;if(!abs)show(head(e));};
+    window.addEventListener("deviceorientationabsolute",hAbs,true);
+    window.addEventListener("deviceorientation",hRel,true);
+    sess.hAbs=hAbs;sess.hRel=hRel;
+    sess.timers.push(setTimeout(()=>{if(ev===0){qibStop();qibIdle();qibMsg("المتصفح لم يرسل أي بيانات من مستشعر الاتجاه. افتح الموقع في Safari أو Chrome مباشرة وليس من داخل تطبيق آخر، أو استخدم وضع الشمس ☀️");}},4000));
+    sess.timers.push(setTimeout(()=>{if(ev>0&&evHd===0){qibStop();qibIdle();qibMsg("الجهاز يرسل حركة بلا اتجاه بوصلة، أي أن حساس الاتجاه غير متاح للمتصفح. استخدم وضع الشمس ☀️ أو الزاوية المكتوبة أعلاه مع أي تطبيق بوصلة.");}},7000));
+    sess.timers.push(setTimeout(()=>{if(evHd>25&&mn!=null&&(mx-mn)<3){qibMsg("حساس البوصلة ثابت ولا يدور مع الجهاز. جرّب معايرته بتحريك الهاتف في الهواء على شكل رقم ٨، فإن لم يضبط فاستخدم وضع الشمس ☀️");}},15000));
+  };
   $("#qs").onclick=()=>{
     qibStop();
-    if(sunDial()){const tk=setInterval(()=>{if(!document.getElementById("qn")){qibStop();return;}sunDial();},30000);qibSess={timers:[],sunTick:tk};}
+    const qc=$("#qc");if(qc){qc.textContent="فعّل البوصلة";qc.setAttribute("aria-pressed","false");}
+    if(sunDial()){qibLive(true);const tk=setInterval(()=>{if(!document.getElementById("qn")){qibStop();return;}sunDial();},30000);qibSess={timers:[],sunTick:tk};}
   };
-  $("#qc").onclick=async()=>{
-    const start=()=>{
-      qibStop();
-      const nl=$("#qnl"),sn=$("#qsn"),nd=$("#qn");if(nl)nl.style.display="";if(sn)sn.style.display="none";if(nd)nd.style.transform="rotate("+qb+"deg)";
-      let abs=false,cur=qb,ev=0,evHd=0,mn=null,mx=null;
-      const sess={timers:[]};qibSess=sess;
-      const scr=()=>{try{if(screen.orientation&&typeof screen.orientation.angle==="number")return screen.orientation.angle;if(typeof window.orientation==="number")return window.orientation;}catch(e){}return 0;};
-      const head=e=>{
-        if(e.webkitCompassHeading!=null)return e.webkitCompassHeading;
-        if(e.alpha==null)return null;
-        return ((360-e.alpha+scr())%360+360)%360;
-      };
-      const show=hd=>{
-        if(hd==null)return;
-        evHd++;if(mn==null){mn=mx=hd;}else{mn=Math.min(mn,hd);mx=Math.max(mx,hd);}
-        const t=qb-hd,d=((t-cur)%360+540)%360-180;
-        cur+=d*0.35;
-        const nd2=$("#qn");if(nd2)nd2.style.transform="rotate("+cur+"deg)";
-        const qm=$("#qm");if(qm)qm.textContent="وجّه أعلى الهاتف نحو السهم الذهبي: هذا اتجاه القبلة.";
-      };
-      const hAbs=e=>{ev++;const hd=head(e);if(hd==null)return;abs=true;show(hd);};
-      const hRel=e=>{ev++;if(!abs)show(head(e));};
-      window.addEventListener("deviceorientationabsolute",hAbs,true);
-      window.addEventListener("deviceorientation",hRel,true);
-      sess.hAbs=hAbs;sess.hRel=hRel;
-      sess.timers.push(setTimeout(()=>{if(ev===0){const qm=$("#qm");if(qm)qm.textContent="هذا المتصفح لا يعطي بيانات حساس الاتجاه. افتح الموقع من Safari أو Chrome مباشرة وليس من رابط داخل واتساب، أو استخدم وضع الشمس ☀️";}},4000));
-      sess.timers.push(setTimeout(()=>{if(ev>0&&evHd===0){const qm=$("#qm");if(qm)qm.textContent="الجهاز يرسل حركة بلا اتجاه بوصلة، أي أن الحساس غير متاح للمتصفح. استخدم وضع الشمس ☀️ أو الزاوية المكتوبة أعلاه مع أي تطبيق بوصلة.";}},7000));
-      sess.timers.push(setTimeout(()=>{if(evHd>25&&mn!=null&&(mx-mn)<3){const qm=$("#qm");if(qm)qm.textContent="حساس البوصلة ثابت ولا يدور مع الجهاز. جرّب معايرته بتحريكه في الهواء على شكل رقم ٨، فإن لم يضبط فاستخدم وضع الشمس ☀️";}},15000));
-    };
-    try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){$("#qm").textContent="لم يُسمح باستخدام البوصلة.";return;}}start();$("#qm").textContent="تم تشغيل البوصلة. إن لم يكن الاتجاه مضبوطًا فحرّك هاتفك في الهواء على شكل رقم ٨ لمعايرة حساس البوصلة.";}catch(e){$("#qm").textContent="البوصلة غير متاحة على هذا الجهاز. استخدم الزاوية المذكورة أو وضع الشمس ☀️.";}
+  $("#qc").onclick=()=>{
+    if(qibSess){qibStop();qibIdle();const nd0=$("#qn");if(nd0)nd0.style.transform="rotate("+qb+"deg)";qibMsg(QIB_IDLE);return;}
+    if(typeof DeviceOrientationEvent==="undefined"){qibIdle();qibMsg(QIB_NONE);return;}
+    if(typeof DeviceOrientationEvent.requestPermission!=="function"){qibStart();return;}
+    qibMsg("جارٍ طلب إذن مستشعر الاتجاه من المتصفح…");
+    let pr;
+    try{pr=DeviceOrientationEvent.requestPermission();}catch(e){qibIdle();qibMsg(QIB_DENIED);return;}
+    Promise.resolve(pr).then(r=>{if(r==="granted"){qibStart();}else{qibIdle();qibMsg(QIB_DENIED);}}).catch(()=>{qibIdle();qibMsg(QIB_DENIED);});
   };
 }
 /* ===== الأذكار ===== */
