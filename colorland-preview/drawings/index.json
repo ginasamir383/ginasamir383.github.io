@@ -1,0 +1,218 @@
+[
+ {
+  "id": "cat",
+  "cat": "animals",
+  "titleAr": "قطة لطيفة",
+  "titleEn": "Cute Cat",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 6
+ },
+ {
+  "id": "bird",
+  "cat": "birds",
+  "titleAr": "عصفور صغير",
+  "titleEn": "Little Bird",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 6
+ },
+ {
+  "id": "fish",
+  "cat": "sea",
+  "titleAr": "سمكة",
+  "titleEn": "Fish",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 7
+ },
+ {
+  "id": "dinosaur",
+  "cat": "dinosaurs",
+  "titleAr": "ديناصور",
+  "titleEn": "Dinosaur",
+  "difficulty": 2,
+  "ageMin": 4,
+  "ageMax": 8
+ },
+ {
+  "id": "unicorn",
+  "cat": "fantasy",
+  "titleAr": "حصان وحيد القرن",
+  "titleEn": "Unicorn",
+  "difficulty": 2,
+  "ageMin": 4,
+  "ageMax": 9
+ },
+ {
+  "id": "rocket",
+  "cat": "space",
+  "titleAr": "صاروخ",
+  "titleEn": "Rocket",
+  "difficulty": 2,
+  "ageMin": 4,
+  "ageMax": 9
+ },
+ {
+  "id": "tree",
+  "cat": "nature",
+  "titleAr": "شجرة",
+  "titleEn": "Tree",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 7
+ },
+ {
+  "id": "flower",
+  "cat": "flowers",
+  "titleAr": "زهرة",
+  "titleEn": "Flower",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 8
+ },
+ {
+  "id": "car",
+  "cat": "vehicles",
+  "titleAr": "سيارة",
+  "titleEn": "Car",
+  "difficulty": 2,
+  "ageMin": 3,
+  "ageMax": 8
+ },
+ {
+  "id": "icecream",
+  "cat": "food",
+  "titleAr": "آيس كريم",
+  "titleEn": "Ice Cream",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 7
+ },
+ {
+  "id": "house",
+  "cat": "buildings",
+  "titleAr": "بيت",
+  "titleEn": "House",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 8
+ },
+ {
+  "id": "mandala",
+  "cat": "mandala",
+  "titleAr": "ماندالا",
+  "titleEn": "Mandala",
+  "difficulty": 3,
+  "ageMin": 6,
+  "ageMax": 12
+ },
+ {
+  "id": "geometric",
+  "cat": "geometric",
+  "titleAr": "أشكال هندسية",
+  "titleEn": "Shapes",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 7
+ },
+ {
+  "id": "islamic",
+  "cat": "islamic",
+  "titleAr": "زخرفة إسلامية",
+  "titleEn": "Islamic Pattern",
+  "difficulty": 3,
+  "ageMin": 6,
+  "ageMax": 12
+ },
+ {
+  "id": "balloons",
+  "cat": "seasonal",
+  "titleAr": "بالونات عيد",
+  "titleEn": "Party Balloons",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 8
+ },
+ {
+  "id": "numbers",
+  "cat": "educational",
+  "titleAr": "أرقام وأشكال",
+  "titleEn": "Numbers & Shapes",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 6
+ },
+ {
+  "id": "owl",
+  "cat": "birds",
+  "titleAr": "بومة",
+  "titleEn": "Owl",
+  "difficulty": 2,
+  "ageMin": 4,
+  "ageMax": 9
+ },
+ {
+  "id": "turtle",
+  "cat": "sea",
+  "titleAr": "سلحفاة",
+  "titleEn": "Turtle",
+  "difficulty": 2,
+  "ageMin": 4,
+  "ageMax": 9
+ },
+ {
+  "id": "rainbow",
+  "cat": "nature",
+  "titleAr": "قوس قزح",
+  "titleEn": "Rainbow",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 7
+ },
+ {
+  "id": "plane",
+  "cat": "vehicles",
+  "titleAr": "طائرة",
+  "titleEn": "Airplane",
+  "difficulty": 2,
+  "ageMin": 4,
+  "ageMax": 9
+ },
+ {
+  "id": "castle",
+  "cat": "buildings",
+  "titleAr": "قلعة",
+  "titleEn": "Castle",
+  "difficulty": 2,
+  "ageMin": 4,
+  "ageMax": 9
+ },
+ {
+  "id": "cupcake",
+  "cat": "food",
+  "titleAr": "كب كيك",
+  "titleEn": "Cupcake",
+  "difficulty": 1,
+  "ageMin": 3,
+  "ageMax": 8
+ },
+ {
+  "id": "butterfly",
+  "cat": "nature",
+  "titleAr": "فراشة",
+  "titleEn": "Butterfly",
+  "difficulty": 2,
+  "ageMin": 4,
+  "ageMax": 9
+ },
+ {
+  "id": "elephant",
+  "cat": "animals",
+  "titleAr": "فيل",
+  "titleEn": "Elephant",
+  "difficulty": 2,
+  "ageMin": 4,
+  "ageMax": 9
+ }
+]

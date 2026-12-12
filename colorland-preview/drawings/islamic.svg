@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<g stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+
+<rect x="60" y="160" width="680" height="680" rx="24"/>
+<g transform="translate(400 500)">
+<rect x="-200" y="-200" width="400" height="400" transform="rotate(0)" fill="none" stroke-width="5"/><rect x="-200" y="-200" width="400" height="400" transform="rotate(22.5)" fill="none" stroke-width="5"/><rect x="-200" y="-200" width="400" height="400" transform="rotate(45)" fill="none" stroke-width="5"/><rect x="-200" y="-200" width="400" height="400" transform="rotate(67.5)" fill="none" stroke-width="5"/><rect x="-200" y="-200" width="400" height="400" transform="rotate(90)" fill="none" stroke-width="5"/><rect x="-200" y="-200" width="400" height="400" transform="rotate(112.5)" fill="none" stroke-width="5"/><rect x="-200" y="-200" width="400" height="400" transform="rotate(135)" fill="none" stroke-width="5"/><rect x="-200" y="-200" width="400" height="400" transform="rotate(157.5)" fill="none" stroke-width="5"/>
+<circle cx="0" cy="-150" r="52" transform="rotate(0)" fill="none" stroke-width="5"/><circle cx="0" cy="-150" r="52" transform="rotate(45)" fill="none" stroke-width="5"/><circle cx="0" cy="-150" r="52" transform="rotate(90)" fill="none" stroke-width="5"/><circle cx="0" cy="-150" r="52" transform="rotate(135)" fill="none" stroke-width="5"/><circle cx="0" cy="-150" r="52" transform="rotate(180)" fill="none" stroke-width="5"/><circle cx="0" cy="-150" r="52" transform="rotate(225)" fill="none" stroke-width="5"/><circle cx="0" cy="-150" r="52" transform="rotate(270)" fill="none" stroke-width="5"/><circle cx="0" cy="-150" r="52" transform="rotate(315)" fill="none" stroke-width="5"/>
+<circle r="120"/><circle r="60"/>
+<polygon points="0.0,-110.0 23.0,-55.4 77.8,-77.8 55.4,-23.0 110.0,0.0 55.4,23.0 77.8,77.8 23.0,55.4 0.0,110.0 -23.0,55.4 -77.8,77.8 -55.4,23.0 -110.0,0.0 -55.4,-23.0 -77.8,-77.8 -23.0,-55.4" fill="none" stroke-width="5"/>
+<path d="M0 0 L175 74 L175 -74 Z" stroke-width="4"/><path d="M0 0 L-74 175 L74 175 Z" stroke-width="4"/><path d="M0 0 L-175 -74 L-175 74 Z" stroke-width="4"/><path d="M0 0 L74 -175 L-74 -175 Z" stroke-width="4"/>
+</g>
+<circle cx="120" cy="120" r="16"/><circle cx="680" cy="120" r="16"/><circle cx="120" cy="880" r="16"/><circle cx="680" cy="880" r="16"/>
+</g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<g stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+
+<ellipse cx="400" cy="237" rx="95" ry="150" transform="rotate(0 400 330)" /><ellipse cx="400" cy="237" rx="95" ry="150" transform="rotate(45 400 330)" /><ellipse cx="400" cy="237" rx="95" ry="150" transform="rotate(90 400 330)" /><ellipse cx="400" cy="237" rx="95" ry="150" transform="rotate(135 400 330)" /><ellipse cx="400" cy="237" rx="95" ry="150" transform="rotate(180 400 330)" /><ellipse cx="400" cy="237" rx="95" ry="150" transform="rotate(225 400 330)" /><ellipse cx="400" cy="237" rx="95" ry="150" transform="rotate(270 400 330)" /><ellipse cx="400" cy="237" rx="95" ry="150" transform="rotate(315 400 330)" />
+<circle cx="400" cy="330" r="90"/><circle cx="400" cy="330" r="50"/>
+<path d="M400 480 q-10 200 0 400"/>
+<path d="M400 640 q-100 -60 -150 10 q80 60 150 -10 Z"/><path d="M400 760 q100 -60 150 10 q-80 60 -150 -10 Z"/>
+<path d="M400 620 q-60 -100 -20 -160" stroke-width="5"/>
+<path d="M90 920 q310 -35 620 0" stroke-width="6"/><path d="M150 327.5 C102.5 292.5 122.5 252.5 150 280 C177.5 252.5 197.5 292.5 150 327.5 Z"/><path d="M650 282 C612 254 628 222 650 244 C672 222 688 254 650 282 Z"/>
+<circle cx="140" cy="700" r="12" fill="#1b1b1b" stroke="none"/><circle cx="670" cy="620" r="12" fill="#1b1b1b" stroke="none"/>
+</g>
+</svg>
