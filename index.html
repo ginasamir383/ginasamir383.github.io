@@ -115,6 +115,7 @@ body.mshx-on #fwFab,body.mshx-on #fwFabLbl{display:none}
 .mshx-ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* المساجد: صفحة قوائم وخريطة، والزرّ العائم يغطّي عناصرها، فيُخفى فيها وحدها */
 body.mq-on #fwFab,body.mq-on #fwFabLbl{display:none}
+body.more-on #fwFab,body.more-on #fwFabLbl{display:none}
 @media (max-width:360px){.mshx-top{gap:2px;padding-left:4px;padding-right:4px}.mshx-ic{min-width:30px;height:30px;font-size:14px}.mshx-t{font-size:12px;padding:5px 7px}}
 .mshx-scroll{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 8px 8px;display:flex;flex-direction:column;justify-content:center}
 .mshx-page{background:var(--msh-paper,#fbf7dd);border:1px solid var(--msh-line,#ded5a6);border-radius:12px;padding:18px 10px;width:100%;min-width:0;max-width:620px;margin:0 auto;box-shadow:0 6px 18px rgba(60,55,20,.08);display:flex;flex-direction:column;justify-content:center}
@@ -1419,6 +1420,7 @@ function tsmLog(){
 function route(){
   document.body.classList.remove("mshx-on");
   document.body.classList.toggle("mq-on",/^#\/?mosques(\/|$)/.test(location.hash));
+  document.body.classList.toggle("more-on",/^#\/?more(\/|$)/.test(location.hash));
   if(/^#\/?hifz(\/|$)/.test(location.hash)){history.replaceState(null,"","#/plan");}
   const h=location.hash.replace(/^#\/?/,"")||"home",parts=h.split("/"),r=parts[0];
   $$("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===(r==="plan"?"hifz":r)));
