@@ -1,0 +1,468 @@
+<html lang="ar" dir="rtl"><head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html, body {
+  max-width: 1200px; width: 100%;
+  direction: rtl;
+  font-family: 'Noto Sans Arabic', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  max-width: 1200px; width: 100%;
+  padding: 36px 40px 48px 40px;
+}
+.hero {
+  border-radius: 24px;
+  padding: 36px 42px;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 28px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+}
+.hero-badge {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: 0.2px;
+}
+.hero h1 {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+.hero p.subtitle {
+  font-size: 19px;
+  line-height: 1.6;
+  opacity: 0.94;
+  max-width: 1120px;
+}
+.meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.meta-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 7px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.section {
+  margin-bottom: 26px;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.section-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #fff;
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.section-title {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+}
+.card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+.card-title {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.quran {
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.75;
+}
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+ul.clean {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+ul.clean li {
+  font-size: 15.5px;
+  line-height: 1.65;
+  padding-right: 18px;
+  position: relative;
+}
+ul.clean li::before {
+  content: "•";
+  position: absolute;
+  right: 0;
+  font-weight: 700;
+  font-size: 18px;
+}
+.callout {
+  border-radius: 16px;
+  padding: 18px 22px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.footer {
+  margin-top: 24px;
+  padding: 16px 24px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+body { background: #FAF7F2; color: #1E2923; }
+.hero {
+  background: linear-gradient(135deg, #0D4A38 0%, #17684F 65%, #1E7A5D 100%);
+  border-bottom: 6px solid #C89B3C;
+}
+.hero-badge { background: #C89B3C; color: #0F2E24; }
+.section-num { background: #0F4C3A; }
+.section-title { color: #0F4C3A; }
+.card-title { color: #0F4C3A; }
+ul.clean li::before { color: #C89B3C; }
+.surah-chip {
+  background: #F4F9F6;
+  border: 1px solid #CFE3D8;
+  border-right: 5px solid #0F4C3A;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.surah-chip .s-name {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-weight: 700;
+  font-size: 15.5px;
+  color: #0F4C3A;
+  margin-bottom: 3px;
+}
+.surah-chip .s-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #35473E;
+}
+.name-box {
+  background: #FFFDF8;
+  border: 1px solid #EBDDBB;
+  border-top: 4px solid #C89B3C;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.name-box .n-title {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: #8A6414;
+  margin-bottom: 4px;
+}
+.name-box .n-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #3A3528;
+}
+.map-step {
+  background: #ffffff;
+  border: 1px solid #D8E6DF;
+  border-top: 5px solid #17684F;
+  border-radius: 14px;
+  padding: 16px;
+}
+.map-range {
+  display: inline-block;
+  background: #0F4C3A;
+  color: #fff;
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.aya-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 18px 22px;
+  border: 1px solid #DCE7E1;
+  border-right: 6px solid #C89B3C;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+}
+.aya-head {
+  background: #F4F8F6;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  color: #0D4A38;
+}
+.aya-num {
+  display: inline-block;
+  background: #C89B3C;
+  color: #fff;
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-left: 8px;
+}
+.callout-gold {
+  background: #FDF7E7;
+  border: 1px solid #E7D29A;
+  border-right: 5px solid #C89B3C;
+  color: #4A3910;
+}
+.callout-green {
+  background: #EEF6F2;
+  border: 1px solid #C6DFD1;
+  border-right: 5px solid #0F4C3A;
+  color: #16382C;
+}
+.footer {
+  background: #0F4C3A;
+  color: #FAF7F2;
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="hero">
+    <div class="hero-badge">المحاضرة الأولى • حلقة القرآن والتفسير (المستوى الثاني – مبتدئات)</div>
+    <h1>مقدمة جزء تبارك وسورة المُلك وتفسير الآيات (١–١١)</h1>
+    <p class="subtitle">خريطة شاملة لمقاصد الجزء التاسع والعشرين (الدعوة إلى الله)، والتعريف بسورة المُلك وأسمائها وتقسيمها الموضوعي، مع التفسير والفوائد التدبرية للآيات الأحد عشر الأولى.</p>
+    <div class="meta-pills">
+      <div class="meta-pill">الجزء: ٢٩ (جزء تبارك)</div>
+      <div class="meta-pill">السورة: المُلك (مكية • ٣٠ آية)</div>
+      <div class="meta-pill">نطاق التفسير: الآيات ١–١١</div>
+      <div class="meta-pill">موعد اللقاء القادم: من الآية ١٢</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">١</div>
+      <div class="section-title">تمهيد الحلقة ومنهجية الحفظ والتدبر</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">لماذا نبدأ بالنبذة قبل الحفظ؟</div>
+        <ul class="clean">
+          <li>إعطاء خلفية عامة عن الجزء والسورة قبل الشروع في الحفظ.</li>
+          <li>إثارة الشغف والحماس للتعرّف على السورة بعمق أكبر.</li>
+          <li>النصاب الميسّر (١٠ آيات) يتيح مساحة واسعة للتدبر والفهم والتركيز مع الآيات.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">الفرق بين «المنهج» و«المناهج» في الدعوة</div>
+        <ul class="clean">
+          <li><strong>المنهج (ثابت):</strong> شرع الله الرباني المتمثل في القرآن الكريم والسنة الصحيحة.</li>
+          <li><strong>المناهج (متعددة):</strong> الوسائل والأساليب التي يبلغ بها الداعية دعوته.</li>
+          <li><strong>ركائز الداعية الناجح:</strong> العلم + الأخلاق + العبادة.</li>
+          <li><strong>تنبيه الاختبار:</strong> الأسئلة لا تخرج عن شرح الحلقة والمختصر في التفسير (مثل: صح/خطأ حول هدف الجزء ومقاصد السور).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">٢</div>
+      <div class="section-title">المحور العام لجزء تبارك ومقاصد السور الإحدى عشرة</div>
+    </div>
+    <div class="callout callout-gold" style="margin-bottom: 16px;">
+      <strong>الهدف العام لجزء تبارك (الجزء ٢٩): «الدعوة إلى الله»</strong> — رسالة موجّهة لكل مسلم ومسلمة: <strong>كُن داعياً ناجحاً إلى الله بعلمك وأخلاقك وعبادتك</strong>.
+    </div>
+    <div class="grid-4">
+      <div class="surah-chip"><div class="s-name">١. المُلك</div><div class="s-desc">الصفات <strong>العلمية</strong> للداعية.</div></div>
+      <div class="surah-chip"><div class="s-name">٢. القلم</div><div class="s-desc">الصفات <strong>الأخلاقية</strong> للداعية.</div></div>
+      <div class="surah-chip"><div class="s-name">٣. الحاقة</div><div class="s-desc">الصفات <strong>الوعظية</strong> للداعية.</div></div>
+      <div class="surah-chip"><div class="s-name">٤. المعارج</div><div class="s-desc">الصفات <strong>العبادية</strong> للداعية.</div></div>
+      <div class="surah-chip"><div class="s-name">٥. نوح</div><div class="s-desc">نموذج للدعاة من <strong>بني آدم</strong>.</div></div>
+      <div class="surah-chip"><div class="s-name">٦. الجن</div><div class="s-desc">نموذج آخر للدعاة من <strong>الجن</strong> (الثقلين).</div></div>
+      <div class="surah-chip"><div class="s-name">٧. المزمل</div><div class="s-desc"><strong>زاد الداعية</strong> لتحمل أمانة الدعوة.</div></div>
+      <div class="surah-chip"><div class="s-name">٨. المدثر</div><div class="s-desc"><strong>تكليف الداعية</strong> بالدعوة والإنذار.</div></div>
+      <div class="surah-chip"><div class="s-name">٩. القيامة</div><div class="s-desc">ذكّرهم بالموت وما بعده، ثم دع الأمر لله.</div></div>
+      <div class="surah-chip"><div class="s-name">١٠. الإنسان</div><div class="s-desc">ذكّرهم بأصل الإنسان ونشأته ومصيره، ثم دع الأمر لله.</div></div>
+      <div class="surah-chip" style="grid-column: span 2;"><div class="s-name">١١. المرسلات (ختام الجزء)</div><div class="s-desc">تحذير المكذبين بالدعوة: ﴿وَيْلٌ يَوْمَئِذٍ لِّلْمُكَذِّبِينَ﴾.</div></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">٣</div>
+      <div class="section-title">التعريف بسورة المُلك: أسماؤها الثمانية وهدفها العام</div>
+    </div>
+    <div class="callout callout-green" style="margin-bottom: 16px;">
+      <strong>مقصد سورة المُلك: «اعرف قدر الله»</strong> — إظهار كمال مُلك الله وقدرته بعثاً على خشيته، والاعتناء بأصول العقيدة (إثبات وجود الله وعظمته وقدرته)، وإقامة الحجة على الكفر وأهله ليخضع العبد لله.
+    </div>
+    <div class="grid-4">
+      <div class="name-box"><div class="n-title">١. المُلك</div><div class="n-desc">لافتتاح السورة بهذا الاسم العظيم.</div></div>
+      <div class="name-box"><div class="n-title">٢. تبارك</div><div class="n-desc">اشتهرت بافتتاحها بلفظ ﴿تَبَارَكَ﴾.</div></div>
+      <div class="name-box"><div class="n-title">٣. المنجية</div><div class="n-desc">تنجي قارئها من عذاب القبر (حديث صحيح).</div></div>
+      <div class="name-box"><div class="n-title">٤. المانعة</div><div class="n-desc">تمنع عن قارئها عذاب القبر.</div></div>
+      <div class="name-box"><div class="n-title">٥. الدافعة</div><div class="n-desc">تدفع بلاء الدنيا وعذاب الآخرة عن قارئها.</div></div>
+      <div class="name-box"><div class="n-title">٦. الشافعة</div><div class="n-desc">تشفع في يوم القيامة لقارئها.</div></div>
+      <div class="name-box"><div class="n-title">٧. المجادلة</div><div class="n-desc">تجادل منكراً ونكيراً وتناظرهما كي لا يؤذيا قارئها.</div></div>
+      <div class="name-box"><div class="n-title">٨. المخلصة</div><div class="n-desc">تخاصم زبانية جهنم لئلا يكون لهم يد على قارئها.</div></div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">٤</div>
+      <div class="section-title">الخريطة الذهنية والتقسيم الموضوعي لسورة المُلك (٣٠ آية)</div>
+    </div>
+    <div class="grid-4" style="margin-bottom: 14px;">
+      <div class="map-step">
+        <div class="map-range">الآيات ١ – ٥</div>
+        <div class="card-title" style="font-size:16px;">عظيم قدرة الله وجلال ملكه</div>
+        <p style="font-size:14px; line-height:1.6;">إقامة الأدلة بالسيطرة على الخلق موتاً وحياةً، وخلق السماوات السبع طباقاً وتزيينها.</p>
+      </div>
+      <div class="map-step">
+        <div class="map-range">الآيات ٦ – ١٤</div>
+        <div class="card-title" style="font-size:16px;">القدرة على الجزاء والعلم المحيط</div>
+        <p style="font-size:14px; line-height:1.6;">عقاب من كفر وعصى وثواب من أناب وأطاع، وعلم العليم الخبير بأحوال البشر سراً وجهراً.</p>
+      </div>
+      <div class="map-step">
+        <div class="map-range">الآيات ١٥ – ٢٤</div>
+        <div class="card-title" style="font-size:16px;">تسخير الأرض لخدمة الخلق</div>
+        <p style="font-size:14px; line-height:1.6;">تذليل الأرض وتهيئة الرزق (عالم التسخير لعالم التكليف)، والتفريق بين المهتدي والعاصي.</p>
+      </div>
+      <div class="map-step">
+        <div class="map-range">الآيات ٢٥ – ٣٠</div>
+        <div class="card-title" style="font-size:16px;">موقف الكفار والوعد والوعيد</div>
+        <p style="font-size:14px; line-height:1.6;">موقف الكفار من الدلائل الموجبة للإيمان، والوعد للمهتدي والوعيد للعاصي بقدرة الله التامة.</p>
+      </div>
+    </div>
+    <div class="callout callout-gold" style="padding: 12px 18px; font-size: 15px;">
+      <strong>مفتاح إضافي لحفظ النصف الثاني (١٦–٣٠):</strong> من <strong>١٦–٢٢</strong> خطاب مباشر للإنسان لقلع جذور الكفر محوره <strong>«أسلوب الاستفهام»</strong> للتهديد والتخويف، ومن <strong>٢٣–٣٠</strong> محوره <strong>فعل الأمر «قُلْ»</strong>.
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">٥</div>
+      <div class="section-title">التفسير والفوائد التدبرية للآيات (١ – ١١)</div>
+    </div>
+    <div class="grid-2">
+      <div class="aya-card">
+        <div class="aya-head">
+          <span class="aya-num">آية ١</span>
+          <span class="quran">﴿تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ﴾</span>
+        </div>
+        <ul class="clean">
+          <li><strong>تبارك:</strong> تعاظم وكثر خيره. <strong>بيده الملك:</strong> له كمال المُلك والمِلك تصرفاً وتدبيراً.</li>
+          <li><strong>الثمرة الإيمانية:</strong> ملازمة الثناء على الله، أن نكون خير أمةٍ وخير مملوك لخير مالك.</li>
+          <li><strong>التوكل والأسباب:</strong> اللجوء لله وحده؛ الأخذ بالأسباب (كالطبيب وسؤال أهل الذكر) دون أن يتعلق القلب بالسبب وينسى رب الأسباب.</li>
+          <li><strong>عدم اليأس:</strong> «قدير» مقتدر لا يعجزه شيء، يغير الحال إلى أحسن حال.</li>
+        </ul>
+      </div>
+
+      <div class="aya-card">
+        <div class="aya-head">
+          <span class="aya-num">آية ٢</span>
+          <span class="quran">﴿الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ الْعَزِيزُ الْغَفُورُ﴾</span>
+        </div>
+        <ul class="clean">
+          <li><strong>الموت والحياة:</strong> الموت حق وهو قنطرة الوصول للجنة، والحياة اختبار وابتلاء (مزرعة الآخرة).</li>
+          <li><strong>أحسن عملاً:</strong> العبرة بالكيف (<strong>أخلصه لله وأصوبه لموافقة الشرع</strong>)، والجمع بين الكيف والكم أفضل، والعبرة بالأعمال القلبية أكثر من الجوارح.</li>
+          <li><strong>العلاقة بين الحال والعمل:</strong> حسن الأعمال نتائج حسن الأحوال، وحسن الأحوال من رسوخ مقامات الإيمان في القلب.</li>
+          <li><strong>العزيز الغفور:</strong> نصيب العبد من «العزيز» الذل والخضوع والافتقار لله؛ ومن «الغفور» المسارعة بالتوبة وعدم التسويف وعدم اليأس من رحمة الله.</li>
+        </ul>
+      </div>
+
+      <div class="aya-card">
+        <div class="aya-head">
+          <span class="aya-num">الآيات ٣ – ٥</span>
+          <span class="quran">﴿...سَبْعَ سَمَاوَاتٍ طِبَاقًا... فَارْجِعِ الْبَصَرَ... وَلَقَدْ زَيَّنَّا السَّمَاءَ الدُّنْيَا بِمَصَابِيحَ...﴾</span>
+        </div>
+        <ul class="clean">
+          <li><strong>طباقاً:</strong> طبقة فوق طبقة دون تماس. <strong>تفاوت:</strong> عدم تناسب أو تباين. <strong>فطور:</strong> تشقق وتصدع.</li>
+          <li><strong>خاسئاً وهو حسير:</strong> يرجع البصر ذليلاً دون أن يرى عيباً، متعباً كليلاً من كثرة التأمل.</li>
+          <li><strong>الكتاب المنظور:</strong> التفكر في الكون من صفات أولي الألباب ومن أسباب الهداية.</li>
+          <li><strong>فوائد النجوم الثلاث (قول قتادة):</strong> ١) زينة للسماء، ٢) رجوم للشياطين مسترقي السمع، ٣) علامات يُهتدى بها في البر والبحر.</li>
+        </ul>
+      </div>
+
+      <div class="aya-card">
+        <div class="aya-head">
+          <span class="aya-num">الآيات ٦ – ١١</span>
+          <span class="quran">﴿...عَذَابُ جَهَنَّمَ... إِذَا أُلْقُوا فِيهَا... أَلَمْ يَأْتِكُمْ نَذِيرٌ... لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ...﴾</span>
+        </div>
+        <ul class="clean">
+          <li><strong>أهوال النار:</strong> يُلقون فيها بمهانة، ولها شهيق وفوران كغليان المرجل، تكاد تتميز (تتقطع) من الغيظ.</li>
+          <li><strong>الاتزان في العبادة:</strong> وصف النار للخوف والاستعاذة، ووصف الجنة للرجاء والصبر على الدنيا؛ فالعبادة بين جناحي الخوف والرجاء ورأس الطائر المحبة.</li>
+          <li><strong>سماع الاستجابة وعقل الرشد:</strong> ليس المقصود سماع الأذن بل سماع القلب (القلب ملك والجوارح جنود)، ولا عقل التكليف بل عقل الرشد.</li>
+          <li><strong>أعظم جناية:</strong> جناية المرء على نفسه بتعطيل سمعه وعقله عن الحق، والاعتراف بعد فوات الأوان (فسحقاً = بعداً).</li>
+          <li><strong>النُذُر في حياتنا:</strong> المرض، موت الحبيب، المشيب، الابتلاءات، بل وحتى النعم قد تكون اختباراً أو استدراجاً؛ فالمبادرة بالتوبة الآن واجبة.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت، أستغفرك وأتوب إليك • نلتقي في الحلقة القادمة مع الآية ١٢: ﴿إِنَّ الَّذِينَ يَخْشَوْنَ رَبَّهُم بِالْغَيْبِ﴾
+  </div>
+</div>
+
+</body></html>
