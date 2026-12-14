@@ -1,0 +1,423 @@
+<html lang="ar" dir="rtl"><head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html, body {
+  max-width: 1200px; width: 100%;
+  direction: rtl;
+  font-family: 'Noto Sans Arabic', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  max-width: 1200px; width: 100%;
+  padding: 36px 40px 48px 40px;
+}
+.hero {
+  border-radius: 24px;
+  padding: 36px 42px;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 28px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+}
+.hero-badge {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: 0.2px;
+}
+.hero h1 {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+.hero p.subtitle {
+  font-size: 19px;
+  line-height: 1.6;
+  opacity: 0.94;
+  max-width: 1120px;
+}
+.meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.meta-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 7px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.section {
+  margin-bottom: 26px;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.section-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #fff;
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.section-title {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+}
+.card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+.card-title {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.quran {
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.75;
+}
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+ul.clean {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+ul.clean li {
+  font-size: 15.5px;
+  line-height: 1.65;
+  padding-right: 18px;
+  position: relative;
+}
+ul.clean li::before {
+  content: "•";
+  position: absolute;
+  right: 0;
+  font-weight: 700;
+  font-size: 18px;
+}
+.callout {
+  border-radius: 16px;
+  padding: 18px 22px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.footer {
+  margin-top: 24px;
+  padding: 16px 24px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+body { background: #F4F7FA; color: #162433; }
+.hero {
+  background: linear-gradient(135deg, #133252 0%, #1B4D7A 60%, #1F7A8C 100%);
+  border-bottom: 6px solid #D9822B;
+}
+.hero-badge { background: #D9822B; color: #ffffff; }
+.section-num { background: #163A5F; }
+.section-title { color: #163A5F; }
+.card-title { color: #163A5F; }
+ul.clean li::before { color: #1F7A8C; }
+.rule-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 18px 20px;
+  border: 1px solid #D7E2EC;
+  border-top: 5px solid #1F7A8C;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+}
+.ex-pill {
+  display: inline-block;
+  background: #EBF4F7;
+  color: #133252;
+  border: 1px solid #C5DFEA;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 2px 3px;
+}
+.warn-pill {
+  display: inline-block;
+  background: #FDF1E6;
+  color: #9A4D09;
+  border: 1px solid #F3CFAF;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.reader-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #F7FAFC;
+  border: 1px solid #E1EAF2;
+  font-size: 14.5px;
+}
+.reader-aya {
+  background: #163A5F;
+  color: #fff;
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.callout-blue {
+  background: #EBF3FA;
+  border: 1px solid #C6DAEE;
+  border-right: 5px solid #163A5F;
+  color: #132C46;
+}
+.callout-amber {
+  background: #FEF6EC;
+  border: 1px solid #F1D3AE;
+  border-right: 5px solid #D9822B;
+  color: #5C3409;
+}
+.footer {
+  background: #163A5F;
+  color: #F4F7FA;
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="hero">
+    <div class="hero-badge">المحاضرة الثانية • الجانب العملي وتصحيح التلاوة</div>
+    <h1>التطبيق العملي وأحكام التجويد في سورة المُلك (الآيات ١٢–٢١)</h1>
+    <p class="subtitle">تجميع شامل لكل الملاحظات التجويدية، ومخارج الحروف، وأحكام النون والميم الساكنتين، والمدود، والتفخيم والترقيق، وتوجيهات المعلمة أثناء التلاوة العملية.</p>
+    <div class="meta-pills">
+      <div class="meta-pill">الآيات المتلوة: ١٢ – ٢١</div>
+      <div class="meta-pill">عدد القارئات: ١٠ أخوات</div>
+      <div class="meta-pill">المحور: زاد اللسان بعد زاد القلب</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">١</div>
+      <div class="section-title">مقدمة الحلقة، ضوابطها، وآداب طالب العلم</div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">أهمية «زاد اللسان»</div>
+        <p style="font-size:15px; line-height:1.65;">إعطاء الحروف حقها ومستحقها بعد «زاد القلب» (التفسير والتدبر) هو تعبّد لله كما أُنزل، ويعزّز التدبر والتلذذ بتلاوة الآيات.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">ضوابط الحضور والقراءة</div>
+        <p style="font-size:15px; line-height:1.65;">الفصل بين حلقة الاثنين وحلقة الأربعاء؛ تحضر أخوات الاثنين يوم الأربعاء للاستفادة والاستماع فقط، بينما القراءة مخصصة لأخوات الأربعاء أمانةً للوقت.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">أدب طالب العلم مع المعلمة</div>
+        <p style="font-size:15px; line-height:1.65;">الاستجابة الفورية لتصويب المعلمة وإعادة الآية عند الطلب دون جدال؛ فالمعلمة تسمع ما قد لا يشعر به القارئ، والإعادة ثواب مضاف.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">٢</div>
+      <div class="section-title">ضبط مخارج الحروف وتفادي اللحن الشائع</div>
+    </div>
+    <div class="grid-2">
+      <div class="rule-card">
+        <div class="card-title">مخرج حرف الذال (ذ) — حرف لثوي</div>
+        <ul class="clean">
+          <li><strong>الآلية:</strong> إخراج طرف اللسان مع أطراف الثنايا العليا.</li>
+          <li><strong>التنبيه المهم:</strong> تجنب قلبه إلى حرف <strong>«زاي» (ز)</strong> العامية.</li>
+          <li><strong>الأمثلة المصححة:</strong>
+            <span class="ex-pill">أعوذُ</span>
+            <span class="ex-pill">الذين</span>
+            <span class="ex-pill">هذا</span>
+            <span class="ex-pill">نذير</span>
+            <span class="ex-pill">كذّب</span>
+            <span class="ex-pill">ذلولاً</span>
+          </li>
+        </ul>
+      </div>
+      <div class="rule-card">
+        <div class="card-title">مخرج حرف الجيم (ج) — وسط اللسان</div>
+        <ul class="clean">
+          <li><strong>الآلية:</strong> التصاق وسط اللسان بسقف الحنك الأعلى التقاءً تاماً.</li>
+          <li><strong>التنبيه المهم:</strong> تجنب نطقها جيم عامية مرخوة أو شبيهة بالزاي/الشين.</li>
+          <li><strong>الأمثلة المصححة:</strong>
+            <span class="ex-pill">أوجْهروا</span>
+            <span class="ex-pill">جُند</span>
+            <span class="ex-pill">بل لَجّوا</span>
+            <span class="ex-pill">أجْر</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">٣</div>
+      <div class="section-title">الأحكام التجويدية العملية المشروحة في الآيات (١٢–٢١)</div>
+    </div>
+    <div class="grid-3">
+      <div class="rule-card">
+        <div class="card-title">١. الحروف المشددة</div>
+        <p style="font-size:14.5px; line-height:1.6; margin-bottom:8px;">كل حرف مشدد عبارة عن <strong>حرفين (ساكن + متحرك)</strong> يجب بيانهما بوضوح:</p>
+        <div>
+          <span class="ex-pill">الرّجيم</span>
+          <span class="ex-pill">الرّحمن الرّحيم</span>
+          <span class="ex-pill">وأسرّوا</span>
+          <span class="ex-pill">الصّدور</span>
+          <span class="ex-pill">الطّير</span>
+          <span class="ex-pill">كذّب</span>
+          <span class="ex-pill">بل لّجّوا</span>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="card-title">٢. أحكام الميم الساكنة</div>
+        <ul class="clean">
+          <li><strong>الإخفاء الشفوي:</strong> ميم معراة بعدها باء مع غنة: <span class="ex-pill">ربهم بالغيب</span></li>
+          <li><strong>الإدغام الشفوي (مثلين):</strong> ميم معراة بعدها ميم مشددة بغنة أكمل ما تكون: <span class="ex-pill">أأمنتم مّن</span> <span class="ex-pill">أم أمنتم مّن</span></li>
+        </ul>
+      </div>
+
+      <div class="rule-card">
+        <div class="card-title">٣. النون الساكنة والتنوين</div>
+        <ul class="clean">
+          <li><strong>الإظهار:</strong> علامته في المصحف «رأس حاء» صغيرة على النون.</li>
+          <li><strong>إخفاء بغنة مرققة:</strong> عند التاء <span class="ex-pill">أأمنتم</span></li>
+          <li><strong>إخفاء بغنة مفخمة:</strong> عند القاف والصاد (مع ترقيق ما قبلها كالياء): <span class="ex-pill">من قبلهم</span> <span class="ex-pill">ينصركم</span></li>
+          <li><strong>إدغام بغنة:</strong> عند الياء والواو <span class="ex-pill">أن يخسف</span> <span class="ex-pill">أن يرسل</span> <span class="ex-pill">مغفرةٌ وأجر</span> <span class="ex-pill">عتوٍّ ونفور</span></li>
+          <li><strong>إدغام بغير غنة:</strong> عند اللام <span class="ex-pill">جندٌ لكم</span></li>
+          <li><strong>إقلاب:</strong> عند الباء <span class="ex-pill">شيءٍ بصير</span></li>
+        </ul>
+      </div>
+
+      <div class="rule-card">
+        <div class="card-title">٤. الراء تفخيماً وترقيقاً</div>
+        <ul class="clean">
+          <li><strong>التفخيم:</strong> المفتوحة والمضمومة والساكنة بعد فتح/ضم: <span class="ex-pill">الرّحمن</span> <span class="ex-pill">الأرض</span> <span class="ex-pill">تمور</span> (وقفاً).</li>
+          <li><strong>الترقيق:</strong> المكسورة أو الموقوف عليها بعد ياء ساكنة: <span class="ex-pill">من رّزقه</span> <span class="ex-pill">الطيرِ</span> <span class="ex-pill">نذير</span> <span class="ex-pill">نكير</span> <span class="ex-pill">بصير</span> (وقفاً).</li>
+        </ul>
+      </div>
+
+      <div class="rule-card">
+        <div class="card-title">٥. القلقلة والمدود</div>
+        <ul class="clean">
+          <li><strong>القلقلة (قطب جد الساكنة):</strong> في الجيم والدال: <span class="ex-pill">أوجْهروا</span> <span class="ex-pill">ويقْبضن</span> <span class="ex-pill">أجْر</span> <span class="ex-pill">ولقَد</span></li>
+          <li><strong>مد لازم كلمي مثقل (٦ حركات):</strong> مع تفخيم الصاد والمد في <span class="ex-pill">صَافَّاتٍ</span></li>
+          <li><strong>مد عارض للسكون:</strong> عند الوقف على رؤوس الآي <span class="ex-pill">الصدور</span> <span class="ex-pill">نذير</span> <span class="ex-pill">بصير</span></li>
+        </ul>
+      </div>
+
+      <div class="rule-card">
+        <div class="card-title">٦. تخليص المرقق وإتمام الحركات</div>
+        <ul class="clean">
+          <li><strong>ترقيق المجاور للمفخم:</strong> اللام <span class="ex-pill">خلق / اللطيف</span>، الباء <span class="ex-pill">ربّهم / بصير</span>، الفاء <span class="ex-pill">صافّات</span> (لا تفخم كالصاد)، الهمزة <span class="ex-pill">الأرض</span>، الياء <span class="ex-pill">يرزقكم / ينصركم</span>، الغين مفخمة في <span class="ex-pill">مغفرة</span>.</li>
+          <li><strong>إتمام الحركات:</strong> الضم المتتالي <span class="ex-pill">يرزُقُكُم</span>، ضم العين <span class="ex-pill">عُتُوّ</span>، كسر الهاء <span class="ex-pill">بهِ</span>، والوصل لإتمام المعنى.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">٤</div>
+      <div class="section-title">سجل التلاوات العملية وأبرز التصويبات في الحلقة</div>
+    </div>
+    <div class="grid-2" style="gap:10px;">
+      <div class="reader-row"><span><strong>١. أ. عائشة الشحات:</strong> الاستعاذة والبسملة + آية ١٢</span><span class="reader-aya">إخراج الذال، الإخفاء الشفوي، تفخيم الغين، تنوين وأجر</span></div>
+      <div class="reader-row"><span><strong>٢. أ. هبة علي:</strong> آية ١٣ ﴿وَأَسِرُّوا قَوْلَكُمْ...﴾</span><span class="reader-aya">الراء المشددة، قلقلة ومخرج الجيم، الصاد المشددة</span></div>
+      <div class="reader-row"><span><strong>٣. أ. فاطمة فودة:</strong> آية ١٤ ﴿أَلَا يَعْلَمُ مَنْ خَلَقَ...﴾</span><span class="reader-aya">ترقيق اللام في «خلق» و«اللطيف» بين المفخمات</span></div>
+      <div class="reader-row"><span><strong>٤. أ. ولاء محمد يوسف:</strong> آية ١٥ ﴿هُوَ الَّذِي جَعَلَ...﴾</span><span class="reader-aya">تفخيم الراء في الأرض، ترقيق «من رّزقه»، غنة النشور</span></div>
+      <div class="reader-row"><span><strong>٥. أ. منة محمد:</strong> آية ١٦ ﴿أَأَمِنتُم مَّن فِي السَّمَاءِ...﴾</span><span class="reader-aya">تحقيق الهمزتين، غنة الميم المشددة، إدغام أن يخسف، الهمزة والراء</span></div>
+      <div class="reader-row"><span><strong>٦. أ. مها أحمد:</strong> آية ١٧ ﴿أَمْ أَمِنتُم مَّن فِي السَّمَاءِ...﴾</span><span class="reader-aya">غنة الإخفاء، غنة الميم المشددة، الإدغام، الذال والمد في نذير</span></div>
+      <div class="reader-row"><span><strong>٧. أ. منار عادل:</strong> آية ١٨ ﴿وَلَقَدْ كَذَّبَ الَّذِينَ...﴾</span><span class="reader-aya">قلقلة الدال، تشديد الذال، تفخيم غنة «من قبلهم»</span></div>
+      <div class="reader-row"><span><strong>٨. أ. منال أمين:</strong> آية ١٩ ﴿أَوَلَمْ يَرَوْا إِلَى الطَّيْرِ...﴾</span><span class="reader-aya">تشديد الطاء، المد اللازم ٦ حركات، ترقيق الفاء والياء وبصير</span></div>
+      <div class="reader-row"><span><strong>٩. أ. غادة أحمد زكي:</strong> آية ٢٠ ﴿أَمَّنْ هَٰذَا الَّذِي...﴾</span><span class="reader-aya">الميم المشددة، مخرج الجيم، إدغام جند لكم، تفخيم غنة ينصركم</span></div>
+      <div class="reader-row"><span><strong>١٠. أ. حنان فؤاد:</strong> آية ٢١ ﴿أَمَّنْ هَٰذَا الَّذِي يَرْزُقُكُمْ...﴾</span><span class="reader-aya">تفخيم الراءين في الرحمن، إتمام الضم، ترقيق الزاي، جيم لجّوا، ضم عُتو</span></div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="callout callout-amber">
+    <strong>مصادر تدريبية موصى بها من المعلمة لإتقان المخارج والتجويد:</strong>
+    (١) مقاطع <strong>«رياضة اللسان»</strong> على يوتيوب للتدرب على الحرف بجميع حركاته •
+    (٢) سلسلة <strong>«الحروف العربية» للدكتور أيمن سويد</strong> لمعالجة مخارج الحروف بدقة •
+    (٣) السماع المتكرر لتلاوة <strong>الشيخ محمود خليل الحصري</strong>.
+  </div>
+
+  <div class="footer">
+    اللهم اجعلنا من أهل القرآن وخاصته، وارزقنا حق تلاوته والعمل به • تمّت مراجعة القائمتين بحمد الله
+  </div>
+</div>
+
+</body></html>
