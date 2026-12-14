@@ -1,0 +1,404 @@
+<html lang="ar" dir="rtl"><head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html, body {
+  max-width: 1200px; width: 100%;
+  direction: rtl;
+  font-family: 'Noto Sans Arabic', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  max-width: 1200px; width: 100%;
+  padding: 36px 40px 48px 40px;
+}
+.hero {
+  border-radius: 24px;
+  padding: 36px 42px;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 28px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+}
+.hero-badge {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: 0.2px;
+}
+.hero h1 {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+.hero p.subtitle {
+  font-size: 19px;
+  line-height: 1.6;
+  opacity: 0.94;
+  max-width: 1120px;
+}
+.meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.meta-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 7px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.section {
+  margin-bottom: 26px;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.section-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #fff;
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.section-title {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+}
+.card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+.card-title {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.quran {
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.75;
+}
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+ul.clean {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+ul.clean li {
+  font-size: 15.5px;
+  line-height: 1.65;
+  padding-right: 18px;
+  position: relative;
+}
+ul.clean li::before {
+  content: "•";
+  position: absolute;
+  right: 0;
+  font-weight: 700;
+  font-size: 18px;
+}
+.callout {
+  border-radius: 16px;
+  padding: 18px 22px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.footer {
+  margin-top: 24px;
+  padding: 16px 24px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+body { background: #FBF8F4; color: #261B1E; }
+.hero {
+  background: linear-gradient(135deg, #5B2333 0%, #7A3045 65%, #4A6B5D 100%);
+  border-bottom: 6px solid #C89B3C;
+}
+.hero-badge { background: #C89B3C; color: #2B131A; }
+.section-num { background: #5B2333; }
+.section-title { color: #5B2333; }
+.card-title { color: #5B2333; }
+ul.clean li::before { color: #C89B3C; }
+.speaker-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 20px 24px;
+  border: 1px solid #E7DCE0;
+  border-right: 6px solid #5B2333;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+  margin-bottom: 18px;
+}
+.speaker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #F0E6E9;
+}
+.speaker-name {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: #5B2333;
+}
+.speaker-topic {
+  background: #F4ECEF;
+  color: #5B2333;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.sub-box {
+  background: #FAF7F5;
+  border: 1px solid #EAE0DC;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.sub-box h4 {
+  font-family: 'Noto Kufi Arabic', sans-serif;
+  font-size: 15.5px;
+  color: #4A6B5D;
+  margin-bottom: 6px;
+}
+.teacher-note {
+  margin-top: 12px;
+  background: #FDF7E7;
+  border: 1px solid #E7D29A;
+  border-right: 4px solid #C89B3C;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #4A3910;
+}
+.callout-plum {
+  background: #F6EEF0;
+  border: 1px solid #DFC9CF;
+  border-right: 5px solid #5B2333;
+  color: #3B1620;
+}
+.heart-diagram {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+.heart-box {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 16px 18px;
+  border: 1px solid #DCE5E0;
+}
+.footer {
+  background: #5B2333;
+  color: #FBF8F4;
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="hero">
+    <div class="hero-badge">المحاضرة الثالثة • فقرة «علمتني آية»</div>
+    <h1>وقفات تدبرية وتطبيقية من سورة المُلك</h1>
+    <p class="subtitle">خلاصة تأملات الأخوات في مطلع سورة المُلك وأسمائها، ومعنى الإحسان في العمل، والفرق بين سماع الأذن وسماع القلب، مع تعقيبات المعلمة وتوجيهاتها التربوية والتنظيمية.</p>
+    <div class="meta-pills">
+      <div class="meta-pill">السورة: المُلك (الآيات ١–١١)</div>
+      <div class="meta-pill">المشاركات: أ. آمال • أ. هناء • أ. أم إبراهيم • أ. مريم رفعت</div>
+      <div class="meta-pill">محور الختام: القلب ملك والجوارح جنود</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">١</div>
+      <div class="section-title">تنبيه لغوي وتنظيم إداري قبل البدء</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">ضبط لفظي: «الخَسْف» في الآية ١٦</div>
+        <p style="font-size:15px; line-height:1.65;">في قوله تعالى: ﴿أَأَمِنتُم مَّن فِي السَّمَاءِ أَن يَخْسِفَ بِكُمُ الْأَرْضَ﴾ — الكلمة هي <strong>«الخَسْف» (بالفاء)</strong> وليس الخصر أو الخسارة.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">آلية تنظيم فقرة «علمتني آية» مستقبلاً</div>
+        <ul class="clean">
+          <li>إرسال الآية المختارة للمشرفة <strong>أ. إسراء</strong> على الخاص قبل الحلقة.</li>
+          <li>تحضير <strong>٣ إلى ٤ آيات</strong> احتياطاً لتجنب تكرار نفس النقطة بين الأخوات.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">٢</div>
+      <div class="section-title">تأملات الأخوات في «علمتني آية» وتعقيبات المعلمة</div>
+    </div>
+
+    <!-- Speaker 1 -->
+    <div class="speaker-card">
+      <div class="speaker-head">
+        <div class="speaker-name">١. الأستاذة آمال</div>
+        <div class="speaker-topic">عظمة الملك ومصير الخاشين مقابل المعرضين</div>
+      </div>
+      <div class="grid-2">
+        <div class="sub-box">
+          <h4>دلائل العظمة والتسخير</h4>
+          <ul class="clean">
+            <li>تنزّه الله الذي بيده ملكوت كل شيء وخلق السماوات والأرض والجبال والدواب والشجر.</li>
+            <li>جعل النجوم زينة للسماء ورجوماً للشياطين، وسخّر الكون كله للعباد.</li>
+            <li>علم الله المحيط بكل شيء؛ العليم السميع البصير الرزاق.</li>
+          </ul>
+        </div>
+        <div class="sub-box">
+          <h4>المآل وواجب العبد</h4>
+          <ul class="clean">
+            <li>إرسال الرسل والنذر إقامةً للحجة على الخلق.</li>
+            <li>المُعرِض المنكر جزاؤه عذاب جهنم، والخاشي المهتدي يفوز بالجنة.</li>
+            <li><strong>واجبنا:</strong> الطاعة والذكر والعبادة وإخلاص العمل لوجه الله فوزاً بالجنة.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Speaker 2 -->
+    <div class="speaker-card">
+      <div class="speaker-head">
+        <div class="speaker-name">٢. الأستاذة هناء أبو الفتح</div>
+        <div class="speaker-topic">٣ وقفات: أسماء السورة • إحسان العمل • المبادرة بالتوبة</div>
+      </div>
+      <div class="grid-3">
+        <div class="sub-box">
+          <h4>١) أسماء سورة المُلك</h4>
+          <p style="font-size:14.5px; line-height:1.6;">تأمل أسمائها (المنجية، المانعة، الدافعة، الشافعة، المجادلة، المخلصة) وما تدفعه عن العبد في الدنيا والقبر والآخرة يبعث على المداومة على قراءتها.</p>
+        </div>
+        <div class="sub-box">
+          <h4>٢) ﴿أَيُّكُمْ أَحْسَنُ عَمَلًا﴾</h4>
+          <p style="font-size:14.5px; line-height:1.6;">إخلاص العمل من أصغره لأكبره لوجه الله ونفع الآخرين، وإتقانه وبذل الجهد فيه امتثالاً لحديث: <em>«إن الله يحب إذا عمل أحدكم عملاً أن يتقنه»</em>.</p>
+        </div>
+        <div class="sub-box">
+          <h4>٣) ﴿لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ﴾</h4>
+          <p style="font-size:14.5px; line-height:1.6;">شكر نعم الجوارح، وعدم الاستهانة بالنصيحة، والاعتراف بالذنب والمبادرة بالتوبة لتثقيل الموازين واستثمار نعمة الوقت قبل فوات الأوان.</p>
+        </div>
+      </div>
+      <div class="teacher-note">
+        <strong>تعقيب المعلمة:</strong> أعمارنا أنفاس، وتقدّم العمر والمشيب نذير لنا؛ فلنبادر بالتوبة ونفتح صفحة جديدة من أول السطر، فإنما العبرة بالخواتيم.
+      </div>
+    </div>
+
+    <!-- Speaker 3 & 4 -->
+    <div class="grid-2" style="gap:18px; align-items: stretch;">
+      <div class="speaker-card" style="margin-bottom:0; border-right-color:#4A6B5D;">
+        <div class="speaker-head">
+          <div class="speaker-name" style="color:#4A6B5D;">٣. الأستاذة أم إبراهيم</div>
+          <div class="speaker-topic" style="background:#EDF3F0; color:#385448;">توافق في التحضير</div>
+        </div>
+        <p style="font-size:15px; line-height:1.7;">كانت قد حضرت نفس الوقفة حول آية ﴿أَيُّكُمْ أَحْسَنُ عَمَلًا﴾، ومن هنا قررت المعلمة آلية التنسيق المسبق مع المشرفة أ. إسراء وتحضير أكثر من آية لإثراء الحلقة.</p>
+      </div>
+
+      <div class="speaker-card" style="margin-bottom:0;">
+        <div class="speaker-head">
+          <div class="speaker-name">٤. الأستاذة مريم رفعت</div>
+          <div class="speaker-topic">سماع الأذن vs سماع القلب</div>
+        </div>
+        <ul class="clean">
+          <li><strong>ليست العبرة بسماع الأذن:</strong> كلنا نسمع القرآن والمواعظ يومياً، ونعرف الصح من الخطأ.</li>
+          <li><strong>السماع المقصود:</strong> الذي يدخل القلب ويُغيّر السلوك والتصرفات (لا يدخل من أذن ويخرج من الأخرى).</li>
+          <li><strong>الخطر:</strong> مجيء الوعي والاعتراف بعد فوات الأوان (في أصحاب السعير).</li>
+          <li><strong>الدعاء:</strong> أن يجعلنا الله ممن يستمعون القول فيتبعون أحسنه، ويرزقنا قلباً يخشع وعقلاً يتدبر وعملاً يصدق ما سمع.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">٣</div>
+      <div class="section-title">الخلاصة الختامية للمعلمة: مملكة القلب</div>
+    </div>
+    <div class="callout callout-plum">
+      <div style="font-size:17px; font-weight:700; margin-bottom:6px;">«القلب هو الملك، والجوارح جنوده»</div>
+      <p style="font-size:15.5px; line-height:1.7;">من الذي يسمع ويعقل ويرى ويسعد ويحزن حقيقةً؟ إنه <strong>القلب</strong>؛ فإذا صلح القلب وسمع سماع استجابة، تبعته الجوارح كلها في الطاعة، وإذا عمي القلب تعطل أثر السمع والبصر: ﴿فَإِنَّهَا لَا تَعْمَى الْأَبْصَارُ وَلَٰكِن تَعْمَى الْقُلُوبُ الَّتِي فِي الصُّدُورِ﴾.</p>
+      <div class="heart-diagram">
+        <div class="heart-box">
+          <strong style="color:#4A6B5D;">سماع الجارحة (الأذن فقط)</strong>
+          <p style="font-size:14.5px; margin-top:4px; color:#3B4640;">إدراك صوتي عابر للمواعظ والقرآن دون أثر في القلب أو تغيير في السلوك.</p>
+        </div>
+        <div class="heart-box">
+          <strong style="color:#5B2333;">سماع الاستجابة (القلب الحي)</strong>
+          <p style="font-size:14.5px; margin-top:4px; color:#3B2229;">فهم وتدبر وخشوع ينقاد له الملك (القلب) فتتبعه الجنود (الجوارح) عملاً وطاعة.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    اللهم أصلح سرائرنا وبواطننا، واجعلنا ممن يستمعون القول فيتبعون أحسنه • اللهم آمين
+  </div>
+</div>
+
+</body></html>
