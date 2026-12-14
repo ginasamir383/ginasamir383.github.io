@@ -1,0 +1,2324 @@
+<html lang="ar" dir="rtl"><head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة المراجعة التفاعلية | سورة الملك وجزء تبارك</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-alt: #F3EDE2;
+      --primary: #0F4C3A;
+      --primary-light: #166B52;
+      --primary-soft: #E6F2EE;
+      --gold: #B8860B;
+      --gold-soft: #FDF6E3;
+      --text: #1E293B;
+      --muted: #5B677A;
+      --border: #E2D9C8;
+      --lec1: #0F4C3A;
+      --lec1-bg: #E6F2EE;
+      --lec2: #9A3412;
+      --lec2-bg: #FFF7ED;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --shadow: 0 4px 16px rgba(15, 76, 58, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans Arabic', 'Noto Kufi Arabic', 'Cairo', 'Tahoma', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #0B3B2D 0%, #145A45 60%, #1B6E54 100%);
+      color: #FFFFFF;
+      padding: 28px 20px 24px;
+      border-bottom: 4px solid #D4AF37;
+      box-shadow: 0 6px 24px rgba(11, 59, 45, 0.18);
+    }
+
+    .hero-inner {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(212, 175, 55, 0.2);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      color: #FDE68A;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-family: 'Noto Kufi Arabic', 'Noto Sans Arabic', sans-serif;
+      font-size: clamp(1.35rem, 3vw, 1.95rem);
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .hero p {
+      color: #D1E7DF;
+      font-size: 0.95rem;
+      max-width: 740px;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill strong {
+      color: #FDE68A;
+      font-size: 1rem;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 0;
+    }
+
+    /* Mode Switcher */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(15, 76, 58, 0.25);
+    }
+
+    .mode-btn:not(.active):hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    /* Lecture Filter Pills */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* Search & Controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .search-wrap {
+      flex: 1 1 260px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.1);
+    }
+
+    .bulk-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: var(--primary);
+    }
+
+    /* Mastery Progress */
+    .mastery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-track {
+      flex: 1 1 220px;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0F4C3A, #22C55E);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Q&A Cards */
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .qa-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .qa-card.mastered {
+      border-color: #86EFAC;
+      background: #FCFFFD;
+    }
+
+    .qa-header {
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .qa-header:hover {
+      background: #FAF8F4;
+    }
+
+    .qa-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .lec-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .lec-1 { background: var(--lec1-bg); color: var(--lec1); }
+    .lec-2 { background: var(--lec2-bg); color: var(--lec2); }
+
+    .topic-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .qa-question {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .qa-chevron {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: var(--primary);
+      transition: transform 0.25s ease, background 0.2s;
+      margin-top: 4px;
+    }
+
+    .qa-card.open .qa-chevron {
+      transform: rotate(180deg);
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .qa-body {
+      display: none;
+      padding: 0 18px 16px;
+      border-top: 1px dashed var(--border);
+      background: #FFFEFC;
+    }
+
+    .qa-card.open .qa-body {
+      display: block;
+    }
+
+    .qa-answer {
+      padding-top: 14px;
+      font-size: 0.95rem;
+      color: #263244;
+      line-height: 1.8;
+    }
+
+    .qa-answer ul {
+      margin: 8px 20px 4px 0;
+    }
+
+    .qa-answer li {
+      margin-bottom: 4px;
+    }
+
+    .ayah {
+      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+      color: var(--primary);
+      font-weight: 700;
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .qa-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .master-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .master-btn.active {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #86EFAC;
+    }
+
+    /* Quiz Mode */
+    .quiz-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #B8860B, #0F4C3A);
+      transition: width 0.3s ease;
+    }
+
+    .quiz-q-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: right;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 13px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532D;
+    }
+
+    .opt-btn.correct .opt-letter {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7F1D1D;
+    }
+
+    .opt-btn.wrong .opt-letter {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: var(--success-bg);
+      border: 1px solid #86EFAC;
+      color: #14532D;
+    }
+
+    .feedback-box.err {
+      background: var(--danger-bg);
+      border: 1px solid #FCA5A5;
+      color: #7F1D1D;
+    }
+
+    .quiz-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 11px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+    }
+
+    /* Results */
+    .result-box {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      border: 6px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+
+    .score-circle strong {
+      font-size: 1.75rem;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .score-circle span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .review-list {
+      text-align: right;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #FFFEFC;
+      font-size: 0.88rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">حلقة القرآن الكريم • المستوى الثاني (مبتدئات)</div>
+      <h1>منصة الأسئلة والأجوبة التفاعلية الشاملة</h1>
+      <p>مراجعة متكاملة وشاملة لكل مواضيع المحاضرتين: مقدمات جزء تبارك وتفسير سورة الملك (١–١١)، ووقفات «علمتني آية» والتدبر العملي.</p>
+      <div class="stats-bar">
+        <div class="stat-pill">📚 بنك الأسئلة والأجوبة: <strong id="totalQaCount">34</strong></div>
+        <div class="stat-pill">📝 أسئلة الاختبار التفاعلي: <strong id="totalQuizCount">32</strong></div>
+        <div class="stat-pill">✅ تم إتقانه: <strong id="heroMasteredCount">0</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Mode Tabs -->
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-btn active" id="tabQa" type="button">💡 بنك الأسئلة والأجوبة التفاعلي</button>
+      <button class="mode-btn" id="tabQuiz" type="button">🎯 الاختبار التفاعلي (اختيار من متعدد وصح/خطأ)</button>
+    </div>
+
+    <!-- Lecture Filters -->
+    <div class="filter-row" id="lectureFilters">
+      <button class="filter-btn active" data-lec="all" type="button">الكل (المحاضرتان معاً)</button>
+      <button class="filter-btn" data-lec="1" type="button">المحاضرة ١: التفسير والمقاصد (١–١١)</button>
+      <button class="filter-btn" data-lec="2" type="button">المحاضرة ٢: علمتني آية والتدبر</button>
+    </div>
+
+    <!-- SECTION 1: Q&A BANK -->
+    <section id="qaSection">
+      <div class="controls-bar">
+        <div class="search-wrap">
+          <input type="search" id="searchInput" class="search-input" placeholder="ابحثي في الأسئلة والأجوبة (مثلاً: النجوم، قتادة، القلب، الخسف، تبارك، العزيز...)">
+        </div>
+        <div class="bulk-actions">
+          <button class="btn-secondary" id="expandAllBtn" type="button">إظهار كل الإجابات</button>
+          <button class="btn-secondary" id="collapseAllBtn" type="button">إخفاء كل الإجابات</button>
+        </div>
+      </div>
+
+      <div class="mastery-card">
+        <span style="font-size: 0.88rem; font-weight: 700;">تقدّمك في المراجعة (<span id="masteryLabel">0 من 34 (0%)</span>):</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="masteryFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div id="qaList" class="qa-list">
+          <article class="qa-card open " data-id="qa-1">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="true">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">سياق الحلقة والنصاب</span>
+                </div>
+                <div class="qa-question">ما سياق الحلقة في المنهج الدراسي، وما النصاب الأسبوعي ونطاق التفسير في المحاضرة الأولى؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">الحلقة هي للمستوى الثاني (مبتدئات)؛ حيث أتمت الطالبات دراسة <strong>جزء عمّ</strong> في العام الماضي، وبدأن هذا العام دراسة <strong>جزء تبارك (الجزء ٢٩)</strong>.<br>النصاب الأسبوعي الميسر للحفظ هو <strong>أول ١٠ آيات</strong> من سورة الملك، بينما شمل التفسير والتدبر <strong>الآيات ١–١١</strong>، على أن يبدأ اللقاء القادم من الآية ١٢ <span class="ayah">﴿إِنَّ الَّذِينَ يَخْشَوْنَ رَبَّهُم بِالْغَيْبِ﴾</span>.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-1">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-2">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">منهجية الحفظ والتدبر</span>
+                </div>
+                <div class="qa-question">لماذا تحرص المعلمة على شرح المقدمات والخريطة الذهنية للسورة قبل البدء في الحفظ؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">لأن إعطاء نبذة تمهيدية قبل الحفظ يبني لدى الطالبة <strong>خلفية واضحة</strong> عن السورة ومقصدها، ويوقظ <strong>الشغف والحماس</strong>، ويعين على <strong>التدبر والتركيز</strong> أثناء التلاوة والحفظ.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-2">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-3">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">المفاهيم التربوية</span>
+                </div>
+                <div class="qa-question">ما الفرق الدقيق بين «المنهج» و«المناهج» في ضوء مقدمات جزء تبارك؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><strong>المنهج</strong> (بالمفرد) هو شرع الله الثابت المتمثل في القرآن الكريم والسنة النبوية الصحيحة.<br>أما <strong>المناهج</strong> (بالجمع) فهي الوسائل والأساليب المتنوعة التي يستخدمها الداعية لتوصيل دعوته، وترتكز على ثلاث ركائز: <strong>العلم والأخلاق والعبادة</strong>.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-3">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-4">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">ضوابط الاختبار</span>
+                </div>
+                <div class="qa-question">ما طبيعة أسئلة الاختبار وضوابطها كما نبّهت المعلمة؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">الأسئلة لا تخرج مطلقاً عن شرح المعلمة في الحلقة وكتاب <strong>«المختصر في التفسير»</strong>، ومن أمثلتها أسئلة <strong>صح أو خطأ</strong> حول الهدف العام لجزء تبارك ومقاصد السور.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-4">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-5">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">هدف جزء تبارك</span>
+                </div>
+                <div class="qa-question">ما المحور العام لجزء تبارك (الجزء ٢٩) وما رسالته العملية للمسلمة؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">المحور العام هو <strong>«الدعوة إلى الله»</strong>، ورسالته العملية: <strong>«كُن داعياً ناجحاً إلى الله بعلمك وأخلاقك وعبادتك»</strong>.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-5">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-6">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">مقاصد السور (١–٤)</span>
+                </div>
+                <div class="qa-question">كيف تتوزع صفات الداعية على السور الأربع الأولى من جزء تبارك (الملك، القلم، الحاقة، المعارج)؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><ul><li><strong>سورة المُلك:</strong> الصفات العلمية للداعية.</li><li><strong>سورة القلم:</strong> الصفات الأخلاقية للداعية.</li><li><strong>سورة الحاقة:</strong> الصفات الوعظية للداعية.</li><li><strong>سورة المعارج:</strong> الصفات العبادية للداعية.</li></ul></div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-6">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-7">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">مقاصد السور (٥–٨)</span>
+                </div>
+                <div class="qa-question">ما مقاصد السور من الخامسة إلى الثامنة في جزء تبارك (نوح، الجن، المزمل، المدثر)؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><ul><li><strong>سورة نوح:</strong> نموذج للدعاة من بني آدم.</li><li><strong>سورة الجن:</strong> نموذج آخر للدعاة من الجن (الدعوة للثقلين).</li><li><strong>سورة المزمل:</strong> زاد الداعية لتحمل أمانة الدعوة (القيام والقرآن).</li><li><strong>سورة المدثر:</strong> تكليف الداعية بالدعوة والإنذار.</li></ul></div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-7">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-8">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">مقاصد السور (٩–١١)</span>
+                </div>
+                <div class="qa-question">ما مقاصد السور الثلاث الأخيرة في جزء تبارك (القيامة، الإنسان، المرسلات)؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><ul><li><strong>سورة القيامة:</strong> ذكّرهم بالموت وما بعده، ثم دع الأمر لله.</li><li><strong>سورة الإنسان:</strong> ذكّرهم بأصل الإنسان ونشأته ومصيره، ثم دع الأمر لله.</li><li><strong>سورة المرسلات:</strong> تحذير المكذبين وتهديدهم بتكرار <span class="ayah">﴿وَيْلٌ يَوْمَئِذٍ لِّلْمُكَذِّبِينَ﴾</span>.</li></ul></div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-8">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-9">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">بطاقة سورة الملك وأسماؤها</span>
+                </div>
+                <div class="qa-question">ما نوع سورة الملك وعدد آياتها؟ واذكري أسماءها الثمانية ومعانيها.</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">سورة مكية، عدد آياتها ٣٠ آية، ولها ٨ أسماء: <strong>المُلك</strong>، <strong>تبارك</strong>، <strong>المنجية</strong> (تنجي من عذاب القبر بحديث صحيح)، <strong>المانعة</strong> (تمنع عذاب القبر)، <strong>الدافعة</strong> (تدفع بلاء الدنيا وعذاب الآخرة)، <strong>الشافعة</strong> (تشفع يوم القيامة)، <strong>المجادلة</strong> (تجادل منكراً ونكيراً في القبر)، و<strong>المخلصة</strong> (تخاصم زبانية جهنم عن قارئها).</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-9">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-10">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">مقصد سورة الملك</span>
+                </div>
+                <div class="qa-question">ما المقصد الرئيسي لسورة الملك، وما العناصر الثلاثة التي يقوم عليها؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">المقصد الرئيسي هو <strong>«اعرف قدر الله»</strong>، ويقوم على: ١) إظهار كمال ملك الله وقدرته بعثاً على خشيته، ٢) الاعتناء بأصول العقيدة، ٣) إقامة الحجة على الكفر وأهله.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-10">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-11">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">التقسيم الموضوعي للسورة</span>
+                </div>
+                <div class="qa-question">اذكري التقسيم الموضوعي الرباعي لآيات سورة الملك الثلاثين.</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><ul><li><strong>الآيات (١–٥):</strong> بيان عظيم قدرة الله وجلال ملكه (الموت والحياة، خلق السماوات والنجوم).</li><li><strong>الآيات (٦–١٤):</strong> القدرة على عقاب الكفار وثواب المنابين وعلم الله بالسر والجهر.</li><li><strong>الآيات (١٥–٢٤):</strong> تسخير الأرض للخلق وتهيئة الرزق (عالم التسخير لعالم التكليف) والتفريق بين المهتدي والعاصي.</li><li><strong>الآيات (٢٥–٣٠):</strong> موقف الكفار من الدلائل والوعد والوعيد.</li></ul></div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-11">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-12">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">الأساليب البلاغية (١٦–٣٠)</span>
+                </div>
+                <div class="qa-question">ما التقسيم الأسلوبي البديل للآيات من ١٦ إلى ٣٠ في سورة الملك؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><strong>الآيات (١٦–٢٢):</strong> خطاب مباشر للناس يغلب عليه <strong>أسلوب الاستفهام</strong> لغرض التهديد والتخويف.<br><strong>الآيات (٢٣–٣٠):</strong> محورها <strong>فعل الأمر «قل»</strong> لتلقين الحجة والبيان للمكذبين.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-12">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-13">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تفسير الآية ١</span>
+                </div>
+                <div class="qa-question">ما معنى «تبارك» و«بيده الملك» في مطلع السورة؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><strong>تبارك:</strong> تعاظم وكثر خيره وعطاؤه وبركته.<br><strong>بيده الملك:</strong> كمال المُلك (السلطان والسيادة) والمِلك (التملك الكامل) تصرفاً وتدبيراً.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-13">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-14">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تدبر الآية ١</span>
+                </div>
+                <div class="qa-question">ما الدروس التربوية والإيمانية المستفادة من الآية الأولى ﴿تبارك الذي بيده الملك وهو على كل شيء قدير﴾؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><ul><li>الإكثار من الثناء على الله وتمجيده.</li><li>استشعار أننا <strong>خير مملوك لخير مالك</strong> سبحانه.</li><li>التوكل على الله مع الأخذ بالأسباب دون تعلق القلب بها.</li><li>عدم اليأس مهما عظمت الشدائد؛ لأن الله <span class="ayah">﴿عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ﴾</span> لا يعجزه شيء.</li></ul></div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-14">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-15">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تفسير الآية ٢ (الموت والحياة)</span>
+                </div>
+                <div class="qa-question">لماذا خُلق الموت والحياة، وكيف ينظر المؤمن إلى الموت في ضوء شرح الآية الثانية؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">خُلق الموت والحياة <strong>للابتلاء والامتحان</strong> (<span class="ayah">﴿لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا﴾</span>)، والموت للمؤمن الصالح ليس فناءً بل هو <strong>قنطرة للجنة</strong>.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-15">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-16">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تفسير الآية ٢ (أحسن عملاً)</span>
+                </div>
+                <div class="qa-question">ما معنى «أحسن عملاً»، وما علاقة حسن الأعمال بحسن الأحوال القلبية؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">المراد بـ <strong>«أحسن عملاً»</strong> هو <strong>الكيف</strong> (أخلصه لله وأصوبه لموافقة الشرع)، والجمع بين الكيف والكم أفضل.<br>وحسن الأعمال الظاهرة هو ثمرة ونتيجة لـ <strong>حسن الأحوال القلبية</strong> (مقامات الإنزال في القلب)؛ فالعبرة بالأعمال القلبية أعظم من مجرد حركات الجوارح.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-16">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-17">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">الآية ٢ (العزيز الغفور)</span>
+                </div>
+                <div class="qa-question">ما الأثر الإيماني والعملي لختام الآية الثانية باسمي الله «العزيز» و«الغفور»؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">استحضار اسم <strong>العزيز</strong> يورث في القلب الذل والخضوع والافتقار لله وحده، واستحضار اسم <strong>الغفور</strong> يدفع العبد إلى السعي في موجبات المغفرة والمبادرة بالتوبة النصوح دون تسويف.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-17">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-18">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تفسير الآيات ٣–٤</span>
+                </div>
+                <div class="qa-question">ما معاني المفردات القرآنية: (طباقاً، تفاوت، فطور، خاسئاً، حسير)؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><ul><li><strong>طباقاً:</strong> طبقة فوق طبقة دون تماس.</li><li><strong>تفاوت:</strong> عدم تناسب أو اختلاف وخلل.</li><li><strong>فطور:</strong> تشقق وتصدع.</li><li><strong>خاسئاً:</strong> ذليلاً صاغراً دون رؤية أي عيب.</li><li><strong>حسير:</strong> متعباً كليلاً منقطعاً عن الرؤية.</li></ul></div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-18">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-19">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تدبر الآيات ٣–٤</span>
+                </div>
+                <div class="qa-question">ما المقصود بـ «الكتاب المنظور»، وما ثمرة التفكر فيه؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer"><strong>الكتاب المنظور</strong> هو الكون الفسيح بما فيه من سماوات وأرض وبديع صنع الله؛ والتفكر فيه من صفات أولي الألباب وأقوى أسباب الهداية وخشية الله.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-19">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-20">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تفسير الآية ٥</span>
+                </div>
+                <div class="qa-question">ما قول قتادة رحمه الله في الفوائد الثلاث للنجوم؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">ذكر قتادة أن الله خلق النجوم لثلاث فوائد: ١) <strong>زينة للسماء</strong> الدنيا، ٢) <strong>رجوماً للشياطين</strong>، ٣) <strong>علامات يُهتدى بها</strong> في ظلمات البر والبحر.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-20">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-21">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تفسير الآيات ٦–٨</span>
+                </div>
+                <div class="qa-question">صفِي أهوال جهنم المذكورة في الآيات (٦–٨)، وما دلالتها؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">يُلقى الكفار فيها بمهانة وإذلال، ويسمعون لها <strong>شهيقاً</strong> فظيعاً وهي <strong>تفور</strong> وتغلي كالمرجل (القِدر)، و<strong>تكاد تميّز من الغيظ</strong> أي تتقطع غضباً على أهلها، مع توبيخ الخزنة لهم: <span class="ayah">﴿أَلَمْ يَأْتِكُمْ نَذِيرٌ﴾</span>.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-21">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-22">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تدبر الآيات ٦–٩</span>
+                </div>
+                <div class="qa-question">كيف يجمع المؤمن في عبادته بين الخوف والرجاء والمحبة عند قراءة آيات الوعيد؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">يسير المؤمن إلى الله كطائرٍ جناحاه <strong>الخوف والرجاء</strong> ورأسه <strong>المحبة</strong>؛ فلا ييأس من رحمة الله ولا يأمن مكره، بل يدفعه الخوف لترك المعاصي والرجاء والمحبة للمسارعة في الطاعات.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-22">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-23">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">تفسير الآيتين ١٠–١١</span>
+                </div>
+                <div class="qa-question">ما المراد بـ ﴿لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ﴾، وما معنى «فسحقاً»، وما أعظم جناية يرتكبها الإنسان؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">المراد <strong>سماع الاستجابة والقلب</strong> وعقل الرشد والهداية، لا مجرد سماع الأذن أو عقل التكليف (لأن القلب هو الملك والجوارح جنوده).<br><strong>فسحقاً:</strong> أي بُعداً وهلاكاً لهم.<br><strong>أعظم جناية:</strong> جناية المرء على نفسه بتعطيل سمعه وعقله عن الحق في الدنيا.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-23">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-24">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>
+                  <span class="topic-tag">النُذُر اليومية</span>
+                </div>
+                <div class="qa-question">ما هي «النُذُر اليومية» التي ينبهنا الله بها بعد ختام النبوة وانقطاع الوحي؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">لا رسل بعد النبي ﷺ، ولكن تأتي زواجر وتنبيهات متكررة لإيقاظ القلب، مثل: <strong>المرض</strong>، <strong>فقد الصحة أو المال</strong>، <strong>موت حبيب</strong>، <strong>المشيب</strong>، وحتى <strong>النعم</strong> قد تكون اختباراً للشكر أو استدراجاً للغافل.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-24">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-25">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">تنبيه لغوي (الآية ١٦)</span>
+                </div>
+                <div class="qa-question">ما التنبيه اللغوي الذي صحّحته المعلمة في الآية ١٦ من سورة الملك؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">نبّهت المعلمة إلى أن الكلمة في الآية ١٦ هي <strong>«الخَسْف»</strong> بالفاء (<span class="ayah">﴿أَن يَخْسِفَ بِكُمُ الْأَرْضَ﴾</span>)، وليس «الخصر» أو «الخسارة».</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-25">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-26">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">القاعدة التنظيمية للفقرة</span>
+                </div>
+                <div class="qa-question">ما السبب الذي دفع المعلمة لوضع قاعدة تنظيمية جديدة لفقرة «علمتني آية»، وما هي هذه القاعدة؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">السبب هو تكرار اختيار الآية نفسها (حين اختارت أ. أم إبراهيم آية <span class="ayah">﴿أَيُّكُمْ أَحْسَنُ عَمَلًا﴾</span> بعد أ. هناء).<br><strong>القاعدة الجديدة:</strong> إرسال الآية المختارة مسبقاً على الخاص للمشرفة <strong>أ. إسراء</strong>، وتجهيز <strong>٣–٤ آيات احتياطية</strong> لتفادي التكرار.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-26">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-27">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">مشاركة أ. آمال (١)</span>
+                </div>
+                <div class="qa-question">ما أبرز معاني العظمة الإلهية التي تأملتها أ. آمال في مستهل سورة الملك؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">تأملت في <span class="ayah">﴿تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ﴾</span> وعظمة خلق السماوات السبع والأرض والجبال وسائر المخلوقات، وجعل النجوم زينة للسماء ورجوماً للشياطين.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-27">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-28">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">مشاركة أ. آمال (٢)</span>
+                </div>
+                <div class="qa-question">كيف ربطت أ. آمال بين إرسال الرسل ومصير الفريقين في سورة الملك؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">أوضحت أن الله أرسل الرسل إقامةً للحجة، وعقدت مقارنة بين مصير المكذبين في جهنم ومصير المؤمنين الذين يخشون ربهم بالغيب في الجنة، وخلصت إلى وجوب طاعة الله وعبادته.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-28">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-29">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">مشاركة أ. هناء (الأسماء)</span>
+                </div>
+                <div class="qa-question">ما أثر تأمل أسماء سورة الملك في مشاركة أ. هناء أبو الفتح؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">ذكرت أن أسماء السورة (المنجية، المانعة، الشافعة...) تمثل دافعاً عملياً للمسلمة لتحافظ على <strong>قراءتها يومياً</strong> طلباً لنجاتها من عذاب القبر وشفاعتها يوم القيامة.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-29">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-30">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">مشاركة أ. هناء (إتقان العمل)</span>
+                </div>
+                <div class="qa-question">كيف فسّرت أ. هناء أبو الفتح آية ﴿ليبلوكم أيكم أحسن عملاً﴾ عملياً، وبأي حديث استشهدت؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">ربطت الآية بضرورة <strong>الإخلاص لله والإتقان</strong> في كل عمل صغير أو كبير، مستشهدةً بالحديث النبوي الشريف: <strong>«إن الله يحب إذا عمل أحدكم عملاً أن يتقنه»</strong>.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-30">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-31">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">مشاركة أ. هناء (التوبة والوقت)</span>
+                </div>
+                <div class="qa-question">ما الدروس العملية التي استخرجتها أ. هناء من آية ﴿لو كنا نسمع أو نعقل﴾؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">استخرجت أربعة دروس: شكر الله على نعمة الجوارح، الانتفاع بالنصيحة والموعظة، الاعتراف بالذنب والمبادرة بالتوبة لتثقيل الميزان، واغتنام الوقت قبل فوات الأوان.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-31">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-32">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">تعقيب المعلمة على أ. هناء</span>
+                </div>
+                <div class="qa-question">بماذا عقّبت المعلمة على وقفة أ. هناء حول العمر والمشيب؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">ذكّرت المعلمة بأن <strong>أعمارنا أنفاس</strong> معدودة، وأن <strong>الشيب نذير</strong> من نُذُر الله، ودعت إلى المبادرة بفتح صفحة جديدة مع الله لأن <strong>العبرة بالخواتيم</strong>.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-32">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-33">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">مشاركة أ. مريم رفعت</span>
+                </div>
+                <div class="qa-question">ما الفرق بين سماع الأذن وسماع القلب في تأمل أ. مريم رفعت، وما الدعاء الذي ختمت به؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">نبّهت إلى أن سماع الأذن المجرد يدخل من أذن ويخرج من الأخرى بلا أثر، أما <strong>سماع القلب</strong> فهو الذي يغيّر السلوك ويثمر العمل، محذّرةً من الندم المتأخر في النار، وداعيةً الله أن يرزقنا <strong>قلباً خاشعاً وعقلاً متدبراً</strong>.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-33">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        
+          <article class="qa-card  " data-id="qa-34">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="false">
+              <div>
+                <div class="qa-meta">
+                  <span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>
+                  <span class="topic-tag">القاعدة الختامية للمعلمة</span>
+                </div>
+                <div class="qa-question">ما القاعدة الذهبية التي ختمت بها المعلمة المحاضرة، وما الآية التي استشهدت بها؟</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">ختمت بقاعدة: <strong>«القلب هو الملك والجوارح جنوده»</strong>؛ فإذا صلح القلب وسمع سماع استجابة أطاعت الجوارح، وإذا عمي القلب لم ينفع السمع ولا البصر، واستشهدت بقوله تعالى: <span class="ayah">﴿فَإِنَّهَا لَا تَعْمَى الْأَبْصَارُ وَلَٰكِن تَعْمَى الْقُلُوبُ الَّتِي فِي الصُّدُورِ﴾</span>.</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn " data-master-id="qa-34">
+                  تحديد كـ «تم إتقانه»
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE QUIZ -->
+    <section id="quizSection" class="hidden">
+      <div class="quiz-panel" id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    // ======================== DATA: Q&A BANK (34 Comprehensive Questions) ========================
+    const QA_DATA = [
+      // Lecture 1: Tafsir & Juz Tabarak (24 Q&As covering EVERY topic)
+      {
+        id: "qa-1",
+        lec: 1,
+        topic: "سياق الحلقة والنصاب",
+        q: "ما سياق الحلقة في المنهج الدراسي، وما النصاب الأسبوعي ونطاق التفسير في المحاضرة الأولى؟",
+        a: "الحلقة هي للمستوى الثاني (مبتدئات)؛ حيث أتمت الطالبات دراسة <strong>جزء عمّ</strong> في العام الماضي، وبدأن هذا العام دراسة <strong>جزء تبارك (الجزء ٢٩)</strong>.<br>النصاب الأسبوعي الميسر للحفظ هو <strong>أول ١٠ آيات</strong> من سورة الملك، بينما شمل التفسير والتدبر <strong>الآيات ١–١١</strong>، على أن يبدأ اللقاء القادم من الآية ١٢ <span class='ayah'>﴿إِنَّ الَّذِينَ يَخْشَوْنَ رَبَّهُم بِالْغَيْبِ﴾</span>."
+      },
+      {
+        id: "qa-2",
+        lec: 1,
+        topic: "منهجية الحفظ والتدبر",
+        q: "لماذا تحرص المعلمة على شرح المقدمات والخريطة الذهنية للسورة قبل البدء في الحفظ؟",
+        a: "لأن إعطاء نبذة تمهيدية قبل الحفظ يبني لدى الطالبة <strong>خلفية واضحة</strong> عن السورة ومقصدها، ويوقظ <strong>الشغف والحماس</strong>، ويعين على <strong>التدبر والتركيز</strong> أثناء التلاوة والحفظ."
+      },
+      {
+        id: "qa-3",
+        lec: 1,
+        topic: "المفاهيم التربوية",
+        q: "ما الفرق الدقيق بين «المنهج» و«المناهج» في ضوء مقدمات جزء تبارك؟",
+        a: "<strong>المنهج</strong> (بالمفرد) هو شرع الله الثابت المتمثل في القرآن الكريم والسنة النبوية الصحيحة.<br>أما <strong>المناهج</strong> (بالجمع) فهي الوسائل والأساليب المتنوعة التي يستخدمها الداعية لتوصيل دعوته، وترتكز على ثلاث ركائز: <strong>العلم والأخلاق والعبادة</strong>."
+      },
+      {
+        id: "qa-4",
+        lec: 1,
+        topic: "ضوابط الاختبار",
+        q: "ما طبيعة أسئلة الاختبار وضوابطها كما نبّهت المعلمة؟",
+        a: "الأسئلة لا تخرج مطلقاً عن شرح المعلمة في الحلقة وكتاب <strong>«المختصر في التفسير»</strong>، ومن أمثلتها أسئلة <strong>صح أو خطأ</strong> حول الهدف العام لجزء تبارك ومقاصد السور."
+      },
+      {
+        id: "qa-5",
+        lec: 1,
+        topic: "هدف جزء تبارك",
+        q: "ما المحور العام لجزء تبارك (الجزء ٢٩) وما رسالته العملية للمسلمة؟",
+        a: "المحور العام هو <strong>«الدعوة إلى الله»</strong>، ورسالته العملية: <strong>«كُن داعياً ناجحاً إلى الله بعلمك وأخلاقك وعبادتك»</strong>."
+      },
+      {
+        id: "qa-6",
+        lec: 1,
+        topic: "مقاصد السور (١–٤)",
+        q: "كيف تتوزع صفات الداعية على السور الأربع الأولى من جزء تبارك (الملك، القلم، الحاقة، المعارج)؟",
+        a: "<ul><li><strong>سورة المُلك:</strong> الصفات العلمية للداعية.</li><li><strong>سورة القلم:</strong> الصفات الأخلاقية للداعية.</li><li><strong>سورة الحاقة:</strong> الصفات الوعظية للداعية.</li><li><strong>سورة المعارج:</strong> الصفات العبادية للداعية.</li></ul>"
+      },
+      {
+        id: "qa-7",
+        lec: 1,
+        topic: "مقاصد السور (٥–٨)",
+        q: "ما مقاصد السور من الخامسة إلى الثامنة في جزء تبارك (نوح، الجن، المزمل، المدثر)؟",
+        a: "<ul><li><strong>سورة نوح:</strong> نموذج للدعاة من بني آدم.</li><li><strong>سورة الجن:</strong> نموذج آخر للدعاة من الجن (الدعوة للثقلين).</li><li><strong>سورة المزمل:</strong> زاد الداعية لتحمل أمانة الدعوة (القيام والقرآن).</li><li><strong>سورة المدثر:</strong> تكليف الداعية بالدعوة والإنذار.</li></ul>"
+      },
+      {
+        id: "qa-8",
+        lec: 1,
+        topic: "مقاصد السور (٩–١١)",
+        q: "ما مقاصد السور الثلاث الأخيرة في جزء تبارك (القيامة، الإنسان، المرسلات)؟",
+        a: "<ul><li><strong>سورة القيامة:</strong> ذكّرهم بالموت وما بعده، ثم دع الأمر لله.</li><li><strong>سورة الإنسان:</strong> ذكّرهم بأصل الإنسان ونشأته ومصيره، ثم دع الأمر لله.</li><li><strong>سورة المرسلات:</strong> تحذير المكذبين وتهديدهم بتكرار <span class='ayah'>﴿وَيْلٌ يَوْمَئِذٍ لِّلْمُكَذِّبِينَ﴾</span>.</li></ul>"
+      },
+      {
+        id: "qa-9",
+        lec: 1,
+        topic: "بطاقة سورة الملك وأسماؤها",
+        q: "ما نوع سورة الملك وعدد آياتها؟ واذكري أسماءها الثمانية ومعانيها.",
+        a: "سورة مكية، عدد آياتها ٣٠ آية، ولها ٨ أسماء: <strong>المُلك</strong>، <strong>تبارك</strong>، <strong>المنجية</strong> (تنجي من عذاب القبر بحديث صحيح)، <strong>المانعة</strong> (تمنع عذاب القبر)، <strong>الدافعة</strong> (تدفع بلاء الدنيا وعذاب الآخرة)، <strong>الشافعة</strong> (تشفع يوم القيامة)، <strong>المجادلة</strong> (تجادل منكراً ونكيراً في القبر)، و<strong>المخلصة</strong> (تخاصم زبانية جهنم عن قارئها)."
+      },
+      {
+        id: "qa-10",
+        lec: 1,
+        topic: "مقصد سورة الملك",
+        q: "ما المقصد الرئيسي لسورة الملك، وما العناصر الثلاثة التي يقوم عليها؟",
+        a: "المقصد الرئيسي هو <strong>«اعرف قدر الله»</strong>، ويقوم على: ١) إظهار كمال ملك الله وقدرته بعثاً على خشيته، ٢) الاعتناء بأصول العقيدة، ٣) إقامة الحجة على الكفر وأهله."
+      },
+      {
+        id: "qa-11",
+        lec: 1,
+        topic: "التقسيم الموضوعي للسورة",
+        q: "اذكري التقسيم الموضوعي الرباعي لآيات سورة الملك الثلاثين.",
+        a: "<ul><li><strong>الآيات (١–٥):</strong> بيان عظيم قدرة الله وجلال ملكه (الموت والحياة، خلق السماوات والنجوم).</li><li><strong>الآيات (٦–١٤):</strong> القدرة على عقاب الكفار وثواب المنابين وعلم الله بالسر والجهر.</li><li><strong>الآيات (١٥–٢٤):</strong> تسخير الأرض للخلق وتهيئة الرزق (عالم التسخير لعالم التكليف) والتفريق بين المهتدي والعاصي.</li><li><strong>الآيات (٢٥–٣٠):</strong> موقف الكفار من الدلائل والوعد والوعيد.</li></ul>"
+      },
+      {
+        id: "qa-12",
+        lec: 1,
+        topic: "الأساليب البلاغية (١٦–٣٠)",
+        q: "ما التقسيم الأسلوبي البديل للآيات من ١٦ إلى ٣٠ في سورة الملك؟",
+        a: "<strong>الآيات (١٦–٢٢):</strong> خطاب مباشر للناس يغلب عليه <strong>أسلوب الاستفهام</strong> لغرض التهديد والتخويف.<br><strong>الآيات (٢٣–٣٠):</strong> محورها <strong>فعل الأمر «قل»</strong> لتلقين الحجة والبيان للمكذبين."
+      },
+      {
+        id: "qa-13",
+        lec: 1,
+        topic: "تفسير الآية ١",
+        q: "ما معنى «تبارك» و«بيده الملك» في مطلع السورة؟",
+        a: "<strong>تبارك:</strong> تعاظم وكثر خيره وعطاؤه وبركته.<br><strong>بيده الملك:</strong> كمال المُلك (السلطان والسيادة) والمِلك (التملك الكامل) تصرفاً وتدبيراً."
+      },
+      {
+        id: "qa-14",
+        lec: 1,
+        topic: "تدبر الآية ١",
+        q: "ما الدروس التربوية والإيمانية المستفادة من الآية الأولى ﴿تبارك الذي بيده الملك وهو على كل شيء قدير﴾؟",
+        a: "<ul><li>الإكثار من الثناء على الله وتمجيده.</li><li>استشعار أننا <strong>خير مملوك لخير مالك</strong> سبحانه.</li><li>التوكل على الله مع الأخذ بالأسباب دون تعلق القلب بها.</li><li>عدم اليأس مهما عظمت الشدائد؛ لأن الله <span class='ayah'>﴿عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ﴾</span> لا يعجزه شيء.</li></ul>"
+      },
+      {
+        id: "qa-15",
+        lec: 1,
+        topic: "تفسير الآية ٢ (الموت والحياة)",
+        q: "لماذا خُلق الموت والحياة، وكيف ينظر المؤمن إلى الموت في ضوء شرح الآية الثانية؟",
+        a: "خُلق الموت والحياة <strong>للابتلاء والامتحان</strong> (<span class='ayah'>﴿لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا﴾</span>)، والموت للمؤمن الصالح ليس فناءً بل هو <strong>قنطرة للجنة</strong>."
+      },
+      {
+        id: "qa-16",
+        lec: 1,
+        topic: "تفسير الآية ٢ (أحسن عملاً)",
+        q: "ما معنى «أحسن عملاً»، وما علاقة حسن الأعمال بحسن الأحوال القلبية؟",
+        a: "المراد بـ <strong>«أحسن عملاً»</strong> هو <strong>الكيف</strong> (أخلصه لله وأصوبه لموافقة الشرع)، والجمع بين الكيف والكم أفضل.<br>وحسن الأعمال الظاهرة هو ثمرة ونتيجة لـ <strong>حسن الأحوال القلبية</strong> (مقامات الإنزال في القلب)؛ فالعبرة بالأعمال القلبية أعظم من مجرد حركات الجوارح."
+      },
+      {
+        id: "qa-17",
+        lec: 1,
+        topic: "الآية ٢ (العزيز الغفور)",
+        q: "ما الأثر الإيماني والعملي لختام الآية الثانية باسمي الله «العزيز» و«الغفور»؟",
+        a: "استحضار اسم <strong>العزيز</strong> يورث في القلب الذل والخضوع والافتقار لله وحده، واستحضار اسم <strong>الغفور</strong> يدفع العبد إلى السعي في موجبات المغفرة والمبادرة بالتوبة النصوح دون تسويف."
+      },
+      {
+        id: "qa-18",
+        lec: 1,
+        topic: "تفسير الآيات ٣–٤",
+        q: "ما معاني المفردات القرآنية: (طباقاً، تفاوت، فطور، خاسئاً، حسير)؟",
+        a: "<ul><li><strong>طباقاً:</strong> طبقة فوق طبقة دون تماس.</li><li><strong>تفاوت:</strong> عدم تناسب أو اختلاف وخلل.</li><li><strong>فطور:</strong> تشقق وتصدع.</li><li><strong>خاسئاً:</strong> ذليلاً صاغراً دون رؤية أي عيب.</li><li><strong>حسير:</strong> متعباً كليلاً منقطعاً عن الرؤية.</li></ul>"
+      },
+      {
+        id: "qa-19",
+        lec: 1,
+        topic: "تدبر الآيات ٣–٤",
+        q: "ما المقصود بـ «الكتاب المنظور»، وما ثمرة التفكر فيه؟",
+        a: "<strong>الكتاب المنظور</strong> هو الكون الفسيح بما فيه من سماوات وأرض وبديع صنع الله؛ والتفكر فيه من صفات أولي الألباب وأقوى أسباب الهداية وخشية الله."
+      },
+      {
+        id: "qa-20",
+        lec: 1,
+        topic: "تفسير الآية ٥",
+        q: "ما قول قتادة رحمه الله في الفوائد الثلاث للنجوم؟",
+        a: "ذكر قتادة أن الله خلق النجوم لثلاث فوائد: ١) <strong>زينة للسماء</strong> الدنيا، ٢) <strong>رجوماً للشياطين</strong>، ٣) <strong>علامات يُهتدى بها</strong> في ظلمات البر والبحر."
+      },
+      {
+        id: "qa-21",
+        lec: 1,
+        topic: "تفسير الآيات ٦–٨",
+        q: "صفِي أهوال جهنم المذكورة في الآيات (٦–٨)، وما دلالتها؟",
+        a: "يُلقى الكفار فيها بمهانة وإذلال، ويسمعون لها <strong>شهيقاً</strong> فظيعاً وهي <strong>تفور</strong> وتغلي كالمرجل (القِدر)، و<strong>تكاد تميّز من الغيظ</strong> أي تتقطع غضباً على أهلها، مع توبيخ الخزنة لهم: <span class='ayah'>﴿أَلَمْ يَأْتِكُمْ نَذِيرٌ﴾</span>."
+      },
+      {
+        id: "qa-22",
+        lec: 1,
+        topic: "تدبر الآيات ٦–٩",
+        q: "كيف يجمع المؤمن في عبادته بين الخوف والرجاء والمحبة عند قراءة آيات الوعيد؟",
+        a: "يسير المؤمن إلى الله كطائرٍ جناحاه <strong>الخوف والرجاء</strong> ورأسه <strong>المحبة</strong>؛ فلا ييأس من رحمة الله ولا يأمن مكره، بل يدفعه الخوف لترك المعاصي والرجاء والمحبة للمسارعة في الطاعات."
+      },
+      {
+        id: "qa-23",
+        lec: 1,
+        topic: "تفسير الآيتين ١٠–١١",
+        q: "ما المراد بـ ﴿لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ﴾، وما معنى «فسحقاً»، وما أعظم جناية يرتكبها الإنسان؟",
+        a: "المراد <strong>سماع الاستجابة والقلب</strong> وعقل الرشد والهداية، لا مجرد سماع الأذن أو عقل التكليف (لأن القلب هو الملك والجوارح جنوده).<br><strong>فسحقاً:</strong> أي بُعداً وهلاكاً لهم.<br><strong>أعظم جناية:</strong> جناية المرء على نفسه بتعطيل سمعه وعقله عن الحق في الدنيا."
+      },
+      {
+        id: "qa-24",
+        lec: 1,
+        topic: "النُذُر اليومية",
+        q: "ما هي «النُذُر اليومية» التي ينبهنا الله بها بعد ختام النبوة وانقطاع الوحي؟",
+        a: "لا رسل بعد النبي ﷺ، ولكن تأتي زواجر وتنبيهات متكررة لإيقاظ القلب، مثل: <strong>المرض</strong>، <strong>فقد الصحة أو المال</strong>، <strong>موت حبيب</strong>، <strong>المشيب</strong>، وحتى <strong>النعم</strong> قد تكون اختباراً للشكر أو استدراجاً للغافل."
+      },
+
+      // Lecture 2 (formerly 3): Allamatni Aya & Reflections (10 Q&As covering EVERY topic)
+      {
+        id: "qa-25",
+        lec: 2,
+        topic: "تنبيه لغوي (الآية ١٦)",
+        q: "ما التنبيه اللغوي الذي صحّحته المعلمة في الآية ١٦ من سورة الملك؟",
+        a: "نبّهت المعلمة إلى أن الكلمة في الآية ١٦ هي <strong>«الخَسْف»</strong> بالفاء (<span class='ayah'>﴿أَن يَخْسِفَ بِكُمُ الْأَرْضَ﴾</span>)، وليس «الخصر» أو «الخسارة»."
+      },
+      {
+        id: "qa-26",
+        lec: 2,
+        topic: "القاعدة التنظيمية للفقرة",
+        q: "ما السبب الذي دفع المعلمة لوضع قاعدة تنظيمية جديدة لفقرة «علمتني آية»، وما هي هذه القاعدة؟",
+        a: "السبب هو تكرار اختيار الآية نفسها (حين اختارت أ. أم إبراهيم آية <span class='ayah'>﴿أَيُّكُمْ أَحْسَنُ عَمَلًا﴾</span> بعد أ. هناء).<br><strong>القاعدة الجديدة:</strong> إرسال الآية المختارة مسبقاً على الخاص للمشرفة <strong>أ. إسراء</strong>، وتجهيز <strong>٣–٤ آيات احتياطية</strong> لتفادي التكرار."
+      },
+      {
+        id: "qa-27",
+        lec: 2,
+        topic: "مشاركة أ. آمال (١)",
+        q: "ما أبرز معاني العظمة الإلهية التي تأملتها أ. آمال في مستهل سورة الملك؟",
+        a: "تأملت في <span class='ayah'>﴿تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ﴾</span> وعظمة خلق السماوات السبع والأرض والجبال وسائر المخلوقات، وجعل النجوم زينة للسماء ورجوماً للشياطين."
+      },
+      {
+        id: "qa-28",
+        lec: 2,
+        topic: "مشاركة أ. آمال (٢)",
+        q: "كيف ربطت أ. آمال بين إرسال الرسل ومصير الفريقين في سورة الملك؟",
+        a: "أوضحت أن الله أرسل الرسل إقامةً للحجة، وعقدت مقارنة بين مصير المكذبين في جهنم ومصير المؤمنين الذين يخشون ربهم بالغيب في الجنة، وخلصت إلى وجوب طاعة الله وعبادته."
+      },
+      {
+        id: "qa-29",
+        lec: 2,
+        topic: "مشاركة أ. هناء (الأسماء)",
+        q: "ما أثر تأمل أسماء سورة الملك في مشاركة أ. هناء أبو الفتح؟",
+        a: "ذكرت أن أسماء السورة (المنجية، المانعة، الشافعة...) تمثل دافعاً عملياً للمسلمة لتحافظ على <strong>قراءتها يومياً</strong> طلباً لنجاتها من عذاب القبر وشفاعتها يوم القيامة."
+      },
+      {
+        id: "qa-30",
+        lec: 2,
+        topic: "مشاركة أ. هناء (إتقان العمل)",
+        q: "كيف فسّرت أ. هناء أبو الفتح آية ﴿ليبلوكم أيكم أحسن عملاً﴾ عملياً، وبأي حديث استشهدت؟",
+        a: "ربطت الآية بضرورة <strong>الإخلاص لله والإتقان</strong> في كل عمل صغير أو كبير، مستشهدةً بالحديث النبوي الشريف: <strong>«إن الله يحب إذا عمل أحدكم عملاً أن يتقنه»</strong>."
+      },
+      {
+        id: "qa-31",
+        lec: 2,
+        topic: "مشاركة أ. هناء (التوبة والوقت)",
+        q: "ما الدروس العملية التي استخرجتها أ. هناء من آية ﴿لو كنا نسمع أو نعقل﴾؟",
+        a: "استخرجت أربعة دروس: شكر الله على نعمة الجوارح، الانتفاع بالنصيحة والموعظة، الاعتراف بالذنب والمبادرة بالتوبة لتثقيل الميزان، واغتنام الوقت قبل فوات الأوان."
+      },
+      {
+        id: "qa-32",
+        lec: 2,
+        topic: "تعقيب المعلمة على أ. هناء",
+        q: "بماذا عقّبت المعلمة على وقفة أ. هناء حول العمر والمشيب؟",
+        a: "ذكّرت المعلمة بأن <strong>أعمارنا أنفاس</strong> معدودة، وأن <strong>الشيب نذير</strong> من نُذُر الله، ودعت إلى المبادرة بفتح صفحة جديدة مع الله لأن <strong>العبرة بالخواتيم</strong>."
+      },
+      {
+        id: "qa-33",
+        lec: 2,
+        topic: "مشاركة أ. مريم رفعت",
+        q: "ما الفرق بين سماع الأذن وسماع القلب في تأمل أ. مريم رفعت، وما الدعاء الذي ختمت به؟",
+        a: "نبّهت إلى أن سماع الأذن المجرد يدخل من أذن ويخرج من الأخرى بلا أثر، أما <strong>سماع القلب</strong> فهو الذي يغيّر السلوك ويثمر العمل، محذّرةً من الندم المتأخر في النار، وداعيةً الله أن يرزقنا <strong>قلباً خاشعاً وعقلاً متدبراً</strong>."
+      },
+      {
+        id: "qa-34",
+        lec: 2,
+        topic: "القاعدة الختامية للمعلمة",
+        q: "ما القاعدة الذهبية التي ختمت بها المعلمة المحاضرة، وما الآية التي استشهدت بها؟",
+        a: "ختمت بقاعدة: <strong>«القلب هو الملك والجوارح جنوده»</strong>؛ فإذا صلح القلب وسمع سماع استجابة أطاعت الجوارح، وإذا عمي القلب لم ينفع السمع ولا البصر، واستشهدت بقوله تعالى: <span class='ayah'>﴿فَإِنَّهَا لَا تَعْمَى الْأَبْصَارُ وَلَٰكِن تَعْمَى الْقُلُوبُ الَّتِي فِي الصُّدُورِ﴾</span>."
+      }
+    ];
+
+    // ======================== DATA: INTERACTIVE QUIZ (32 Comprehensive Questions) ========================
+    const QUIZ_DATA = [
+      // Lecture 1 (22 Questions covering every topic)
+      {
+        lec: 1,
+        q: "صح أم خطأ: درست طالبات الحلقة جزء عمّ في العام الماضي، وبدأن هذا العام دراسة جزء تبارك بنصاب أسبوعي قدره ١٠ آيات.",
+        options: ["صح", "خطأ"],
+        correct: 0,
+        exp: "صحيح! الحلقة للمستوى الثاني (مبتدئات)، والنصاب الأسبوعي أول ١٠ آيات من سورة الملك، وشمل التفسير الآيات ١–١١."
+      },
+      {
+        lec: 1,
+        q: "ما الفائدة الأساسية من إعطاء نبذة تمهيدية وخريطة ذهنية للسورة قبل البدء في حفظها؟",
+        options: [
+          "الانتهاء من الحفظ دون فهم",
+          "تكوين خلفية واضحة وإثارة الشغف وتعزيز التدبر والتركيز",
+          "الاستغناء عن مراجعة التفسير",
+          "حفظ أسماء الرواة فقط"
+        ],
+        correct: 1,
+        exp: "المقدمات تبني خلفية واضحة وتوقظ الشغف والحماس وتزيد التدبر والتركيز أثناء الحفظ."
+      },
+      {
+        lec: 1,
+        q: "ما الفرق بين «المنهج» و«المناهج» كما شرحت المعلمة؟",
+        options: [
+          "المنهج هو أساليب الداعية، والمناهج هي القرآن والسنة",
+          "المنهج هو شرع الله الثابت (القرآن والسنة)، والمناهج هي وسائل الداعية المرتكزة على العلم والأخلاق والعبادة",
+          "لا فرق بينهما في المعنى",
+          "المناهج خاصة بالمساجد والمنهج خاص بالبيت"
+        ],
+        correct: 1,
+        exp: "المنهج بالمفرد هو شرع الله الثابت، والمناهج بالجمع هي الوسائل الدعوية المبنية على العلم والأخلاق والعبادة."
+      },
+      {
+        lec: 1,
+        q: "صح أم خطأ: لا تخرج أسئلة الاختبار عن شرح الحلقة وكتاب «المختصر في التفسير»، ومن أمثلتها أسئلة صح وخطأ حول هدف الجزء ومقاصد السور.",
+        options: ["صح", "خطأ"],
+        correct: 0,
+        exp: "صحيح! أكدت المعلمة أن الأسئلة محصورة في شرح الحلقة والمختصر في التفسير."
+      },
+      {
+        lec: 1,
+        q: "ما المحور العام الجامع لجزء تبارك (الجزء ٢٩)؟",
+        options: ["أحكام المعاملات المالية", "الدعوة إلى الله", "تاريخ الخلافة", "أحكام الصيام"],
+        correct: 1,
+        exp: "المحور العام لجزء تبارك هو «الدعوة إلى الله»: كُن داعياً ناجحاً بعلمك وأخلاقك وعبادتك."
+      },
+      {
+        lec: 1,
+        q: "أيّ السور الأربع الأولى من جزء تبارك تمثل «الصفات الأخلاقية للداعية»؟",
+        options: ["سورة الملك", "سورة القلم", "سورة الحاقة", "سورة المعارج"],
+        correct: 1,
+        exp: "الملك للصفات العلمية، والقلم للأخلاقية، والحاقة للوعظية، والمعارج للعبادية."
+      },
+      {
+        lec: 1,
+        q: "ما مقصد سورة «الحاقة» وسورة «المعارج» على الترتيب في خريطة جزء تبارك؟",
+        options: [
+          "الصفات الوعظية ثم الصفات العبادية للداعية",
+          "الصفات الأخلاقية ثم الصفات العلمية",
+          "زاد الداعية ثم تكليف الداعية",
+          "نموذج الإنس ثم نموذج الجن"
+        ],
+        correct: 0,
+        exp: "الحاقة تبرز الصفات الوعظية للداعية، والمعارج تبرز الصفات العبادية للداعية."
+      },
+      {
+        lec: 1,
+        q: "أيّ سورتين في جزء تبارك تقدمان نموذجين للدعاة من الثقلين (بني آدم والجن)؟",
+        options: ["المزمل والمدثر", "نوح والجن", "القيامة والإنسان", "الملك والمرسلات"],
+        correct: 1,
+        exp: "سورة نوح نموذج للدعاة من بني آدم، وسورة الجن نموذج للدعاة من الجن."
+      },
+      {
+        lec: 1,
+        q: "ما الفرق في المقصد بين سورتي «المزمل» و«المدثر»؟",
+        options: [
+          "المزمل للتحذير والمدثر للنشأة",
+          "المزمل لزاد الداعية، والمدثر لتكليف الداعية بالدعوة والإنذار",
+          "كلاهما عن الموت فقط",
+          "المزمل للصفات العلمية والمدثر للأخلاقية"
+        ],
+        correct: 1,
+        exp: "سورة المزمل تركز على زاد الداعية لتحمل الأمانة، والمدثر على تكليفه بالدعوة والإنذار."
+      },
+      {
+        lec: 1,
+        q: "أيّ سورة في ختام جزء تبارك تختص بـ «تذكيرهم بأصل الإنسان ونشأته ومصيره ثم ترك الأمر لله»؟",
+        options: ["سورة القيامة", "سورة الإنسان", "سورة المرسلات", "سورة الجن"],
+        correct: 1,
+        exp: "سورة القيامة تذكّر بالموت وما بعده، وسورة الإنسان تذكّر بأصل الإنسان ونشأته ومصيره ثم تدع الأمر لله، والمرسلات لتحذير المكذبين."
+      },
+      {
+        lec: 1,
+        q: "أيّ الأسماء التالية ليس من أسماء سورة الملك الثمانية المذكورة في المحاضرة؟",
+        options: ["المنجية والمانعة", "الدافعة والشافعة", "المجادلة والمخلصة", "الفاضحة والمنفرة"],
+        correct: 3,
+        exp: "أسماء سورة الملك الثمانية هي: الملك، تبارك، المنجية، المانعة، الدافعة، الشافعة، المجادلة، والمخلصة."
+      },
+      {
+        lec: 1,
+        q: "ما المقصود باسم سورة الملك «المجادلة» واسم «المخلصة»؟",
+        options: [
+          "المجادلة تجادل منكراً ونكيراً، والمخلصة تخاصم زبانية جهنم",
+          "كلاهما بمعنى الدعاء في الدنيا فقط",
+          "المجادلة تعني القتال، والمخلصة تعني الصدقة",
+          "تخصان الملائكة الكرام الكاتبين"
+        ],
+        correct: 0,
+        exp: "سُميت المجادلة لأنها تجادل منكراً ونكيراً في القبر، والمخلصة لأنها تخاصم زبانية جهنم عن قارئها."
+      },
+      {
+        lec: 1,
+        q: "ما المقصد الرئيسي لسورة الملك، وما تقسيمها الموضوعي الرباعي؟",
+        options: [
+          "اعرف قدر الله؛ وتنقسم إلى: (١–٥)، (٦–١٤)، (١٥–٢٤)، (٢٥–٣٠)",
+          "قصص الأنبياء؛ وتنقسم إلى قسمين فقط",
+          "أحكام القتال؛ وتنقسم إلى خمسة أقسام",
+          "بر الوالدين؛ وتنقسم إلى ثلاثة أقسام"
+        ],
+        correct: 0,
+        exp: "المقصد الرئيسي هو «اعرف قدر الله»، وتنقسم موضوعياً إلى: (١–٥) و(٦–١٤) و(١٥–٢٤) و(٢٥–٣٠)."
+      },
+      {
+        lec: 1,
+        q: "ما الأسلوب الغالب على الآيات (١٦–٢٢) وما المحور الذي تدور حوله الآيات (٢٣–٣٠)؟",
+        options: [
+          "الاستفهام للتهديد والتخويف في (١٦–٢٢)، وفعل الأمر «قل» في (٢٣–٣٠)",
+          "المدح في (١٦–٢٢)، والنهي في (٢٣–٣٠)",
+          "القسم في (١٦–٢٢)، والقصص في (٢٣–٣٠)",
+          "النداء في الموضعين"
+        ],
+        correct: 0,
+        exp: "الآيات (١٦–٢٢) تخاطب الناس بأسلوب الاستفهام للتهديد والتخويف، والآيات (٢٣–٣٠) محورها فعل الأمر «قل»."
+      },
+      {
+        lec: 1,
+        q: "في الآية الأولى: ما معنى «تبارك»، وما الفائدة التربوية من قوله ﴿وهو على كل شيء قدير﴾؟",
+        options: [
+          "تعاظم وكثر خيره؛ وتورث عدم اليأس والتوكل مع الأخذ بالأسباب دون تعلق القلب بها",
+          "انتهى وقلّ؛ وتورث الخوف فقط",
+          "بمعنى القسم؛ وتورث ترك الأسباب",
+          "بمعنى الدعاء؛ وتورث الاكتفاء بالكلام"
+        ],
+        correct: 0,
+        exp: "تبارك تعني تعاظم وكثر خيره، واستحضار قدرته المطلقة يمنع اليأس ويدفع للتوكل مع الأخذ بالأسباب."
+      },
+      {
+        lec: 1,
+        q: "في قوله تعالى ﴿أيكم أحسن عملاً﴾، ما المعيار الأهم في حسن العمل؟",
+        options: [
+          "كثرة العدد والكم فقط",
+          "الكيف (أخلصه لله وأصوبه لموافقة الشرع)، وحسن الأعمال ثمرة حسن الأحوال القلبية",
+          "طول مدة العمل",
+          "مدح الناس للعمل"
+        ],
+        correct: 1,
+        exp: "المراد الكيف (الإخلاص والصواب)، والجمع بين الكيف والكم أفضل، والعبرة بالأعمال القلبية أولاً."
+      },
+      {
+        lec: 1,
+        q: "ما الأثر القلبي لاستحضار اسمي الله «العزيز» و«الغفور» في ختام الآية الثانية؟",
+        options: [
+          "العزيز يورث الذل والخضوع لله، والغفور يدفع للمبادرة بالتوبة دون تسويف",
+          "كلاهما يدعو لتأجيل التوبة",
+          "العزيز يورث الكِبر، والغفور يورث التهاون",
+          "يخصان الأنبياء فقط"
+        ],
+        correct: 0,
+        exp: "اسم العزيز يورث الذل والافتقار لله، واسم الغفور يحفز على السعي لموجبات المغفرة والمبادرة بالتوبة."
+      },
+      {
+        lec: 1,
+        q: "ما معنى كلمتي «طباقاً» و«فطور» في الآية الثالثة من سورة الملك؟",
+        options: [
+          "طباقاً: طبقة فوق طبقة دون تماس، وفطور: تشقق وتصدع",
+          "طباقاً: متلاصقة، وفطور: أنهار",
+          "طباقاً: مظلمة، وفطور: نجوم",
+          "طباقاً: صغيرة، وفطور: غيوم"
+        ],
+        correct: 0,
+        exp: "طباقاً أي طبقة فوق طبقة دون تماس، وفطور أي تشقق وتصدع."
+      },
+      {
+        lec: 1,
+        q: "اذكري فوائد النجوم الثلاث التي نصّ عليها قتادة رحمه الله في تفسير الآية الخامسة:",
+        options: [
+          "زينة للسماء، رجوم للشياطين، علامات يُهتدى بها في البر والبحر",
+          "تدفئة الأرض، إنبات الزرع، تحديد الفصول",
+          "الزينة فقط",
+          "علامات للمطر والرياح"
+        ],
+        correct: 0,
+        exp: "قول قتادة: زينة للسماء، ورجوم للشياطين، وعلامات يُهتدى بها في البر والبحر."
+      },
+      {
+        lec: 1,
+        q: "في توازن العبادة، شبّهت المعلمة سير المؤمن إلى الله بالطائر؛ فما جناحاه وما رأسه؟",
+        options: [
+          "جناحاه الخوف والرجاء، ورأسه المحبة",
+          "جناحاه المال والجاه، ورأسه العلم",
+          "جناحاه الصوم والزكاة، ورأسه الحج",
+          "جناحاه الدنيا والآخرة، ورأسه العمل"
+        ],
+        correct: 0,
+        exp: "يتوازن المؤمن بين جناحي الخوف والرجاء، ورأس الطائر هو المحبة."
+      },
+      {
+        lec: 1,
+        q: "ما المقصود بـ «السمع والعقل» اللذين ندم أهل السعير على تعطيلهما في الآية العاشرة؟",
+        options: [
+          "حاسة السمع الظاهرة فقط",
+          "سماع الاستجابة والقلب، وعقل الرشد والهداية",
+          "الذكاء الحسابي والدنيوي",
+          "سماع الأخبار اليومية"
+        ],
+        correct: 1,
+        exp: "المقصود سماع الاستجابة والقلب وعقل الرشد لا مجرد الأذن وعقل التكليف؛ وأعظم جناية هي تعطيلهما."
+      },
+      {
+        lec: 1,
+        q: "صح أم خطأ: النُذُر اليومية بعد انقطاع الوحي تشمل المرض، وفقد الصحة أو المال، وموت الحبيب، والمشيب، وقد تكون النعم اختباراً أو استدراجاً.",
+        options: ["صح", "خطأ"],
+        correct: 0,
+        exp: "صحيح! لا رسل بعد النبي ﷺ، ولكن الله يرسل هذه الزواجر والنذر اليومية لإيقاظ القلوب."
+      },
+
+      // Lecture 2 (formerly 3): Allamatni Aya & Reflections (10 Questions)
+      {
+        lec: 2,
+        q: "ما التصحيح اللغوي الذي نبّهت عليه المعلمة في الآية ١٦ من سورة الملك؟",
+        options: [
+          "نطق الكلمة «الخَسْف» بالفاء (أن يخسف بكم الأرض) لا الخصر أو الخسارة",
+          "نطقها «الكسف» بالكاف",
+          "نطقها «الخوف»",
+          "نطقها «الحسف» بالحاء"
+        ],
+        correct: 0,
+        exp: "الكلمة الصحيحة في الآية ١٦ هي «الخَسْف» بالفاء."
+      },
+      {
+        lec: 2,
+        q: "ما الإجراء التنظيمي الجديد لفقرة «علمتني آية» الذي أعلنته المعلمة؟",
+        options: [
+          "إلغاء الفقرة",
+          "إرسال الآية مسبقاً للمشرفة أ. إسراء وتجهيز ٣–٤ آيات احتياطية لمنع التكرار",
+          "الاقتصار على طالبة واحدة شهرياً",
+          "عدم التحضير المسبق"
+        ],
+        correct: 1,
+        exp: "قررت المعلمة إرسال الآية مسبقاً للمشرفة أ. إسراء وتجهيز ٣–٤ آيات احتياطية بعد تكرار آية أ. أم إبراهيم."
+      },
+      {
+        lec: 2,
+        q: "ما القضية المحورية التي ركزت عليها أ. آمال في تأملها حول سورة الملك؟",
+        options: [
+          "عظمة الخلق وإرسال الرسل والمقارنة بين مصير المكذبين والخاشين مما يوجب الطاعة",
+          "أحكام المواريث فقط",
+          "تاريخ غزوة بدر",
+          "أحكام السفر"
+        ],
+        correct: 0,
+        exp: "تأملت أ. آمال في ملك الله وعظمة الخلق وإرسال الرسل ومصير الفريقين، وختمت بوجوب الطاعة والعبادة."
+      },
+      {
+        lec: 2,
+        q: "ما الحافز العملي الذي استنبطته أ. هناء أبو الفتح من تعدد أسماء سورة الملك؟",
+        options: [
+          "المداومة على قراءتها يومياً لتنال شفاعتها ووقايتها من عذاب القبر",
+          "قراءتها مرة واحدة في السنة",
+          "كتابة أسمائها فقط دون تلاوة",
+          "الاكتفاء بسماعها في رمضان"
+        ],
+        correct: 0,
+        exp: "أكدت أ. هناء أن أسماء السورة (المنجية، المانعة، الشافعة...) تحفّز على المداومة اليومية على تلاوتها."
+      },
+      {
+        lec: 2,
+        q: "ما الحديث النبوي الذي استشهدت به أ. هناء أبو الفتح عند تأملها في آية ﴿ليبلوكم أيكم أحسن عملاً﴾؟",
+        options: [
+          "«إن الله يحب إذا عمل أحدكم عملاً أن يتقنه»",
+          "«لا يلدغ المؤمن من جحر واحد مرتين»",
+          "«الراحمون يرحمهم الرحمن»",
+          "«اتق الله حيثما كنت»"
+        ],
+        correct: 0,
+        exp: "ربطت الإحسان في الآية بالإخلاص والإتقان في الصغير والكبير بحديث «إن الله يحب إذا عمل أحدكم عملاً أن يتقنه»."
+      },
+      {
+        lec: 2,
+        q: "أيّ الدروس التالية لم يكن ضمن تأمل أ. هناء في آية ﴿لو كنا نسمع أو نعقل﴾؟",
+        options: [
+          "شكر نعمة الجوارح والانتفاع بالنصيحة",
+          "الاعتراف بالذنب والمبادرة بالتوبة وتثقيل الميزان",
+          "اغتنام الوقت قبل فوات الأوان",
+          "تأجيل التوبة حتى الكِبَر"
+        ],
+        correct: 3,
+        exp: "بل حثّت أ. هناء على المبادرة بالتوبة واغتنام الوقت قبل فوات الأوان!"
+      },
+      {
+        lec: 2,
+        q: "بماذا عقّبت المعلمة على مشاركة أ. هناء حول العمر والشيب؟",
+        options: [
+          "بأن أعمارنا أنفاس، والشيب نذير، ويجب فتح صفحة جديدة لأن العبرة بالخواتيم",
+          "بأن العمر طويل ولا داعي للاستعجال",
+          "بأن الشيب لا علاقة له بالتذكير",
+          "بأن العبرة بالبدايات فقط"
+        ],
+        correct: 0,
+        exp: "نبهت المعلمة إلى أن أعمارنا أنفاس، والشيب نذير، والعبرة بالخواتيم."
+      },
+      {
+        lec: 2,
+        q: "ما المعنى الذي أبرزته أ. مريم رفعت في تأملها حول ﴿لو كنا نسمع أو نعقل ما كنا في أصحاب السعير﴾؟",
+        options: [
+          "الفرق بين سماع الأذن العابر وسماع القلب الذي يغيّر السلوك",
+          "أن أهل النار لم تكن لهم آذان في الدنيا",
+          "أن السماع لا يؤثر في العمل",
+          "أن الندم في الآخرة مقبول"
+        ],
+        correct: 0,
+        exp: "فرّقت بين سماع الأذن الذي يدخل من أذن ويخرج من الأخرى، وسماع القلب الذي يثمر تغييراً سلوكياً."
+      },
+      {
+        lec: 2,
+        q: "بماذا دعت أ. مريم رفعت في ختام مشاركتها؟",
+        options: [
+          "بأن يرزقنا الله قلباً خاشعاً وعقلاً متدبراً",
+          "بكثرة المال فقط",
+          "بطول السفر",
+          "بالنجاح في التجارة"
+        ],
+        correct: 0,
+        exp: "ختمت بالدعاء أن يرزقنا الله قلباً خاشعاً وعقلاً متدبراً، محذّرة من الندم المتأخر."
+      },
+      {
+        lec: 2,
+        q: "أكملي القاعدة الختامية للمعلمة: «القلب هو ..... والجوارح .....»، مستشهدة بقوله تعالى ﴿فإنها لا تعمى الأبصار ولكن تعمى القلوب التي في الصدور﴾:",
+        options: [
+          "الملك / جنوده",
+          "التابع / قادة",
+          "الفرع / أصل",
+          "الغائب / حاضرة"
+        ],
+        correct: 0,
+        exp: "«القلب هو الملك والجوارح جنوده»؛ فإذا سمع القلب سماع استجابة أطاعت الجوارح، وإذا عمي القلب لم ينفع السمع ولا البصر."
+      }
+    ];
+
+    // ======================== STATE ========================
+    let activeMode = "qa"; // 'qa' | 'quiz'
+    let activeLecture = "all"; // 'all' | '1' | '2'
+    let searchQuery = "";
+    let openQaIds = new Set(["qa-1"]);
+    let masteredIds = new Set();
+
+    try {
+      const saved = localStorage.getItem("mulk_qa_mastered_v2");
+      if (saved) masteredIds = new Set(JSON.parse(saved));
+    } catch (e) {}
+
+    // Quiz state
+    let quizQuestions = [];
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let quizHistory = [];
+
+    // ======================== DOM ELEMENTS ========================
+    const tabQa = document.getElementById("tabQa");
+    const tabQuiz = document.getElementById("tabQuiz");
+    const qaSection = document.getElementById("qaSection");
+    const quizSection = document.getElementById("quizSection");
+    const filterButtons = document.querySelectorAll("#lectureFilters .filter-btn");
+    const searchInput = document.getElementById("searchInput");
+    const expandAllBtn = document.getElementById("expandAllBtn");
+    const collapseAllBtn = document.getElementById("collapseAllBtn");
+    const qaListEl = document.getElementById("qaList");
+    const quizContainerEl = document.getElementById("quizContainer");
+    const masteryLabel = document.getElementById("masteryLabel");
+    const masteryFill = document.getElementById("masteryFill");
+    const heroMasteredCount = document.getElementById("heroMasteredCount");
+    const totalQaCount = document.getElementById("totalQaCount");
+    const totalQuizCount = document.getElementById("totalQuizCount");
+
+    // ======================== HELPERS ========================
+    function saveMastery() {
+      try {
+        localStorage.setItem("mulk_qa_mastered_v2", JSON.stringify([...masteredIds]));
+      } catch (e) {}
+    }
+
+    function lecBadge(lec) {
+      if (lec === 1) return `<span class="lec-tag lec-1">المحاضرة ١: التفسير والمقاصد</span>`;
+      return `<span class="lec-tag lec-2">المحاضرة ٢: علمتني آية والتدبر</span>`;
+    }
+
+    function updateMasteryUI() {
+      const count = masteredIds.size;
+      const total = QA_DATA.length;
+      const pct = Math.round((count / total) * 100);
+      masteryLabel.textContent = `${count} من ${total} (${pct}%)`;
+      masteryFill.style.width = `${pct}%`;
+      heroMasteredCount.textContent = String(count);
+    }
+
+    function getFilteredQA() {
+      const q = searchQuery.trim().toLowerCase();
+      return QA_DATA.filter(item => {
+        const matchLec = activeLecture === "all" || String(item.lec) === activeLecture;
+        if (!matchLec) return false;
+        if (!q) return true;
+        const plainA = item.a.replace(/<[^>]+>/g, " ").toLowerCase();
+        return item.q.toLowerCase().includes(q) || plainA.includes(q) || item.topic.toLowerCase().includes(q);
+      });
+    }
+
+    // ======================== RENDER Q&A ========================
+    function renderQA() {
+      const items = getFilteredQA();
+      totalQaCount.textContent = String(QA_DATA.length);
+      totalQuizCount.textContent = String(QUIZ_DATA.length);
+      updateMasteryUI();
+
+      if (items.length === 0) {
+        qaListEl.innerHTML = `<div class="empty-state">لا توجد أسئلة مطابقة لبحثك. جرّبي كلمة مفتاحية أخرى أو اختاري «الكل».</div>`;
+        return;
+      }
+
+      qaListEl.innerHTML = items.map(item => {
+        const isOpen = openQaIds.has(item.id);
+        const isMastered = masteredIds.has(item.id);
+        return `
+          <article class="qa-card ${isOpen ? "open" : ""} ${isMastered ? "mastered" : ""}" data-id="${item.id}">
+            <div class="qa-header" role="button" tabindex="0" aria-expanded="${isOpen}">
+              <div>
+                <div class="qa-meta">
+                  ${lecBadge(item.lec)}
+                  <span class="topic-tag">${item.topic}</span>
+                </div>
+                <div class="qa-question">${item.q}</div>
+              </div>
+              <div class="qa-chevron">▼</div>
+            </div>
+            <div class="qa-body">
+              <div class="qa-answer">${item.a}</div>
+              <div class="qa-footer">
+                <button type="button" class="master-btn ${isMastered ? "active" : ""}" data-master-id="${item.id}">
+                  ${isMastered ? "✓ تم الإتقان" : "تحديد كـ «تم إتقانه»"}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    qaListEl.addEventListener("click", (e) => {
+      const masterBtn = e.target.closest(".master-btn");
+      if (masterBtn) {
+        const id = masterBtn.getAttribute("data-master-id");
+        if (masteredIds.has(id)) masteredIds.delete(id);
+        else masteredIds.add(id);
+        saveMastery();
+        renderQA();
+        return;
+      }
+
+      const header = e.target.closest(".qa-header");
+      if (header) {
+        const card = header.closest(".qa-card");
+        const id = card.getAttribute("data-id");
+        if (openQaIds.has(id)) openQaIds.delete(id);
+        else openQaIds.add(id);
+        renderQA();
+      }
+    });
+
+    // ======================== QUIZ LOGIC ========================
+    function initQuiz() {
+      const filtered = QUIZ_DATA.filter(item => activeLecture === "all" || String(item.lec) === activeLecture);
+      quizQuestions = filtered;
+      quizIdx = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      quizHistory = [];
+      totalQuizCount.textContent = String(QUIZ_DATA.length);
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      if (quizQuestions.length === 0) {
+        quizContainerEl.innerHTML = `<div class="empty-state">لا توجد أسئلة اختبار متاحة لهذا التصنيف.</div>`;
+        return;
+      }
+
+      if (quizIdx >= quizQuestions.length) {
+        renderQuizResults();
+        return;
+      }
+
+      const item = quizQuestions[quizIdx];
+      const pct = Math.round((quizIdx / quizQuestions.length) * 100);
+      const letters = ["أ", "ب", "ج", "د"];
+
+      quizContainerEl.innerHTML = `
+        <div class="quiz-top">
+          <div>${lecBadge(item.lec)}</div>
+          <div style="font-size: 0.88rem; font-weight: 700; color: var(--muted);">
+            السؤال ${quizIdx + 1} من ${quizQuestions.length} &nbsp;|&nbsp; النتيجة: <strong style="color: var(--primary);">${quizScore}</strong>
+          </div>
+        </div>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" style="width: ${pct}%;"></div>
+        </div>
+        <div class="quiz-q-title">${item.q}</div>
+        <div class="options-grid" id="quizOptions">
+          ${item.options.map((opt, idx) => `
+            <button type="button" class="opt-btn" data-idx="${idx}">
+              <span class="opt-letter">${letters[idx] || (idx + 1)}</span>
+              <span>${opt}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div id="quizFeedback" class="feedback-box"></div>
+        <div class="quiz-actions">
+          <button type="button" id="nextQuizBtn" class="btn-primary hidden">
+            ${quizIdx + 1 < quizQuestions.length ? "السؤال التالي ←" : "عرض النتيجة النهائية ←"}
+          </button>
+        </div>
+      `;
+
+      const optsWrap = document.getElementById("quizOptions");
+      const feedbackEl = document.getElementById("quizFeedback");
+      const nextBtn = document.getElementById("nextQuizBtn");
+
+      optsWrap.addEventListener("click", (e) => {
+        if (quizAnswered) return;
+        const btn = e.target.closest(".opt-btn");
+        if (!btn) return;
+
+        quizAnswered = true;
+        const chosen = Number(btn.getAttribute("data-idx"));
+        const isRight = chosen === item.correct;
+        if (isRight) quizScore++;
+
+        quizHistory.push({
+          q: item.q,
+          chosenText: item.options[chosen],
+          correctText: item.options[item.correct],
+          isRight,
+          exp: item.exp
+        });
+
+        const allBtns = optsWrap.querySelectorAll(".opt-btn");
+        allBtns.forEach((b, i) => {
+          b.disabled = true;
+          if (i === item.correct) b.classList.add("correct");
+          else if (i === chosen && !isRight) b.classList.add("wrong");
+        });
+
+        feedbackEl.className = `feedback-box show ${isRight ? "ok" : "err"}`;
+        feedbackEl.innerHTML = `<strong>${isRight ? "✅ إجابة صحيحة أحسنتِ!" : "❌ إجابة غير صحيحة."}</strong><br>${item.exp}`;
+        nextBtn.classList.remove("hidden");
+      });
+
+      nextBtn.addEventListener("click", () => {
+        quizIdx++;
+        quizAnswered = false;
+        renderQuiz();
+      });
+    }
+
+    function renderQuizResults() {
+      const total = quizQuestions.length;
+      const pct = Math.round((quizScore / total) * 100);
+      let badge = "ممتازة ما شاء الله! 🌟";
+      if (pct < 60) badge = "تحتاجين لمراجعة المحاضرة مرة أخرى 📖";
+      else if (pct < 85) badge = "جيدة جداً، استمري في المراجعة 👏";
+
+      const missed = quizHistory.filter(h => !h.isRight);
+
+      quizContainerEl.innerHTML = `
+        <div class="result-box">
+          <div class="score-circle">
+            <strong>${pct}%</strong>
+            <span>${quizScore} / ${total}</span>
+          </div>
+          <h2 style="font-size: 1.25rem; color: var(--primary); margin-bottom: 6px;">${badge}</h2>
+          <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 18px;">
+            أكملتِ الاختبار بنجاح. يمكنك إعادة الاختبار أو مراجعة الإجابات التي تحتاج تثبيتاً أدناه.
+          </p>
+          <button type="button" id="restartQuizBtn" class="btn-primary">إعادة الاختبار 🔄</button>
+          ${missed.length > 0 ? `
+            <div class="review-list">
+              <h3 style="font-size: 1rem; color: var(--danger); margin-top: 10px;">أسئلة تحتاج مراجعة (${missed.length}):</h3>
+              ${missed.map(m => `
+                <div class="review-item">
+                  <div style="font-weight: 700; margin-bottom: 4px;">${m.q}</div>
+                  <div style="color: var(--danger);">إجابتك: ${m.chosenText}</div>
+                  <div style="color: var(--success); font-weight: 700;">الإجابة الصحيحة: ${m.correctText}</div>
+                  <div style="color: var(--muted); margin-top: 4px;">${m.exp}</div>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<p style="color: var(--success); font-weight: 700; margin-top: 16px;">لم تخطئي في أي سؤال، بارك الله فيكِ!</p>`}
+        </div>
+      `;
+
+      document.getElementById("restartQuizBtn").addEventListener("click", initQuiz);
+    }
+
+    // ======================== GLOBAL CONTROLS ========================
+    tabQa.addEventListener("click", () => {
+      activeMode = "qa";
+      tabQa.classList.add("active");
+      tabQuiz.classList.remove("active");
+      qaSection.classList.remove("hidden");
+      quizSection.classList.add("hidden");
+      renderQA();
+    });
+
+    tabQuiz.addEventListener("click", () => {
+      activeMode = "quiz";
+      tabQuiz.classList.add("active");
+      tabQa.classList.remove("active");
+      quizSection.classList.remove("hidden");
+      qaSection.classList.add("hidden");
+      initQuiz();
+    });
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeLecture = btn.getAttribute("data-lec");
+        if (activeMode === "qa") renderQA();
+        else initQuiz();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderQA();
+    });
+
+    expandAllBtn.addEventListener("click", () => {
+      getFilteredQA().forEach(item => openQaIds.add(item.id));
+      renderQA();
+    });
+
+    collapseAllBtn.addEventListener("click", () => {
+      openQaIds.clear();
+      renderQA();
+    });
+
+    // Initial render
+    renderQA();
+  </script>
+
+</body></html>
